@@ -1,0 +1,169 @@
+{
+ "tag": "speed_anchor_probe_packed",
+ "impl_caliber": "packed3x_v1",
+ "gpu": {
+  "name": "NVIDIA RTX A6000",
+  "total_mb": 48539.4,
+  "free_mb_at_start": 47967.8,
+  "device": "cuda:0"
+ },
+ "grid": {
+  "n": 2160,
+  "m": 3840,
+  "pitch_mm": 0.0036,
+  "wavelength_nm": 450
+ },
+ "protocol": {
+  "num_samples": 10,
+  "warmup": 1,
+  "timed": "cuda-synchronized per-image wall ms; PSNR eval excluded from refine timing",
+  "kernel_precomp": "per-z one-time, excluded from per-image ms",
+  "lr": 0.05,
+  "image_ids": "801+i",
+  "native_mirror": "code/speed_anchor_probe.py"
+ },
+ "members": {
+  "bank_m3": "/mnt/sda/<USER>/hologram_task/expanded_work/conditional_asm_exp/experiments/rev_m3_frequency_s42/colorcond_best.pth",
+  "f2_freqenc": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/experiments/f2_freqenc_twin_p36/colorcond_best.pth",
+  "bank_exp90": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/experiments/pointexp_z90_s42/colorcond_best.pth"
+ },
+ "select_2w_rule": "cardT criterion-3 K=20 winner map",
+ "gate": "code/fast_impl_gate.py -> data/fast_impl_gate.json (all_pass must be true)",
+ "native_anchor_ref": "data/speed_anchor_probe.json",
+ "native_quality_anchor_db": {
+  "z100": {
+   "direct_selected": 29.32,
+   "adam20": 43.11,
+   "adam200": 49.55
+  },
+  "z150": {
+   "direct_selected": 29.95,
+   "adam20": 41.42,
+   "adam200": 45.57
+  }
+ },
+ "speedup_vs_native": {
+  "z100": {
+   "forward_x": 3.14,
+   "adam_per_step_x": 1.47,
+   "two_w_K20_x": 1.64
+  },
+  "z150": {
+   "forward_x": 3.13,
+   "adam_per_step_x": 1.47,
+   "two_w_K20_x": 1.64
+  }
+ },
+ "cross_check": {
+  "c27_idle_card_claim_s_per_img_K200": 2.3,
+  "measured_mean_s_per_img_adamK200": 1.503
+ },
+ "per_z": {
+  "z100": {
+   "kernel_precomp_ms": 304.3,
+   "selected_2w_member": "f2_freqenc",
+   "forward_ms": {
+    "bank_m3": {
+     "mean_ms": 17.1,
+     "std_ms": 0.0,
+     "n": 10
+    },
+    "f2_freqenc": {
+     "mean_ms": 17.0,
+     "std_ms": 0.0,
+     "n": 10
+    },
+    "bank_exp90": {
+     "mean_ms": 15.2,
+     "std_ms": 0.0,
+     "n": 10
+    }
+   },
+   "adam20_ms": {
+    "mean_ms": 150.4,
+    "std_ms": 0.1,
+    "n": 10
+   },
+   "adam200_ms": {
+    "mean_ms": 1502.5,
+    "std_ms": 0.5,
+    "n": 10
+   },
+   "adam_per_step_ms": 7.51,
+   "quality_mean_db": {
+    "direct_selected": 29.32,
+    "adam20": 43.11,
+    "adam200": 49.55
+   },
+   "quality_vs_native_anchor_max_abs_d_db": 0.0,
+   "deployment_ms": {
+    "bank_direct_one_forward": {
+     "mean_ms": 17.0,
+     "std_ms": 0.0,
+     "n": 10
+    },
+    "2w_forward_plus_adamK20": {
+     "mean_ms": 167.4,
+     "n": 10
+    },
+    "forward_plus_adamK200": {
+     "mean_ms": 1519.5,
+     "n": 10
+    }
+   }
+  },
+  "z150": {
+   "kernel_precomp_ms": 306.7,
+   "selected_2w_member": "f2_freqenc",
+   "forward_ms": {
+    "bank_m3": {
+     "mean_ms": 17.1,
+     "std_ms": 0.0,
+     "n": 10
+    },
+    "f2_freqenc": {
+     "mean_ms": 17.1,
+     "std_ms": 0.0,
+     "n": 10
+    },
+    "bank_exp90": {
+     "mean_ms": 15.3,
+     "std_ms": 0.0,
+     "n": 10
+    }
+   },
+   "adam20_ms": {
+    "mean_ms": 150.6,
+    "std_ms": 0.1,
+    "n": 10
+   },
+   "adam200_ms": {
+    "mean_ms": 1504.0,
+    "std_ms": 0.3,
+    "n": 10
+   },
+   "adam_per_step_ms": 7.52,
+   "quality_mean_db": {
+    "direct_selected": 29.95,
+    "adam20": 41.42,
+    "adam200": 45.57
+   },
+   "quality_vs_native_anchor_max_abs_d_db": 0.0,
+   "deployment_ms": {
+    "bank_direct_one_forward": {
+     "mean_ms": 17.1,
+     "std_ms": 0.0,
+     "n": 10
+    },
+    "2w_forward_plus_adamK20": {
+     "mean_ms": 167.7,
+     "n": 10
+    },
+    "forward_plus_adamK200": {
+     "mean_ms": 1521.1,
+     "n": 10
+    }
+   }
+  }
+ }
+}

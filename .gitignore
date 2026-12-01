@@ -1,0 +1,15 @@
+# 措施：arXiv 线 paper/ 与 tex 存档不入库（博客+数据+脚本为主角）
+paper*/
+*.tex
+*.bbl
+# 权重与二进制不入库（走清华云盘分发，见 weights.md）
+*.pth
+*.npz
+*.pt
+# 临时与截图
+*.png.bak
+shot_*.png
+crop_*.png
+fig_*_v*.png
+__pycache__/
+.DS_Store
