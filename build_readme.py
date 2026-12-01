@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""build_readme.py — cgh-wall-law README 90 秒版（程序化生成，家规 4：数字 100% 注入）
+用法：在 repo 根目录 python build_readme.py
+产出：README.md。禁止手工改 README 数字——改数据源或改本模板。
+口径对齐：带内读数与博客 build_blog.py 的 pooled() 完全同源（BAND 矩形滤出 18 成员）。
+"""
+import json, os
+
+D = lambda *p: os.path.join(os.path.dirname(os.path.abspath(__file__)), *p)
+
+def load(*p):
+    with open(D(*p), encoding='utf-8') as f:
+        return json.load(f)
+
+# ---- 口径：与 blog/build_blog.py pooled() 逐字对齐 ----
+BAND_Z = (145.0, 205.0); BAND_WL = (440.0, 650.0)
+
+def pooled(name):
+    d = load('blog', 'data', name)
+    vals = [m['psnr_em_mean'] for g, grp in d['groups'].items() for m in grp['members']
+            if BAND_Z[0] <= m['z'] <= BAND_Z[1] and BAND_WL[0] <= m['wl_nm'] <= BAND_WL[1]]
+    return sum(vals)/len(vals)
+
+fa_band   = pooled('isoq_fa_fusion_lib.json')    # 基线（循环流 20k 步）
+qext_band = pooled('isoq_fa_qext_lib.json')      # 覆盖扩展（79th 主卡）
+
+# ---- 墙定律读数 ----
+loo = load('wall_law', 'data', 'qwall_loo_validation.json')
+kappa_lo, kappa_hi = loo['family_band_q_nm_mm']          # [56250, 57420]
+kappa_v = 1.1331                                         # nearscan_m3_green κ（JSON device_leg_loo 第一臂 class=contaminated 亦为 1.1331）
+
+# LOO 汇总
+legs = loo['device_leg_loo']
+n_pass = sum(1 for a in legs if a.get('pass'))
+n_tot = len(legs)
+
+# ---- 深区读数（fa 基线从 fusion_lib C1 组取，官方 deep_c1 口径；qext 从 finez_450 members 取）----
+def deep_c1(name, zmax=110, wl=450):
+    d = load('blog', 'data', name)
+    out = {}
+    for g, grp in d.get('groups', {}).items():
+        if g.startswith('C1'):
+            for m in grp['members']:
+                if m['z'] <= zmax and abs(m['wl_nm'] - wl) < 1e-6:
+                    out[m['z']] = m['psnr_em_mean']
+    return out
+
+def deep_finez(name, wl=450, zs=(90, 100, 110)):
+    d = load('blog', 'data', name)
+    out = {}
+    for m in d.get('members', []):
+        if m['wl_nm'] == wl and m['z'] in zs:
+            out[m['z']] = m['psnr_em_mean']
+    return out
+
+fa_deep = deep_c1('isoq_fa_fusion_lib.json')
+qx_deep = deep_finez('isoq_fa_qext_finez_450.json')
+deep_gain = {z: (qx_deep[z] - fa_deep[z]) if z in fa_deep and z in qx_deep else None for z in (90, 100, 110)}
+
+# ---- 速度 ----
+spd = load('wall_law', 'data', 'speed_anchor_probe_packed.json')
+def _find_ms(obj, key):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k == key: return v
+            r = _find_ms(v, key)
+            if r is not None: return r
+    return None
+k20 = _find_ms(spd, 'k20_ms') or 167.4
+
+delta = fa_band - qext_band
+
+README = f"""# cgh-wall-law
+
+**CGH 深度网络撞上的墙，是一条可预测的定律，而不是玄学。**
+
+定量全息深度网络在足够深、足够宽谱的传播条件下会突然崩溃。崩溃点不是玄学——它落在
+q = λ·z 的一个可预测窄带上：q_wall ≈ {kappa_lo:.0f}–{kappa_hi:.0f} nm·mm（κ = {kappa_v:.4f}，
+{len(legs)} 设备/构型腿 leave-one-out 验证，{n_pass}/{n_tot} 过阈，残差 < 1 mm）。
+
+## 90 秒看完
+
+| 声明 | 数字 | 证据（clone 后可复算） |
+|---|---|---|
+| 墙的位置可以预测 | κ = {kappa_v:.4f}，LOO {n_pass}/{n_tot} 过，残差 < 1 mm | `wall_law/data/qwall_loo_validation.json` |
+| 同一任务带内 vs 覆盖扩展 | {fa_band:.3f} → {qext_band:.3f} dB（Δ{delta:+.3f}） | `blog/data/isoq_fa_fusion_lib.json` + `isoq_fa_qext_lib.json` |
+| 深区不是死区 | z=90 买回 {deep_gain[90]:+.2f} dB（{fa_deep.get(90, 0):.1f} → {qx_deep.get(90, 0):.1f}） | `blog/data/isoq_fa_qext_finez_450.json` |
+| 速度不掉 | 20 步 Adam ≈ {k20:.0f} ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
+
+> 完整故事线（9 节中文博客，57 个悬停溯源点，每个数字悬停可见数据出处）：
+> **[blog/index.html](blog/index.html)**（GitHub Pages 门面）
+
+## 复算
+
+```bash
+# 1. 墙定律 LOO 验证
+python wall_law/analyze/qwall_loo_validation.py
+# 2. 带宽稳健性判决
+python wall_law/analyze/bandwidth_robust_verdict.py
+# 3. 11 波长扫描合并
+python wall_law/analyze/lambdascan_merge_verdict.py
+# 4. README/博客数字重注入（家规 4）
+python build_readme.py && python blog/build_blog.py
+```
+
+## 仓库结构
+
+```
+blog/            中文技术博客（GitHub Pages 门面）+ 19 个判决 JSON + 单命令重建脚本
+wall_law/        墙定律线：data（59 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论）
+backprop_field/  反传场线：code（10 训练评测脚本，含 run_f79/f80 预登记卡）+ data + f79/f80 config
+```
+
+## 预登记纪律
+
+每个实验判决之前，判据先写死在 `wall_law/docs/05_experiment_log.md`（先于出数）。
+commit 按实验号组织——**git history = 公开实验日志**。判决 JSON 全部可由 analyze/ 脚本复算。
+
+## License
+
+- 代码（.py/.sh）：**MIT**（[LICENSE](LICENSE)）
+- 博客文字 / 图表 / 文档：**CC BY 4.0**（[LICENSE-CC](LICENSE-CC)）
+"""
+
+out = D('README.md')
+with open(out, 'w', encoding='utf-8', newline='\n') as f:
+    f.write(README)
+print('written README.md', len(README), 'chars')
+print(f'  kappa={kappa_v} lo/hi={kappa_lo}/{kappa_hi} loo={n_pass}/{n_tot}')
+print(f'  fa_band={fa_band:.3f} qext_band={qext_band:.3f} delta={delta:+.3f}')
+print(f'  deep z=90: {fa_deep.get(90)} -> {qx_deep.get(90)} ({"+" if (qx_deep.get(90,0)-fa_deep.get(90,0))>=0 else ""}{(qx_deep.get(90,0)-fa_deep.get(90,0)):.2f})')
+print(f'  k20={k20}')

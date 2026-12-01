@@ -1,0 +1,50 @@
+# cgh-wall-law
+
+**CGH 深度网络撞上的墙，是一条可预测的定律，而不是玄学。**
+
+定量全息深度网络在足够深、足够宽谱的传播条件下会突然崩溃。崩溃点不是玄学——它落在
+q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1.1331，
+31 设备/构型腿 leave-one-out 验证，29/31 过阈，残差 < 1 mm）。
+
+## 90 秒看完
+
+| 声明 | 数字 | 证据（clone 后可复算） |
+|---|---|---|
+| 墙的位置可以预测 | κ = 1.1331，LOO 29/31 过，残差 < 1 mm | `wall_law/data/qwall_loo_validation.json` |
+| 同一任务带内 vs 覆盖扩展 | 34.699 → 30.098 dB（Δ+4.600） | `blog/data/isoq_fa_fusion_lib.json` + `isoq_fa_qext_lib.json` |
+| 深区不是死区 | z=90 买回 +7.52 dB（12.7 → 20.2） | `blog/data/isoq_fa_qext_finez_450.json` |
+| 速度不掉 | 20 步 Adam ≈ 167 ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
+
+> 完整故事线（9 节中文博客，57 个悬停溯源点，每个数字悬停可见数据出处）：
+> **[blog/index.html](blog/index.html)**（GitHub Pages 门面）
+
+## 复算
+
+```bash
+# 1. 墙定律 LOO 验证
+python wall_law/analyze/qwall_loo_validation.py
+# 2. 带宽稳健性判决
+python wall_law/analyze/bandwidth_robust_verdict.py
+# 3. 11 波长扫描合并
+python wall_law/analyze/lambdascan_merge_verdict.py
+# 4. README/博客数字重注入（家规 4）
+python build_readme.py && python blog/build_blog.py
+```
+
+## 仓库结构
+
+```
+blog/            中文技术博客（GitHub Pages 门面）+ 19 个判决 JSON + 单命令重建脚本
+wall_law/        墙定律线：data（59 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论）
+backprop_field/  反传场线：code（10 训练评测脚本，含 run_f79/f80 预登记卡）+ data + f79/f80 config
+```
+
+## 预登记纪律
+
+每个实验判决之前，判据先写死在 `wall_law/docs/05_experiment_log.md`（先于出数）。
+commit 按实验号组织——**git history = 公开实验日志**。判决 JSON 全部可由 analyze/ 脚本复算。
+
+## License
+
+- 代码（.py/.sh）：**MIT**（[LICENSE](LICENSE)）
+- 博客文字 / 图表 / 文档：**CC BY 4.0**（[LICENSE-CC](LICENSE-CC)）
