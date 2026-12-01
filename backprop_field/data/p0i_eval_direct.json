@@ -1,0 +1,87 @@
+{
+ "arm": "direct",
+ "z": 95.0,
+ "wl_nm": 450.0,
+ "epochs": 12,
+ "steps_per_epoch": 800,
+ "best_val_em_psnr": 31.30036434488189,
+ "history": [
+  {
+   "epoch": 0,
+   "train_loss": -0.7623625694960355,
+   "val_em_psnr": 19.486201798624048,
+   "trainprobe_em_psnr": 19.471914660521318
+  },
+  {
+   "epoch": 1,
+   "train_loss": -0.9216830796003341,
+   "val_em_psnr": 23.660664886890387,
+   "trainprobe_em_psnr": 24.330379047821904
+  },
+  {
+   "epoch": 2,
+   "train_loss": -0.9655337224155665,
+   "val_em_psnr": 25.83127195943959,
+   "trainprobe_em_psnr": 26.306250636171857
+  },
+  {
+   "epoch": 3,
+   "train_loss": -0.9753159011900425,
+   "val_em_psnr": 27.49932465276231,
+   "trainprobe_em_psnr": 27.738544998033674
+  },
+  {
+   "epoch": 4,
+   "train_loss": -0.9803305359184742,
+   "val_em_psnr": 28.707785315544598,
+   "trainprobe_em_psnr": 28.814195293306568
+  },
+  {
+   "epoch": 5,
+   "train_loss": -0.9833302389830351,
+   "val_em_psnr": 29.403949211162697,
+   "trainprobe_em_psnr": 29.39431936739247
+  },
+  {
+   "epoch": 6,
+   "train_loss": -0.9847015280276536,
+   "val_em_psnr": 29.68346745880764,
+   "trainprobe_em_psnr": 29.643672471657695
+  },
+  {
+   "epoch": 7,
+   "train_loss": -0.9858872881531715,
+   "val_em_psnr": 30.143634759353983,
+   "trainprobe_em_psnr": 30.009646746371956
+  },
+  {
+   "epoch": 8,
+   "train_loss": -0.9869449327886105,
+   "val_em_psnr": 30.49043587035088,
+   "trainprobe_em_psnr": 30.351330213249607
+  },
+  {
+   "epoch": 9,
+   "train_loss": -0.9877249272167683,
+   "val_em_psnr": 30.806198989018373,
+   "trainprobe_em_psnr": 30.640381531061653
+  },
+  {
+   "epoch": 10,
+   "train_loss": -0.988436286598444,
+   "val_em_psnr": 30.990235446475733,
+   "trainprobe_em_psnr": 30.837529010567206
+  },
+  {
+   "epoch": 11,
+   "train_loss": -0.9888462762534619,
+   "val_em_psnr": 31.30036434488189,
+   "trainprobe_em_psnr": 31.11446005519301
+  }
+ ],
+ "anchors": {
+  "naive_adjoint": 5.0,
+  "current_nets_deep": 12.5,
+  "adam_targets_mean": 29.07
+ }
+}
