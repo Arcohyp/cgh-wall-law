@@ -19,8 +19,8 @@
 - **权重文件（.pth 等）**：体积大，走云盘/Zenodo 归档，repo 里只放链接；
 - **原始数据集**：引用来源（如 DIV2K）即可，不复存；
 - **paper/ 目录**：按既有 `.gitignore` 惯例（`paper*/`）不进 git；
-- **任何含服务器账号名、conda 环境名、机器绝对路径的内容**：入库前 grep
-  `<USER>` 等变体，命中先替换（`<USER>` / `env` 占位）再提交。
+- **任何含服务器账号名、conda 环境名、机器绝对路径的内容**：入库前用
+  `grep -r "<账号名>"` 全库自查（用户名及其变体），命中先替换（`<USER>` / `env` 占位）再提交。
 
 ## Commit 规范
 
@@ -49,6 +49,6 @@ git ls-remote origin main   # 远端 SHA 应等于本地 HEAD
 4. [ ] 05 追加结果段（表格 + 机制判读 + confound 清单）
 5. [ ] 06 刷新（一句话总结 + 读数速查表加行）
 6. [ ] `python build_readme.py && python blog/build_blog.py`（数字重注入）
-7. [ ] 脱敏自查：`grep -r "<USER>" --include="*"` 零命中
+7. [ ] 脱敏自查：全库 grep 账号名/环境名/绝对路径变体，零命中
 8. [ ] commit + push（按实验号），核对远端 SHA
 9. [ ] 确认 Pages 部署成功（Actions 页面绿勾）
