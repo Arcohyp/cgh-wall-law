@@ -190,8 +190,9 @@ def _line_chart(w, h, ml, mb, xr, yr, series, xticks, yticks, xlab, ylab,
 def legend(items):
     parts = ['<div class="legend">']
     for color, label, dash in items:
+        # 线样颜色必须同时上到 border-top（CSS 用 border 画线，border 未指定颜色时默认继承文字灰色）
         dd = ' border-top-style: dashed;' if dash else ''
-        parts.append('<span class="lg"><i style="background:%s;%s"></i>%s</span>' % (color, dd, label))
+        parts.append('<span class="lg"><i style="background:%s;border-top-color:%s;%s"></i>%s</span>' % (color, color, dd, label))
     parts.append('</div>')
     return ''.join(parts)
 
