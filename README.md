@@ -32,6 +32,31 @@ python wall_law/analyze/lambdascan_merge_verdict.py
 python build_readme.py && python blog/build_blog.py
 ```
 
+## 怎么判断你的网络有没有墙（5 分钟自查）
+
+墙的判据是一个量：**q = λ·z**（波长 × 传播距离，单位 nm·mm），对照理论极限
+**q_N = N·p²**（网格宽度 × 像素间距²，nm·mm）。步骤：
+
+1. **扫描**：固定 λ，沿 z 从近到远逐步测 em-PSNR（或直接扫 q）——本仓库的
+   `backprop_field/code/eval_fa_finez.py` 可以套用，`--z-list` 和 `--wl-nm` 换成你自己的网格；
+2. **找 onset**：读数第一次跌破 25 dB（em 口径）的 z 位置，换算成 q = λ·z；
+3. **对照墙带**：先算你的 q_N = N·p²（4K / 3.6 μm 举例：q_N ≈ 49,766），
+   再乘家族系数 κ（条件器家族 1.1331，小节距保守值 1.049，encoder 型 ≈ 1.00）。
+   若你的 onset q / q_N 落在 κ 带上（跨波长按 q 对齐散布 < 1%），你撞的就是这面墙——
+   该用第 7 节交付配方（模型库）或预算恢复，而不是加参数。
+
+对跨组复现的三点口径约定（对齐我们的读数）：
+
+- **em（error-map）口径**：PSNR 在误差图（error-map）上计算，不是全图直接算——
+  全图口径会把误差摊薄，把悬崖“量没”；
+- **诚实掩模**：评测时频域掩模随 z 如实移动，不冻结在训练口径——冻结口径
+  读出的是记忆而非外推（同一权重两种口径差 26.3 dB，见博客第 6 节）；
+- **onset 判据**：em-PSNR ≥ 25 dB 为可用线，第一次跌破处为墙的位置。
+
+一句话：**任意 CGH 网络进场前，用 eval 脚本扫一条 q 线，onset q / q_N 是否落在
+κ 带上，一眼判定。** 这套判据（含扫描、onset、口径约定）全部在
+`backprop_field/code/` 与 `wall_law/analyze/` 中，clone 即用。
+
 ## 仓库结构
 
 ```
@@ -44,6 +69,13 @@ backprop_field/  反传场线：code（10 训练评测脚本，含 run_f79/f80 �
 
 每个实验判决之前，判据先写死在 `wall_law/docs/05_experiment_log.md`（先于出数）。
 commit 按实验号组织——**git history = 公开实验日志**。判决 JSON 全部可由 analyze/ 脚本复算。
+推送标准与检查单见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+## 引用的第三方权重
+
+- [YananZhang1030/SGWN-Encoder](https://github.com/YananZhang1030/SGWN-Encoder)（SGWN-Encoder, 2026）：
+  本仓库第 6 节外部对照所用官方权重来源。我们只做诚实口径评测，发布方数字以其论文原文为准。
+- 评测约定差异（冻结掩模 vs 诚实掩模，26.3 dB）见博客第 6 节「同一权重，两种尺子」。
 
 ## License
 
