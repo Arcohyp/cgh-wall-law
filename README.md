@@ -16,8 +16,8 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1
 | 深区不是死区 |  z=90 买回 +7.52 dB（12.7 → 20.2，5× 预算再买 +0.0）| `blog/data/isoq_fa_qext_finez_450.json` |
 | 速度不掉 | 20 步 Adam ≈ 167 ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
 
-> 完整故事线（9 节中文博客，57 个悬停溯源点，每个数字悬停可见数据出处）：
-> **[blog/index.html](blog/index.html)**（GitHub Pages 门面）
+> 完整故事线（9 节中文博客，63 个悬停溯源点，每个数字悬停可见数据出处）：
+> **[https://arcohyp.github.io/cgh-wall-law/](https://arcohyp.github.io/cgh-wall-law/)**（在线渲染，GitHub Pages）
 
 ## 复算
 
