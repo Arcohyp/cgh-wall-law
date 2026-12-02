@@ -71,7 +71,17 @@ backprop_field/  反传场线：code（10 训练评测脚本，含 run_f79/f80 �
 commit 按实验号组织——**git history = 公开实验日志**。判决 JSON 全部可由 analyze/ 脚本复算。
 推送标准与检查单见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-## 引用的第三方权重
+## 引用
+
+**本判决所评网络家族的训练代码**（同作者前置仓库）：
+
+- [Arcohyp/conditional-asm-cgh](https://github.com/Arcohyp/conditional-asm-cgh)——
+  “Lightweight complex-valued U-Net CGH”（Optics Express 2026）官方代码，
+  [DOI: 10.1364/OE.610780](https://doi.org/10.1364/OE.610780)。本仓库的墙定律
+  判决（κ 家族带、80th 容量边界、交付配方）均在该条件器网络家族上完成；
+  想从零复现训练，从那边开始。
+
+**第三方权重**（外部对照）：
 
 - [YananZhang1030/SGWN-Encoder](https://github.com/YananZhang1030/SGWN-Encoder)（SGWN-Encoder, 2026）：
   本仓库第 6 节外部对照所用官方权重来源。我们只做诚实口径评测，发布方数字以其论文原文为准。
