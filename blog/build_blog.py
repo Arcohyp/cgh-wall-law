@@ -168,11 +168,12 @@ def _line_chart(w, h, ml, mb, xr, yr, series, xticks, yticks, xlab, ylab,
         hy = Y(hline[0])
         p.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="%s" stroke-dasharray="5 4" stroke-width="1.2"/>' % (ml, hy, w - 14, hy, hline[1]))
         # 标签放横线左端上方，避开右侧曲线密集区
-        p.append('<text x="%d" y="%.1f" class="tick" fill="%s">%s</text>' % (ml + 4, hy - 5, hline[1], hline[2]))
+        # 内联 style 优先级高于 CSS .tick fill，否则标注会被拉灰
+        p.append('<text x="%d" y="%.1f" class="tick" style="fill:%s">%s</text>' % (ml + 4, hy - 5, hline[1], hline[2]))
     for v in (vlines or []):
         p.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-dasharray="%s" stroke-width="1.4" opacity="0.8"/>' % (X(v[0]), 18, X(v[0]), h - mb, v[1], v[2]))
         # onset 标签：顶端口径竖排文字，只标 z 值，防重叠
-        p.append('<text x="%.1f" y="30" class="tick" fill="%s" text-anchor="middle" opacity="0.9">%g</text>' % (X(v[0]), v[1], v[0]))
+        p.append('<text x="%.1f" y="30" class="tick" style="fill:%s" text-anchor="middle" opacity="0.9">%g</text>' % (X(v[0]), v[1], v[0]))
     for s in series:
         pts = s['pts']
         if len(pts) >= 2:
@@ -224,12 +225,12 @@ def fig_cliffs():
         # 交错 onset 标签：第二个起 y 挪到 42（第一行 y=30），近邻标签分开
         if len(dedup) >= 2:
             import re as _re
-            pat = r'<text x="([\d.]+)" y="30" class="tick" fill="%s" text-anchor="middle" opacity="0.9">([\d.]+)</text>' % _re.escape(dedup[1][1])
+            pat = r'<text x="([\d.]+)" y="30" class="tick" style="fill:%s" text-anchor="middle" opacity="0.9">([\d.]+)</text>' % _re.escape(dedup[1][1])
             txts = _re.findall(pat, svg)
             if txts:
                 x1, val = txts[0]
-                svg = svg.replace('<text x="%s" y="30" class="tick" fill="%s" text-anchor="middle" opacity="0.9">%s</text>' % (x1, dedup[1][1], val),
-                                  '<text x="%s" y="42" class="tick" fill="%s" text-anchor="middle" opacity="0.9">%s</text>' % (x1, dedup[1][1], val))
+                svg = svg.replace('<text x="%s" y="30" class="tick" style="fill:%s" text-anchor="middle" opacity="0.9">%s</text>' % (x1, dedup[1][1], val),
+                                  '<text x="%s" y="42" class="tick" style="fill:%s" text-anchor="middle" opacity="0.9">%s</text>' % (x1, dedup[1][1], val))
         panels.append('<figure class="panel"><figcaption>λ = %d nm</figcaption>%s</figure>' % (wl, svg))
     return ('<div class="panels">%s</div>' % ''.join(panels) +
             legend([(C_FA, '基线（循环流 20k 步）', False), (C_QX, '覆盖扩展（训练铺到墙内侧）', False),
@@ -264,7 +265,7 @@ def fig_law():
         col = C_FA if fam == 'revm3' else (C_WALL if fam in ('twin', 'record_only') else C_MUT)
         p.append('<circle cx="%.1f" cy="%.1f" r="4" fill="%s" opacity="%s"/>' % (X(qt), Y(qw), col, '0.85' if fam == 'revm3' else '0.55'))
     p.append('<text x="%.1f" y="%.1f" class="ann">κ=1 恒等线</text>' % (X(53000) - 8, Y(52200) - 12))
-    p.append('<text x="%.1f" y="%.1f" class="ann" fill="%s">本家族带 [%.1fk, %.1fk]</text>' % (X(29000), Y(47800), C_FA, family_band[0] / 1000, family_band[1] / 1000))
+    p.append('<text x="%.1f" y="%.1f" class="ann" style="fill:%s">本家族带 [%.1fk, %.1fk]</text>' % (X(29000), Y(47800), C_FA, family_band[0] / 1000, family_band[1] / 1000))
     p.append('</svg>')
     return (''.join(p) + legend([(C_FA, '本家族（条件器，55 锚点）', False),
                                   (C_WALL, '异家族（撞得更早）', False), (C_MUT, '仅记录臂', False)]))
