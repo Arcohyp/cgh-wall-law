@@ -13,3 +13,4 @@ crop_*.png
 fig_*_v*.png
 __pycache__/
 .DS_Store
+replace_rules.txt

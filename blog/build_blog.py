@@ -575,7 +575,7 @@ BODY = """
 </section>
 
 <footer>
-<p><b>声明与致谢</b>：本文所有实验在仿真口径下完成；对第三方权重的评测仅用于科学对照，发布方数字以其论文原文为准。开源仓库与数据包整理中，将附完整实验日志。</p>
+<p><b>声明与致谢</b>：本文所有实验在仿真口径下完成；对第三方权重的评测仅用于科学对照，发布方数字以其论文原文为准。完整证据（判决 JSON、复算脚本、实验日志）见开源仓库 <a href="https://github.com/Arcohyp/cgh-wall-law" target="_blank">Arcohyp/cgh-wall-law</a>——本文每个数字悬停可见其数据来源，clone 后即可对照复验。</p>
 <p class="meta">© 2026 %(author)s · 生成于 build_blog.py · data JSON %(n_json)d 个</p>
 </footer>
 </div>
