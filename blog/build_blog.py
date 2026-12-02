@@ -28,6 +28,9 @@ def pooled(name):
 
 fa_band   = pooled('isoq_fa_fusion_lib.json')     # 基线（循环流 20k 步）
 qext_band = pooled('isoq_fa_qext_lib.json')       # 覆盖扩展（79th）
+budget_band = pooled('isoq_fa_budget_lib.json')     # 80th 预算恢复
+budget_deep = {m['z']: m['psnr_em_mean'] for m in load('isoq_fa_budget_finez_450.json')['members'] if 90 <= m['z'] <= 110}
+budget_best_step = load('verdict_f80.json')['aux']['best_ckpt_step']
 fresh_band = pooled('isoq_fa_fresh_lib.json')     # 新鲜流对照
 clip_band = pooled('isoq_fa_clip_lib.json')       # 裁剪截断对照
 
@@ -503,9 +506,10 @@ BODY = """
 <p>而账单来了：工作带内的合并读数（18 个带内成员，BAND 矩形滤出）从 %(fa_band)s dB 掉到 %(qext_band)s dB。这笔 −%(delta)s dB 的账，我们用两个对照臂做了分解：</p>
 <div class="figbox">
 %(fig_inband)s
-<div class="cap"><b>图 4 · 带内代价分解。</b>裁剪截断对照 %(clip)s dB / 新鲜流对照 %(fresh)s dB / 覆盖扩展 %(qext)s dB vs 基线 %(fa)s dB。新鲜流一项还了清白（多样性不是主因），裁剪截断能追回大半——主嫌疑是<b>步数摊薄</b>：同样的训练预算摊到近乎翻倍的 q 域。一个正在跑的五倍预算卡将把“摊薄”和“容量边界”这两个假说最终分开。</div>
+<div class="cap"><b>图 4 · 带内代价分解。</b>裁剪截断对照 %(clip)s dB / 新鲜流对照 %(fresh)s dB / 覆盖扩展 %(qext)s dB vs 基线 %(fa)s dB。新鲜流一项还了清白（多样性不是主因），裁剪截断能追回大半——原主嫌疑是<b>步数摊薄</b>：同样的训练预算摊到近乎翻倍的 q 域。五倍预算卡已判读：+0.07 dB，摊薄否决，<b>容量边界坐实</b>（见下）。</div>
 </div>
 <div class="callout red"><b>这一节的判据是预登记的。</b>深区收复 ≥+8 dB / 带内损失 ≤0.5 dB 等阈值写死在实验日志里、出数之前。深区收复 +8.3（z=90）、带内 −4.6——两项一过一挂，没有挑选空间。</div>
+<p><b>五倍预算分离实验：已判读。</b>−4.6 dB 是摊薄还是容量？同一个配方、唯一变量是步数（20k→100k），预登记阈值不变（带内回到 ≥34.2 → 摊薄主导；≤32.0 → 容量边界坐实）。结果：带内 %(budget_band)s dB——5 倍预算只买回 %(budget_gain)s dB；深区 z=90/100/110 = %(budget_deep)s，与 20k 步版本逐位几乎相同；悬崖三 λ 钉死 111/96/78。此外一个行为学证据：100k 步里最好的验证 checkpoint 落在 %(budget_step)s 步——后 %(budget_tail)s 步无一次刷新。<b>摊薄假说被否决，容量边界坐实。</b>墙不是预算砌的，是结构砌的。</p>
 </section>
 
 <section id="s6">
@@ -541,7 +545,7 @@ BODY = """
 <section id="s8">
 <h2><span class="no">08</span>还没做完的事</h2>
 <p>按时间顺序，诚实地：</p>
-<p><b>五倍预算分离实验（正在跑）。</b>第 05 节的 −4.6 dB 是摊薄还是容量，100k 步的复跑会给出裁决：带内回到 34+ → 摊薄主导；深区停在 19–20 → 容量边界坐实。写这篇博客时它刚上卡。</p>
+<p><b>五倍预算分离实验（已判读，见第 05 节）。</b>100k 步只买回 +0.07 dB：摊薄否决，容量边界坐实。这条线闭案，深区交付只剩混合形态一条路。</p>
 <p><b>深区混合交付。</b>墙内推不动，但可以分段：工作带用双权重配方，墙内侧深区换单点专才/长精修——一个“q 分段路由”。图 3 的生态位梯度给了理由，配方还没写。</p>
 <p><b>实拍缺失。</b>本文全部读数是仿真口径（眼图等效 PSNR）。墙上有没有光刻对准、器件非线性这些实拍因素，仿真回答不了。这是我们和“能上桌的论文”之间最大的缺口，不打算藏。</p>
 <p><b>随机场输入臂。</b>反传场编码还剩一个开放臂（随机对照场），已移交并行推进。</p>
@@ -556,7 +560,8 @@ BODY = """
 <tr><td>墙定律 LOO 验证</td><td class="num">%(loo_pass)d/%(loo_total)d 臂过带</td><td><code>qwall_loo_validation.json</code></td><td>55 锚点，卡 L 预登记</td></tr>
 <tr><td>κ 家族常数</td><td class="num">%(kappa)s / %(kappa_cons)s</td><td><code>qwall_loo_validation.json</code></td><td>revm3 中位 / 小节距保守</td></tr>
 <tr><td>覆盖扩展深区读数</td><td class="num">20.22/18.55/19.27</td><td><code>isoq_fa_qext_lib.json</code> C1 组</td><td>450 nm，z=90/100/110</td></tr>
-<tr class="hl"><td>带内合并（判据主读数）</td><td class="num">%(fa_band)s → %(qext_band)s</td><td><code>isoq_fa_fusion_lib.json</code><br><code>isoq_fa_qext_lib.json</code></td><td>18 成员 BAND 矩形滤出，预登记判据</td></tr>
+<tr class="hl"><td>带内合并（判据主读数）</td><td class="num">%(fa_band)s → %(qext_band)s → %(budget_band)s</td><td><code>isoq_fa_fusion_lib.json</code><br><code>isoq_fa_qext_lib.json</code><br><code>isoq_fa_budget_lib.json</code></td><td>18 成员 BAND 矩形滤出，预登记判据</td></tr>
+<tr><td>五倍预算分离实验</td><td class="num">%(budget_gain)s dB（带内增量）</td><td><code>verdict_f80.json</code><br><code>isoq_fa_budget_finez_450.json</code></td><td>100k 步 vs 20k 步，同配方</td></tr>
 <tr><td>带内代价分解对照</td><td class="num">%(fresh)s / %(clip)s</td><td><code>isoq_fa_fresh_lib.json</code><br><code>isoq_fa_clip_lib.json</code></td><td>同 BAND 口径</td></tr>
 <tr><td>深区生态位五点</td><td class="num">5.0/12.5/19.3/29.1/31.3</td><td><code>p0i_eval_direct.json</code><br><code>isoq_fa_qext_lib.json</code></td><td>z≈95–110，450 nm</td></tr>
 <tr><td>发布方口径差</td><td class="num">%(frozen)s vs %(honest)s</td><td><code>p0g_kernel_attribution.json</code></td><td>z=110，450 nm，同一图</td></tr>
@@ -592,6 +597,11 @@ BODY = """
     q_buy=prov('%.1fk' % ((q_fa - q_qext) / 1000), 'q_fa − q_qext', '三 λ 均值差'),
     fa_band=prov(f(fa_band), 'data/isoq_fa_fusion_lib.json', '18 成员 BAND 合并'),
     qext_band=prov(f(qext_band), 'data/isoq_fa_qext_lib.json', '18 成员 BAND 合并'),
+    budget_band=prov(f(budget_band), 'data/isoq_fa_budget_lib.json', '18 成员 BAND 合并'),
+    budget_gain=prov('+%.3f' % (budget_band - qext_band), 'budget_band − qext_band', '100k 步 − 20k 步'),
+    budget_deep=prov('%s/%s/%s' % (f1(budget_deep[90.0]), f1(budget_deep[100.0]), f1(budget_deep[110.0])), 'data/isoq_fa_budget_finez_450.json', 'z=90/100/110'),
+    budget_step=prov('%dk' % (budget_best_step // 1000), 'experiments/f80_budget_s42/history.json', 'best valid'),
+    budget_tail='%dk' % ((100000 - budget_best_step) // 1000),
     delta=f(fa_band - qext_band),
     fresh=prov(f(fresh_band), 'data/isoq_fa_fresh_lib.json'), clip=prov(f(clip_band), 'data/isoq_fa_clip_lib.json'),
     qext=f(qext_band), fa=f(fa_band),

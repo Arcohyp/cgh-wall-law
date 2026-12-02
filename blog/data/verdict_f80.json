@@ -1,0 +1,50 @@
+{
+  "gate": {
+    "F1_spread": 1.1825,
+    "F4_spread": 4.726,
+    "pooled_plain": 29.8819,
+    "anchors": {
+      "F1_spread": 1.183,
+      "F4_spread": 4.726,
+      "pooled": 29.882
+    },
+    "tol": 0.05,
+    "pass": true
+  },
+  "mainA": {
+    "in_band_em_pooled": 30.165,
+    "n_members": 18,
+    "thresholds": {
+      "full_recovery": 34.2,
+      "mixed_floor": 33.0,
+      "capacity": 32.0
+    },
+    "bucket": "capacity_boundary_confirmed"
+  },
+  "mainB": {
+    "deep_em_450": {
+      "90.0": 20.43,
+      "95.0": 19.58,
+      "100.0": 18.66,
+      "105.0": 18.26,
+      "110.0": 19.27
+    },
+    "any_alive_ge25": false,
+    "alive_points": [],
+    "bucket": "deep_floor_18_20"
+  },
+  "aux": {
+    "onset_450": 111.0,
+    "onset_520": 96.0,
+    "onset_638": 78.0,
+    "ref_79th": [
+      111,
+      96,
+      78
+    ],
+    "pinned": true,
+    "best_ckpt_step": 32000,
+    "grad_guard_skips": 0
+  },
+  "overall": "CAPACITY-BOUNDARY CONFIRMED: 5x budget recovers only +0.066 dB (30.098 -> 30.165), deep zone stays 18.7-20.4 dB, cliffs pinned at 111/96/78 (three lambdas), best-ckpt at step 32000 (68% of the run left no improvement). Wall is capacity/structural, not budget."
+}

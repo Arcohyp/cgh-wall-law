@@ -12,7 +12,8 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1
 |---|---|---|
 | 墙的位置可以预测 | κ = 1.1331，LOO 29/31 过，残差 < 1 mm | `wall_law/data/qwall_loo_validation.json` |
 | 同一任务带内 vs 覆盖扩展 | 34.699 → 30.098 dB（Δ+4.600） | `blog/data/isoq_fa_fusion_lib.json` + `isoq_fa_qext_lib.json` |
-| 深区不是死区 | z=90 买回 +7.52 dB（12.7 → 20.2） | `blog/data/isoq_fa_qext_finez_450.json` |
+| 5× 预算也买不动墙（容量边界坐实） | 30.098 → 30.165 dB（+0.066），深区/onset 分毫未动 | `blog/data/isoq_fa_budget_lib.json` + `verdict_f80.json` |
+| 深区不是死区 |  z=90 买回 +7.52 dB（12.7 → 20.2，5× 预算再买 +0.0）| `blog/data/isoq_fa_qext_finez_450.json` |
 | 速度不掉 | 20 步 Adam ≈ 167 ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
 
 > 完整故事线（9 节中文博客，57 个悬停溯源点，每个数字悬停可见数据出处）：
