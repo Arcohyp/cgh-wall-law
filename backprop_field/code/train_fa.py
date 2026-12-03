@@ -84,7 +84,8 @@ def train(args):
     criterion = nn.MSELoss()
 
     train_ds = FusionDataset(args.num_train, args.n, args.m, seed=42,
-                             q_min=args.q_min)
+                             q_min=args.q_min, q_max=args.q_max,
+                             p_band=args.p_band)
     valid_ds = FusionDataset(args.num_valid, args.n, args.m, seed=1042,
                              fixed=True, fixed_zwl=VALID_ZWL)
     train_loader = torch.utils.data.DataLoader(
@@ -260,6 +261,12 @@ def main():
     p.add_argument('--q-min', type=float, default=52250.0,
                    help='[79th] training-floor q (F-a registration 52,250; '
                         'q-extension card value 36,000)')
+    p.add_argument('--q-max', type=float, default=135000.0,
+                   help='[81st] training-ceiling q (registered 135,000; '
+                        'narrow-band card value 54,000)')
+    p.add_argument('--p-band', type=float, default=0.3,
+                   help='[81st] in-band oversampling prob (registered 0.3; '
+                        'set 0 when the card q-range misses BAND)')
     args = p.parse_args()
     train(args)
 

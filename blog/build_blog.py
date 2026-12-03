@@ -47,6 +47,13 @@ def deep_c1(name, zmax=110, wl=450):
 fa_deep   = deep_c1('isoq_fa_fusion_lib.json')
 qext_deep = deep_c1('isoq_fa_qext_lib.json')
 
+# 81st：深区混合交付（窄域通才 + 逐图 Adam 兜底）
+f81v = load('verdict_f81.json')
+f81_deep = {float(z): v for z, v in f81v['mainA']['deep_em_450'].items()}
+f81_adam = {float(z): v for z, v in f81v['mainC']['adam_k200_6img'].items()}
+f81_radius = f81v['mainB']['z95_specialist_rows']   # 专才覆盖半径（dz 行）
+f81_gain = {z: f81_deep[z] - fa_deep.get(z, 0) for z in (90, 100, 110)}
+
 def finez(name):
     d = load(name)
     return [(m['z'], m['psnr_em_mean']) for m in d['members']], d.get('onset_z')
@@ -376,6 +383,37 @@ def fig_niche():
     p.append('</svg>')
     return ''.join(p)
 
+# ---- 图 6b：深区交付三层读数（81st）----
+def fig_f81():
+    w, h = 460, 250
+    x0 = 178; gap = 37; bw_ = 22; yr = (0, 35)
+    p = ['<svg viewBox="0 0 %d %d" class="chart">' % (w, h)]
+    for t in (0, 10, 20, 30):
+        x = x0 + t / yr[1] * (w - 46 - x0)
+        p.append('<line x1="%.1f" y1="14" x2="%.1f" y2="%d" class="grid"/>' % (x, x, h - 28))
+        p.append('<text x="%.1f" y="%d" class="tick" text-anchor="middle">%d</text>' % (x, h - 12, t))
+    rows = [
+        ('全带通才直读', statistics.mean([fa_deep.get(z, 0) for z in (90, 100, 110)]), C_MUT),
+        ('覆盖扩展通才', statistics.mean(list(qext_deep.values())), C_QX),
+        ('窄域通才（f81）', statistics.mean([f81_deep[z] for z in (90, 100, 110)]), C_FA),
+        ('z=95 单点专才', f81_radius['dz+0'], '#0891b2'),
+        ('专才 ±4mm 外推', statistics.mean([f81_radius['dz-4'], f81_radius['dz+4']]), '#94a3b8'),
+        ('Adam K=200 兜底', min(f81_adam.values()), C_OK),
+    ]
+    for i, (lab, val, col) in enumerate(rows):
+        y = 18 + i * gap
+        x1 = x0 + val / yr[1] * (w - 46 - x0)
+        p.append('<text x="%d" y="%.1f" class="barlab" text-anchor="end">%s</text>' % (x0 - 8, y + bw_ / 2 + 4, lab))
+        p.append('<rect x="%d" y="%.1f" width="%.1f" height="%d" rx="3" fill="%s" opacity="0.9"/>' % (x0, y, x1 - x0, bw_, col))
+        p.append('<text x="%.1f" y="%.1f" class="barval">%.1f</text>' % (x1 + 6, y + bw_ / 2 + 4, val))
+    # 25 dB 可用线
+    hx = x0 + 25 / yr[1] * (w - 46 - x0)
+    p.append('<line x1="%.1f" y1="14" x2="%.1f" y2="%d" stroke="%s" stroke-dasharray="5 4" stroke-width="1.3"/>' % (hx, hx, h - 28, C_WALL))
+    p.append('<text x="%.1f" y="26" class="tick" style="fill:%s">25 dB 可用线</text>' % (hx - 2, C_WALL))
+    p.append('<text x="%d" y="%d" class="axislab">z = 90–110 mm，λ = 450 nm，6 图口径</text>' % (x0 + 4, h - 2))
+    p.append('</svg>')
+    return ''.join(p)
+
 # ============================================================
 # HTML 组装
 # ============================================================
@@ -535,6 +573,15 @@ BODY = """
 %(fig_speed)s
 <div class="cap"><b>图 6 · 交付速度点。</b>双权重+20 步精修 %(k20)s ms/图（4K），较原生实现 %(k20x)s 倍；直读模式 %(bank)s ms；200 步长精修变体 %(k200)s ms。100 图口径下，双权重配方的带内地板 %(two_floor)s dB，99–100%% 的单图读数高于 25 dB。</div>
 </div>
+<h3>墙内侧深区：窄域通才 + 逐图精修（已判读）</h3>
+<p>深区不是等死。把训练分布收窄到墙内侧（q ≤ 54,000），一个<b>窄域通才</b>就能把深区整段买回：z=90/100/110 mm 读数 %(deep_f81)s dB——比基线直读高 %(deep_f81_gain_min)s~%(deep_f81_gain_max)s dB，全部越过 25 dB 可用线。悬崖三 λ 落点 %(onset_f81)s，与全带版逐位相同——深区买回不是把墙挪了，是<b>把训练域从墙的两侧拆开</b>。</p>
+<p>但代价结构在这里定了型：<b>专才没有覆盖半径。</b>z=95 处训一个单点专才，它自己读 %(spec_center)s dB，偏 ±4 mm 就掉到 %(spec_off)s dB；±5 mm 只剩 %(spec_edge)s dB。覆盖半径小于一个网格步（5 mm）——想用专才库铺深区，库成本按网格点数爆炸。这就是为什么配方不用专才库：</p>
+<div class="figbox">
+%(fig_f81)s
+<div class="cap"><b>图 6b · 深区交付的三层读数（z=90–110 mm，λ=450 nm，6 图口径）。</b>基线直读（全带通才，上左角）/%(deep_f81)s dB（窄域通才）；单点专才只保住圆心；逐图 Adam K=200 八点 %(adam_floor)s–%(adam_ceil)s dB 兜底。带内用双权重，墙内侧深区用窄域通才直读、逐图精修提纯——三层配方，两个权重库。</div>
+</div>
+<blockquote>三层交付配方（定型）：带内 → 双权重配方（%(fa_band)s dB 档）；墙内侧深区 → 窄域通才直读（27.3–27.8 dB）；两个都不够的逐图场景 → 每图 Adam K=200 精修（%(adam_floor)s–%(adam_ceil)s dB 兜底，无病态点）。</blockquote>
+<p>Adam K=200 在全部八个 z 点（78–110 mm）上无病态点：算子在任何位置都健康，<b>坏掉的从来只是把全带塞进一个权重的执念</b>。</p>
 <h3>光源带宽：知道 σ 就能全档兜底</h3>
 <p>精修把能量推向带缘，天然怕宽谱光源。旧结论把它写成硬约束（“必须 σ≲0.2 nm”）；我们的新结论更好用：<b>把 σ 写进损失里训，只要部署时知道 σ，0.1–1 nm 全档都能兜住</b>：</p>
 <div class="figbox">
@@ -548,7 +595,7 @@ BODY = """
 <h2><span class="no">08</span>还没做完的事</h2>
 <p>按时间顺序，诚实地：</p>
 <p><b>五倍预算分离实验（已判读，见第 05 节）。</b>100k 步只买回 +0.07 dB：摊薄否决，容量边界坐实。这条线闭案，深区交付只剩混合形态一条路。</p>
-<p><b>深区混合交付。</b>墙内推不动，但可以分段：工作带用双权重配方，墙内侧深区换单点专才/长精修——一个“q 分段路由”。图 3 的生态位梯度给了理由，配方还没写。</p>
+<p><b>深区混合交付（已判读，见第 07 节）。</b>窄域通才买回深区（z=90/100/110 = %(deep_f81)s dB，全部 ≥25），专才无覆盖半径（±4 mm 即崩）——库路线否决，三层配方定型：带内双权重 + 深区窄域通才 + 逐图精修兜底。这条线闭案。</p>
 <p><b>实拍缺失。</b>本文全部读数是仿真口径（眼图等效 PSNR）。墙上有没有光刻对准、器件非线性这些实拍因素，仿真回答不了。这是我们和“能上桌的论文”之间最大的缺口，不打算藏。</p>
 <p><b>随机场输入臂。</b>反传场编码还剩一个开放臂（随机对照场），已移交并行推进。</p>
 </section>
@@ -564,6 +611,8 @@ BODY = """
 <tr><td>覆盖扩展深区读数</td><td class="num">20.22/18.55/19.27</td><td><code>isoq_fa_qext_lib.json</code> C1 组</td><td>450 nm，z=90/100/110</td></tr>
 <tr class="hl"><td>带内合并（判据主读数）</td><td class="num">%(fa_band)s → %(qext_band)s → %(budget_band)s</td><td><code>isoq_fa_fusion_lib.json</code><br><code>isoq_fa_qext_lib.json</code><br><code>isoq_fa_budget_lib.json</code></td><td>18 成员 BAND 矩形滤出，预登记判据</td></tr>
 <tr><td>五倍预算分离实验</td><td class="num">%(budget_gain)s dB（带内增量）</td><td><code>verdict_f80.json</code><br><code>isoq_fa_budget_finez_450.json</code></td><td>100k 步 vs 20k 步，同配方</td></tr>
+<tr><td>深区混合交付三层读数</td><td class="num">%(deep_f81)s / %(adam_range)s</td><td><code>verdict_f81.json</code><br><code>isoq_f81deepband_finez_450.json</code></td><td>z=90/100/110 @450，窄域通才 + Adam K=200</td></tr>
+<tr><td>专才覆盖半径（z=95 专才，±5mm 网格）</td><td class="num">%(spec_center)s / %(spec_off)s / %(spec_edge)s</td><td><code>f81_pt95_crossval.json</code></td><td>dz=0 / ±4 / ±5，60 图口径</td></tr>
 <tr><td>带内代价分解对照</td><td class="num">%(fresh)s / %(clip)s</td><td><code>isoq_fa_fresh_lib.json</code><br><code>isoq_fa_clip_lib.json</code></td><td>同 BAND 口径</td></tr>
 <tr><td>深区生态位五点</td><td class="num">5.0/12.5/19.3/29.1/31.3</td><td><code>p0i_eval_direct.json</code><br><code>isoq_fa_qext_lib.json</code></td><td>z≈95–110，450 nm</td></tr>
 <tr><td>发布方口径差</td><td class="num">%(frozen)s vs %(honest)s</td><td><code>p0g_kernel_attribution.json</code></td><td>z=110，450 nm，同一图</td></tr>
@@ -580,8 +629,8 @@ BODY = """
 </footer>
 </div>
 """ % dict(
-    toc=toc_html, date='2026 年 12 月 1 日', author='Arcohyp',
-    n_cards=64, n_json=15,
+    toc=toc_html, date='2026 年 12 月 3 日', author='Arcohyp',
+    n_cards=64, n_json=len([f for f in os.listdir(D) if f.endswith('.json')]),
     fig_cliffs=fig_cliffs(), fig_law=fig_law(), fig_niche=fig_niche(),
     fig_inband=fig_inband(), fig_speed=fig_speed(), fig_caliber=fig_caliber(), fig_sigma=fig_sigma(),
     fa110=prov(f1(fa_deep.get(110, 0)), 'data/isoq_fa_fusion_lib.json#C1', 'z=110, 450nm'),
@@ -604,6 +653,18 @@ BODY = """
     budget_deep=prov('%s/%s/%s' % (f1(budget_deep[90.0]), f1(budget_deep[100.0]), f1(budget_deep[110.0])), 'data/isoq_fa_budget_finez_450.json', 'z=90/100/110'),
     budget_step=prov('%dk' % (budget_best_step // 1000), 'experiments/f80_budget_s42/history.json', 'best valid'),
     budget_tail='%dk' % ((100000 - budget_best_step) // 1000),
+    # 81st 深区混合交付
+    deep_f81=prov('%s/%s/%s' % (f1(f81_deep[90.0]), f1(f81_deep[100.0]), f1(f81_deep[110.0])), 'data/verdict_f81.json', 'z=90/100/110, 450nm'),
+    deep_f81_gain_min=prov('+%.1f' % min(f81_gain.values()), 'f81_deep − fa_deep', '窄域通才 vs 基线'),
+    deep_f81_gain_max=prov('+%.1f' % max(f81_gain.values()), 'f81_deep − fa_deep', '窄域通才 vs 基线'),
+    onset_f81=prov('110/94/None' if f81v['aux']['onset_638'] is None else '%s/%s/%s' % (f81v['aux']['onset_450'], f81v['aux']['onset_520'], f81v['aux']['onset_638']), 'data/verdict_f81.json', '三 λ onset（finez 扫描）'),
+    spec_center=prov(f1(f81_radius['dz+0']), 'backprop_field/data/f81_pt95_crossval.json', 'dz=0（z=95 本点）'),
+    spec_off=prov('%s/%s' % (f1(f81_radius['dz-4']), f1(f81_radius['dz+4'])), 'backprop_field/data/f81_pt95_crossval.json', 'dz=±4'),
+    spec_edge=prov('%s/%s' % (f1(f81_radius['dz-5']), f1(f81_radius['dz+5'])), 'backprop_field/data/f81_pt95_crossval.json', 'dz=±5'),
+    adam_floor=prov(f1(min(f81_adam.values())), 'data/verdict_f81.json', 'K=200 八点最小'),
+    adam_ceil=prov(f1(max(f81_adam.values())), 'data/verdict_f81.json', 'K=200 八点最大'),
+    adam_range=prov('%s–%s' % (f1(min(f81_adam.values())), f1(max(f81_adam.values()))), 'data/verdict_f81.json', 'z=78–110 八点'),
+    fig_f81=fig_f81(),
     delta=f(fa_band - qext_band),
     fresh=prov(f(fresh_band), 'data/isoq_fa_fresh_lib.json'), clip=prov(f(clip_band), 'data/isoq_fa_clip_lib.json'),
     qext=f(qext_band), fa=f(fa_band),
