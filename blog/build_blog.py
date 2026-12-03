@@ -145,6 +145,29 @@ def q_mean(stem):
 q_sgwn, q_qext, q_fa = q_mean('isoq_sgwn_finez_%d.json'), q_mean('isoq_fa_qext_finez_%d.json'), q_mean('isoq_fa_finez_%d.json')
 q_N = 3840 * 3.6 * 3.6  # um^2 == nm*mm
 
+# 十一波长质量面（图 1b + qs3d.html；two_w 交付口径，无插值）
+q11 = load('lambdascan_merged_11lam.json')
+q11_wl, q11_zs = q11['lambdas_nm'], q11['z_list']
+q11_tw = {wl: q11['bands'][str(wl)]['two_w'] for wl in q11_wl}
+q11_vals = [v for a in q11_tw.values() for v in a]
+q11_lo, q11_hi = min(q11_vals), max(q11_vals)
+q11_450 = q11_tw[450]
+q11_npts = len(q11_wl) * len(q11_zs)
+# 慢坡带：池化曲线 knee（与 blog/make_fig_qs.py、服务器 fig_q_surface_tier1.py 同算法）
+_q11_pool = sorted((wl * z, p) for wl, arr in q11_tw.items() for z, p in zip(q11_zs, arr))
+_qa = [p[0] for p in _q11_pool]; _pa = [p[1] for p in _q11_pool]
+_span = (_qa[-1] - _qa[0]) / len(_qa)
+def _q11_med(q):
+    idx = [i for i, a in enumerate(_qa) if abs(a - q) <= _span * 21 * 0.5]
+    if len(idx) < 5:
+        idx = sorted(range(len(_qa)), key=lambda i: abs(_qa[i] - q))[:5]
+    return statistics.median([_pa[i] for i in idx])
+_q11_plateau = statistics.median(_pa[:len(_pa) // 10])
+_f11 = [_q11_med(q) for q in _qa]
+wlo11 = _qa[next(i for i, v in enumerate(_f11) if v < _q11_plateau - 0.5)]
+whi11 = _qa[next(i for i, v in enumerate(_f11) if v < _q11_plateau - 3.0)]
+assert abs(wlo11 - 56547) < 300 and abs(whi11 - 72540) < 400  # 服务器 3D 图 wall band 锚点
+
 f = lambda x: '%.2f' % x
 f1 = lambda x: '%.1f' % x
 def prov(num, src, note=''):
@@ -243,6 +266,12 @@ def fig_cliffs():
     return ('<div class="panels">%s</div>' % ''.join(panels) +
             legend([(C_FA, '基线（循环流 20k 步）', False), (C_QX, '覆盖扩展（训练铺到墙内侧）', False),
                     (C_SG, 'SGWN 官方权重（诚实口径）', False), ('#dc2626', '悬崖位置（各自的 onset）', True), (C_OK, '可用线 25 dB', True)]))
+
+# ---- 图 1b：十一波长质量面热图（λ–z 俯视） ----
+def fig_qs_heatmap():
+    p = open(os.path.join(HERE, 'assets', 'fig_qs_heatmap.svg'), encoding='utf-8').read()
+    assert p.count('<title>') == 550 and len(p) < 160000  # 家规 4：make_fig_qs.py 痕检
+    return p
 
 # ---- 图 2：q 定律散点 ----
 def fig_law():
@@ -508,7 +537,13 @@ BODY = """
 %(fig_cliffs)s
 <div class="cap"><b>图 1 · 三波长悬崖。</b>横轴传播距离 z，纵轴眼图等效 PSNR（em 口径，6 图判读集）。竖直虚线是各自的悬崖落点。三个面板里，悬崖位置随波长移动——但把 z<sub>onset</sub> 乘上 λ，三个波长得到几乎同一个数（见下一节）。覆盖扩展后的网络（橙）把悬崖内侧的读数从 12 dB 抬到 19–20 dB，但悬崖本身几乎没动。</div>
 </div>
+<div class="figbox">
+%(fig_qs_heatmap)s
+<div class="cap"><b>图 1b · 十一波长质量面（λ–z 俯视热图）。</b>这是图 1 从 3 个锚点波长升到 11 个的实测版：%(q11_npts)d 个实测格（无插值蒙皮），横轴波长 λ=450–638 nm，纵轴传播距离 z=85–150 mm，颜色 = 双权重交付口径的读数（%(q11_lo).1f–%(q11_hi).1f dB）。黑白虚线是池化曲线 knee 检出的慢坡带（下沿 q≈%(wlo11)s、上沿 q≈%(whi11)s nm·mm）。注意这是<b>交付口径</b>（双权重 + 20 步精修）的墙——慢坡，不是图 1 裸网络的悬崖；交付配方把墙内侧垫高了 15 dB。色带由深到浅就是坡：同一 z 上长波先下坡，同一 λ 上深距离后下坡。<a href="qs3d.html" target="_blank">三维交互版 ↗</a>（零依赖，可旋转悬停读数）。</div>
+</div>
 <p>这张图有两个看点。第一个：三家的悬崖几乎落在<b>同一个 q 上</b>——我们稍后定义这个量。第二个：橙色曲线（把训练分布铺进墙内侧的网络）在深区明显高于蓝色，但依然够不到 25 dB 可用线。墙内侧可以“垫高”，墙本身推不动。这是后面第 05 节整节控制实验的主题。</p>
+<p>把 11 个波长拉开看（图 1b），墙的 λ 连续性就藏不住了：固定看 z=150 mm 那一行，从 450 nm 的 %(q11_at150)s dB 一路下坡到 638 nm 的 %(q11_638_at150)s dB——波长每长一格，z=墙÷λ 就近一格，画质就掉一截。这行实测读数正是第 03 节 q 定律的“面证据”。</p>
+
 </section>
 
 <section id="s3">
@@ -606,6 +641,7 @@ BODY = """
 <table>
 <tr><th>正文结论</th><th>关键数字</th><th>数据文件</th><th>口径</th></tr>
 <tr><td>三波长悬崖曲线（基线/覆盖扩展/发布方）</td><td class="num">onset 113/97/78 · 111/96/78 · 111/96/78</td><td><code>isoq_fa_finez_*.json</code><br><code>isoq_fa_qext_finez_*.json</code><br><code>isoq_sgwn_finez_*.json</code></td><td>6 图判读集，em 口径</td></tr>
+<tr><td>十一波长质量面（图 1b / qs3d）</td><td class="num">%(q11_npts)d 格实测 · %(q11_lo).1f–%(q11_hi).1f dB</td><td><code>lambdascan_merged_11lam.json</code></td><td>two_w 交付口径，100 图，无插值</td></tr>
 <tr><td>墙定律 LOO 验证</td><td class="num">%(loo_pass)d/%(loo_total)d 臂过带</td><td><code>qwall_loo_validation.json</code></td><td>55 锚点，卡 L 预登记</td></tr>
 <tr><td>κ 家族常数</td><td class="num">%(kappa)s / %(kappa_cons)s</td><td><code>qwall_loo_validation.json</code></td><td>revm3 中位 / 小节距保守</td></tr>
 <tr><td>覆盖扩展深区读数</td><td class="num">20.22/18.55/19.27</td><td><code>isoq_fa_qext_lib.json</code> C1 组</td><td>450 nm，z=90/100/110</td></tr>
@@ -632,6 +668,12 @@ BODY = """
     toc=toc_html, date='2026 年 12 月 3 日', author='Arcohyp',
     n_cards=64, n_json=len([f for f in os.listdir(D) if f.endswith('.json')]),
     fig_cliffs=fig_cliffs(), fig_law=fig_law(), fig_niche=fig_niche(),
+    fig_qs_heatmap=fig_qs_heatmap(),
+    q11_npts=q11_npts, q11_lo=q11_lo, q11_hi=q11_hi,
+    wlo11=prov('%.1fk' % (wlo11 / 1000), 'make_fig_qs.py knee 检测', '池化曲线 −0.5 dB 阈'),
+    whi11=prov('%.1fk' % (whi11 / 1000), 'make_fig_qs.py knee 检测', '池化曲线 −3.0 dB 阈'),
+    q11_at150=prov(f1(q11_450[q11_zs.index(150.0)]), 'data/lambdascan_merged_11lam.json', '450nm z=150'),
+    q11_638_at150=prov(f1(q11_tw[638][q11_zs.index(150.0)]), 'data/lambdascan_merged_11lam.json', '638nm z=150'),
     fig_inband=fig_inband(), fig_speed=fig_speed(), fig_caliber=fig_caliber(), fig_sigma=fig_sigma(),
     fa110=prov(f1(fa_deep.get(110, 0)), 'data/isoq_fa_fusion_lib.json#C1', 'z=110, 450nm'),
     fa111=prov(f1(dict(fa450_fz).get(111, 0)), 'data/isoq_fa_finez_450.json', 'z=111, 450nm'),
