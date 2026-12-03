@@ -24,6 +24,7 @@ def pooled(name):
 
 fa_band   = pooled('isoq_fa_fusion_lib.json')    # 基线（循环流 20k 步）
 qext_band = pooled('isoq_fa_qext_lib.json')      # 覆盖扩展（79th 主卡）
+budget_band = pooled('isoq_fa_budget_lib.json')  # 80th 预算恢复
 
 # ---- 墙定律读数 ----
 loo = load('wall_law', 'data', 'qwall_loo_validation.json')
@@ -58,6 +59,18 @@ fa_deep = deep_c1('isoq_fa_fusion_lib.json')
 qx_deep = deep_finez('isoq_fa_qext_finez_450.json')
 deep_gain = {z: (qx_deep[z] - fa_deep[z]) if z in fa_deep and z in qx_deep else None for z in (90, 100, 110)}
 
+# ---- 80th 预算恢复 ----
+budget_best_step = load('blog', 'data', 'verdict_f80.json')['aux']['best_ckpt_step']
+budget_gain = budget_band - qext_band
+
+# ---- 81st 深区混合交付（窄域通才 + 逐图 Adam 兜底）----
+f81_v = load('blog', 'data', 'verdict_f81.json')
+f81_deep = {float(z): v for z, v in f81_v['mainA']['deep_em_450'].items()}
+f81_adam = {float(z): v for z, v in f81_v['mainC']['adam_k200_6img'].items()}
+f81_deep_gain = {z: f81_deep[z] - fa_deep.get(z, 0) for z in (90, 100, 110)}
+f81_min_gain = min(f81_deep_gain.values())
+f81_adam_floor = min(f81_adam.values())
+
 # ---- 速度 ----
 spd = load('wall_law', 'data', 'speed_anchor_probe_packed.json')
 def _find_ms(obj, key):
@@ -70,6 +83,14 @@ def _find_ms(obj, key):
 k20 = _find_ms(spd, 'k20_ms') or 167.4
 
 delta = fa_band - qext_band
+
+# ---- 博客悬停点计数（家规 4：不手工抄）----
+try:
+    html_txt = open(D('blog', 'index.html'), encoding='utf-8').read()
+    n_prov = html_txt.count('class="prov"')
+except OSError:
+    n_prov = 0
+n_json = len([f for f in os.listdir(D('blog', 'data')) if f.endswith('.json')])
 
 README = f"""# cgh-wall-law
 
@@ -85,10 +106,13 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ {kappa_lo:.0f}–{kappa_hi:.0
 |---|---|---|
 | 墙的位置可以预测 | κ = {kappa_v:.4f}，LOO {n_pass}/{n_tot} 过，残差 < 1 mm | `wall_law/data/qwall_loo_validation.json` |
 | 同一任务带内 vs 覆盖扩展 | {fa_band:.3f} → {qext_band:.3f} dB（Δ{delta:+.3f}） | `blog/data/isoq_fa_fusion_lib.json` + `isoq_fa_qext_lib.json` |
+| 5× 预算也买不动墙（容量边界坐实） | {qext_band:.3f} → {budget_band:.3f} dB（{budget_gain:+.3f}），深区/onset 分毫未动，best ckpt @{budget_best_step // 1000}k | `blog/data/isoq_fa_budget_lib.json` + `verdict_f80.json` |
 | 深区不是死区 | z=90 买回 {deep_gain[90]:+.2f} dB（{fa_deep.get(90, 0):.1f} → {qx_deep.get(90, 0):.1f}） | `blog/data/isoq_fa_qext_finez_450.json` |
+| 深区交付：窄域通才买回深区 | z=90/100/110 = {f81_deep[90]:.1f}/{f81_deep[100]:.1f}/{f81_deep[110]:.1f}（{f81_min_gain:+.1f}~{max(f81_deep_gain.values()):+.1f} dB），专才半径 < 4 mm | `blog/data/verdict_f81.json` |
+| 逐图 Adam 兜底全绿 | K=200 八点 {f81_adam_floor:.1f}–{max(f81_adam.values()):.1f} dB，无病态点 | `blog/data/verdict_f81.json` |
 | 速度不掉 | 20 步 Adam ≈ {k20:.0f} ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
 
-> 完整故事线（9 节中文博客，57 个悬停溯源点，每个数字悬停可见数据出处）：
+> 完整故事线（9 节中文博客，{n_prov} 个悬停溯源点，每个数字悬停可见数据出处）：
 > **[blog/index.html](blog/index.html)**（GitHub Pages 门面）
 
 ## 复算
@@ -107,9 +131,9 @@ python build_readme.py && python blog/build_blog.py
 ## 仓库结构
 
 ```
-blog/            中文技术博客（GitHub Pages 门面）+ 19 个判决 JSON + 单命令重建脚本
+blog/            中文技术博客（GitHub Pages 门面）+ {n_json} 个判决 JSON + 单命令重建脚本
 wall_law/        墙定律线：data（59 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论）
-backprop_field/  反传场线：code（10 训练评测脚本，含 run_f79/f80 预登记卡）+ data + f79/f80 config
+backprop_field/  反传场线：code（10 训练评测脚本，含 run_f79/f80/f81 预登记卡）+ data + f79/f80 config
 ```
 
 ## 预登记纪律
