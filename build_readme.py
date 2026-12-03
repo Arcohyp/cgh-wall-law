@@ -71,6 +71,13 @@ f81_deep_gain = {z: f81_deep[z] - fa_deep.get(z, 0) for z in (90, 100, 110)}
 f81_min_gain = min(f81_deep_gain.values())
 f81_adam_floor = min(f81_adam.values())
 
+# ---- 83rd 跨口径锯齿审计 ----
+f83_v = load('wall_law', 'data', 'verdict_f83.json')
+f83_range = f83_v['A_range_db']
+f83_notches = f83_v['B_f81_notches_int_ge2db']
+f83_min_drop = min(d for _, d in f83_notches)
+f83_max_drop = max(d for _, d in f83_notches)
+
 # ---- 速度 ----
 spd = load('wall_law', 'data', 'speed_anchor_probe_packed.json')
 def _find_ms(obj, key):
@@ -124,7 +131,7 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ {kappa_lo:.0f}–{kappa_hi:.0
   <img src="blog/assets/wall_one_fig.svg" width="660" alt="墙一图流：λ=450nm z 扫描，F-a 基线塌 12dB，79th 买回 20dB，81st 窄域守住 27.6dB">
 </p>
 <p align="center"><sub><b>墙一图流</b>（λ=450 nm z 扫描，em-PSNR，60 图口径）：全带通才在墙内侧塌到 12 dB → 79th q 扩展把深区买回一半（20.2）→ 81st 窄域通才守住 27.6。
-紫线 z=95 单点沟是 81st 留档的未解现象（博客第 7 节悬念段）。图由 <code>make_readme_fig.py</code> 从 3 个判决 JSON 程序化生成。</sub></p>
+紫线 z=95 单点沟已被 83rd 判真：4 条等间隔 9 mm 周期沟，跨口径全复现，非测量假象（博客第 7 节悬念段）。图由 <code>make_readme_fig.py</code> 从 3 个判决 JSON 程序化生成。</sub></p>
 
 ## 90 秒看完
 
@@ -136,6 +143,7 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ {kappa_lo:.0f}–{kappa_hi:.0
 | 深区不是死区 | z=90 买回 {deep_gain[90]:+.2f} dB（{fa_deep.get(90, 0):.1f} → {qx_deep.get(90, 0):.1f}） | `blog/data/isoq_fa_qext_finez_450.json` |
 | 深区交付：窄域通才买回深区 | z=90/100/110 = {f81_deep[90]:.1f}/{f81_deep[100]:.1f}/{f81_deep[110]:.1f}（{f81_min_gain:+.1f}~{max(f81_deep_gain.values()):+.1f} dB），专才半径 < 4 mm | `blog/data/verdict_f81.json` |
 | 逐图 Adam 兜底全绿 | K=200 八点 {f81_adam_floor:.1f}–{max(f81_adam.values()):.1f} dB，无病态点 | `blog/data/verdict_f81.json` |
+| 锯齿判真（跨口径审计） | 它的模型我方口径 {len(f83_notches)} 沟全零（range {f83_range:.1f} dB）；我方窄域网 4 条等间隔 9 mm 沟（{f83_min_drop:.1f}–{f83_max_drop:.1f} dB）四重口径全复现 | `wall_law/data/verdict_f83.json` |
 | 速度不掉 | 20 步 Adam ≈ {k20:.0f} ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
 
 > 完整故事线（9 节中文博客，{n_prov} 个悬停溯源点，每个数字悬停可见数据出处）：
@@ -171,7 +179,7 @@ python make_readme_fig.py && python build_readme.py && python blog/make_fig_qs.p
 ```
 blog/            中文技术博客（GitHub Pages 门面）+ {n_json} 个判决 JSON + 单命令重建脚本
 wall_law/        墙定律线：data（{wl_json} 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论 + 07 代号表 + 09 结论金字塔 + 10 卡池 + 13 交付）
-backprop_field/  反传场线：code（{bp_code} 训练评测脚本，含 run_f79/f80/f81 预登记卡）+ data（{bp_json} JSON）+ experiments
+backprop_field/  反传场线：code（{bp_code} 训练评测脚本，含 run_f79/f80/f81 预登记卡 + f82/f83 审计卡）+ data（{bp_json} JSON）+ experiments
 ```
 
 ## 预登记纪律

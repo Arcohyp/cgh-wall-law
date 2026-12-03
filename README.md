@@ -10,7 +10,7 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1
   <img src="blog/assets/wall_one_fig.svg" width="660" alt="墙一图流：λ=450nm z 扫描，F-a 基线塌 12dB，79th 买回 20dB，81st 窄域守住 27.6dB">
 </p>
 <p align="center"><sub><b>墙一图流</b>（λ=450 nm z 扫描，em-PSNR，60 图口径）：全带通才在墙内侧塌到 12 dB → 79th q 扩展把深区买回一半（20.2）→ 81st 窄域通才守住 27.6。
-紫线 z=95 单点沟是 81st 留档的未解现象（博客第 7 节悬念段）。图由 <code>make_readme_fig.py</code> 从 3 个判决 JSON 程序化生成。</sub></p>
+紫线 z=95 单点沟已被 83rd 判真：4 条等间隔 9 mm 周期沟，跨口径全复现，非测量假象（博客第 7 节悬念段）。图由 <code>make_readme_fig.py</code> 从 3 个判决 JSON 程序化生成。</sub></p>
 
 ## 90 秒看完
 
@@ -22,6 +22,7 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1
 | 深区不是死区 | z=90 买回 +7.52 dB（12.7 → 20.2） | `blog/data/isoq_fa_qext_finez_450.json` |
 | 深区交付：窄域通才买回深区 | z=90/100/110 = 27.6/27.7/27.8（+14.9~+15.9 dB），专才半径 < 4 mm | `blog/data/verdict_f81.json` |
 | 逐图 Adam 兜底全绿 | K=200 八点 28.4–28.9 dB，无病态点 | `blog/data/verdict_f81.json` |
+| 锯齿判真（跨口径审计） | 它的模型我方口径 4 沟全零（range 1.4 dB）；我方窄域网 4 条等间隔 9 mm 沟（7.2–9.0 dB）四重口径全复现 | `wall_law/data/verdict_f83.json` |
 | 速度不掉 | 20 步 Adam ≈ 167 ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
 
 > 完整故事线（9 节中文博客，86 个悬停溯源点，每个数字悬停可见数据出处）：
@@ -30,7 +31,7 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1
 
 ## 结论速查
 
-全部结论的真源：[wall_law/docs/06_key_conclusions.md](wall_law/docs/06_key_conclusions.md)——55 条 C 条目、
+全部结论的真源：[wall_law/docs/06_key_conclusions.md](wall_law/docs/06_key_conclusions.md)——56 条 C 条目、
 7 条故事线归并（墙的定位 / 排除账 / 机制与绕过 / wrapper 兴衰 / bank 与算力交付 / 器件几何三部曲 / 负结果收尾）。
 每条 = 陈述 + 锚点读数（可复算）+ 所以呢。几条最硬的：
 
@@ -56,8 +57,8 @@ python make_readme_fig.py && python build_readme.py && python blog/make_fig_qs.p
 
 ```
 blog/            中文技术博客（GitHub Pages 门面）+ 29 个判决 JSON + 单命令重建脚本
-wall_law/        墙定律线：data（140 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论 + 07 代号表 + 09 结论金字塔 + 10 卡池 + 13 交付）
-backprop_field/  反传场线：code（20 训练评测脚本，含 run_f79/f80/f81 预登记卡）+ data（27 JSON）+ experiments
+wall_law/        墙定律线：data（141 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论 + 07 代号表 + 09 结论金字塔 + 10 卡池 + 13 交付）
+backprop_field/  反传场线：code（23 训练评测脚本，含 run_f79/f80/f81 预登记卡 + f82/f83 审计卡）+ data（30 JSON）+ experiments
 ```
 
 ## 预登记纪律
