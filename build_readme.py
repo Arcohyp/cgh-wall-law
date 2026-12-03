@@ -108,6 +108,12 @@ README = f"""# cgh-wall-law
 q = λ·z 的一个可预测窄带上：q_wall ≈ {kappa_lo:.0f}–{kappa_hi:.0f} nm·mm（κ = {kappa_v:.4f}，
 {len(legs)} 设备/构型腿 leave-one-out 验证，{n_pass}/{n_tot} 过阈，残差 < 1 mm）。
 
+<p align="center">
+  <img src="blog/assets/wall_one_fig.svg" width="660" alt="墙一图流：λ=450nm z 扫描，F-a 基线塌 12dB，79th 买回 20dB，81st 窄域守住 27.6dB">
+</p>
+<p align="center"><sub><b>墙一图流</b>（λ=450 nm z 扫描，em-PSNR，60 图口径）：全带通才在墙内侧塌到 12 dB → 79th q 扩展把深区买回一半（20.2）→ 81st 窄域通才守住 27.6。
+紫线 z=95 单点沟是 81st 留档的未解现象（博客第 7 节悬念段）。图由 <code>make_readme_fig.py</code> 从 3 个判决 JSON 程序化生成。</sub></p>
+
 ## 90 秒看完
 
 | 声明 | 数字 | 证据（clone 后可复算） |
@@ -121,7 +127,7 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ {kappa_lo:.0f}–{kappa_hi:.0
 | 速度不掉 | 20 步 Adam ≈ {k20:.0f} ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
 
 > 完整故事线（9 节中文博客，{n_prov} 个悬停溯源点，每个数字悬停可见数据出处）：
-> **在线阅读：https://arcohyp.github.io/cgh-wall-law/**（GitHub Pages）
+> **[在线阅读 · GitHub Pages](https://arcohyp.github.io/cgh-wall-law/)**（点开即看，无需 clone）
 > 源文件：[blog/index.html](blog/index.html)（仓库内）
 
 ## 结论速查
@@ -145,7 +151,7 @@ python wall_law/analyze/bandwidth_robust_verdict.py
 # 3. 11 波长扫描合并
 python wall_law/analyze/lambdascan_merge_verdict.py
 # 4. README/博客数字重注入（家规 4）
-python build_readme.py && python blog/build_blog.py
+python make_readme_fig.py && python build_readme.py && python blog/build_blog.py
 ```
 
 ## 仓库结构
