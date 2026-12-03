@@ -1,0 +1,116 @@
+{
+  "tag": "bench_h2h_speed",
+  "card": "82nd",
+  "gpu": {
+    "name": "NVIDIA RTX A6000",
+    "total_mb": 49704384.0,
+    "device": "cuda:0"
+  },
+  "torch": "2.5.1+cu124",
+  "cudnn_benchmark": true,
+  "protocol": {
+    "n": 2160,
+    "m": 3840,
+    "pitch": 0.0036,
+    "wl_nm": 450.0,
+    "z_list": [
+      100.0,
+      150.0
+    ],
+    "n_img": 10,
+    "warmup": 3,
+    "timed": "cuda-sync per-image wall ms, full model forward (adapter/2xASM included), kernel precomp excluded",
+    "kernel": "lib",
+    "image_ids": "801+i",
+    "channel": 2
+  },
+  "models": [
+    {
+      "name": "fa",
+      "params": 85588,
+      "forward_ms": {
+        "z100": {
+          "mean_ms": 62.40508270263672,
+          "std_ms": 0.828599750995636,
+          "min_ms": 60.84990692138672,
+          "max_ms": 63.16304016113281,
+          "n": 10,
+          "warmup": 3
+        },
+        "z150": {
+          "mean_ms": 62.547088623046875,
+          "std_ms": 0.8660954833030701,
+          "min_ms": 60.474632263183594,
+          "max_ms": 63.23385238647461,
+          "n": 10,
+          "warmup": 3
+        }
+      },
+      "ckpt_bytes": 367790
+    },
+    {
+      "name": "f81_deepband",
+      "params": 85588,
+      "forward_ms": {
+        "z100": {
+          "mean_ms": 62.77199172973633,
+          "std_ms": 0.8372308611869812,
+          "min_ms": 61.62071228027344,
+          "max_ms": 64.46409606933594,
+          "n": 10,
+          "warmup": 3
+        },
+        "z150": {
+          "mean_ms": 62.47608184814453,
+          "std_ms": 0.9039335250854492,
+          "min_ms": 60.932395935058594,
+          "max_ms": 63.80605697631836,
+          "n": 10,
+          "warmup": 3
+        }
+      },
+      "ckpt_bytes": 367790
+    },
+    {
+      "name": "sgwn",
+      "params": 1968,
+      "forward_ms": {
+        "z100": {
+          "mean_ms": 19.923139572143555,
+          "std_ms": 0.7628175616264343,
+          "min_ms": 18.07403564453125,
+          "max_ms": 20.970582962036133,
+          "n": 10,
+          "warmup": 3
+        },
+        "z150": {
+          "mean_ms": 19.53849983215332,
+          "std_ms": 0.22596651315689087,
+          "min_ms": 19.233226776123047,
+          "max_ms": 19.77682113647461,
+          "n": 10,
+          "warmup": 3
+        }
+      },
+      "extra": {
+        "sgwn_net_only_ms": {
+          "z100": {
+            "mean_ms": 15.439486503601074,
+            "std_ms": 0.2727876901626587,
+            "n": 10,
+            "warmup": 3,
+            "note": "TPN_R only; u pre-built (backprop+norm excluded)"
+          },
+          "z150": {
+            "mean_ms": 15.564656257629395,
+            "std_ms": 0.04060829058289528,
+            "n": 10,
+            "warmup": 3,
+            "note": "TPN_R only; u pre-built (backprop+norm excluded)"
+          }
+        }
+      },
+      "ckpt_bytes": 23008
+    }
+  ]
+}

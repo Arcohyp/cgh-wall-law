@@ -839,3 +839,22 @@ freq 单点 z=85 模型（rev_m3 warm start，best valid 0.000653）的 qcanon w
 **诚实边界**：(a) z=95 沟 20.78 是 5mm 网格单点，沟宽未量化（判据不依赖）。(b) 专才锯齿形覆盖为未预登记现象，如实登记、机制未判读、不改判据。(c) Adam 锚 6 图口径（P0i stage-1 同款）。(d) 单种子 s42 单 GPU，臂间对照同卡内。 (e) 外插边界 = 细扫域端点（450 z=120 / 638 z=100），更远未扫不做外推。(f) 三层配方第 2 层的「沟点兜底」依赖 Adam 工序（第 3 层），沟点纯网络直读不达标——交付叙事需明示。
 
 **锚点**：`code/verdict_f81.py` → `data/verdict_f81.json`（三主判据 + aux onset/trainprobe 全自动重算）；源数据 = `data/isoq_f81deepband_lib.json` + `data/isoq_f81deepband_finez_{450,520,638}.json`（臂 A）+ `data/f81_pt{z}_crossval.json`×8 + `data/f81_adam_anchor.json`（臂 B）+ `data/isoq_regress_gate_r81.json`（闸门）；训练 = `code/run_f81.sh`（臂 A `train_fa.py --q-max 54000 --p-band 0`；臂 B `f81_point_train.py` 8 点）；预登记/结果 = `docs/05`（八十一次）；文档 = README 数字表 +81st 行、博客交付节。
+
+
+## C55 · 82nd SGWN 速度/参数同环审计卡（2026-12-03 落盘，`05` ·（八十二次））：**「小而快」坐实但买不来墙外——速度 3.1×/参数 43.5×（同环同机同 harness），而速度差主项是任务形态税（通才条件器+双段网+两次 ASM 占 F-a 85% 耗时）非参数量；「参数量 ≠ FLOPs」实测例证（1,968 参数跑 15.4ms@4K）；packed3x 直读 17ms 已追平其原生 19.9ms——交付形态速度无差距**
+
+**一句话**：G4 闭案了质量口径（诚实 mask 下同撞 q\*≈49.8k 墙），82nd 补全审计剩下两维度：同环速度（同一 A6000、同一 harness、同一计时协议、同一输入）F-a 62.4ms vs SGWN 19.9ms（3.13×/3.20×，z=100/150）——**快是真的**；参数 85,588 vs 1,968（0.023×）——**小是真的**；官方 benchmark encoder 17.0ms 在我们环境复测 15.5ms（偏差 9.0%）——**官方速度数字诚实**。但成本拆解显示速度差主项是架构形态（F-a 两次 ASM+双段网+条件器 ≈53ms，TPN_R 单段 15.4ms），且 packed3x 工程口径直读 17ms 已追平——「小而快」在原生层面成立、在交付层面被实现工程抹平；质量维度（G4）它带内互有胜负 ±1.5 dB、深区双崩。**跨范式审计三维度闭合：小与快都是真的，但都买不来墙外覆盖。**
+
+**判据卡**（`code/verdict_f82.py` 从 `data/bench_h2h_speed.json` 重算 → `data/verdict_f82.json`）：
+
+| 判据 | 判决 |
+|---|---|
+| ① 速度同环（F-a/SGWN ≥1.25 → SGWN 占优） | **成立——sgwn_faster 桶**——3.13×/3.20×（62.4/62.5 vs 19.9/19.5 ms，std <0.9ms，n=10） |
+| ② 参数量（SGWN/F-a <0.25 → 小坐实） | **成立——small_model_confirmed 桶**——1,968 vs 85,588 = 0.023×；权重 22.5KB vs 359.2KB |
+| ③ 官方速度复现（偏差 ≤20%） | **成立——reproducible 桶**——官方 17.035ms vs 同环 net-only 15.50ms，偏差 9.0% |
+
+**所以呢（三枚）**：(1) **审计三维度闭合**——质量（G4：诚实口径撞墙、带内互有胜负）+ 速度（82nd：3.1× 真快）+ 参数（82nd：43.5× 真小）：SGWN 的 SOTA 叙事在其自身口径下诚实可复现，但「小而快」与「覆盖/质量」是两个正交维度——它的极简形态买不来 q\* 墙外的覆盖，我们的通才形态付出 85% 的形态税但换 (z,λ) 泛化。**(2) 速度差的真实来源是任务形态不是参数量**——TPN_R 1,968 参数跑 15.4ms（4K 空间卷积 FLOPs 不低，「参数量 ≠ FLOPs」活例）；F-a 62.4ms 中网络+条件器 ≈53ms、两次 ASM ≈9ms。跨范式比速度必须声明架构形态口径。(3) **交付形态速度无差距**——packed3x 直读 17ms（七十三次锚）已追平 SGWN 原生 19.9ms：原生架构的快被实现工程抹平；质量带内 F-a 34.699 与其互有胜负。对外叙事：我们交付的是「质量+覆盖+工程速度」，它交付的是「极简原生速度」。
+
+**诚实边界**：(a) warmup 3/n=10 vs 官方 warmup 10/runs 50——std <0.9ms、组间差 3×，协议差不改判读方向；(b) z 仅 2 点（速度对 z 不敏感有 F-a 速度锚先例）；(c) F-a 的两次 ASM+条件器属架构差异非 harness 不公（两侧均完整 forward「幅度入相位出」）；(d) f81_deepband 参照登记不判桶（85,588 同架构，62.5ms 同量级）；(e) 官方 total_synthesis 35.7ms 含结构化传播（3D 任务形态）不可直接比，主③只对照 encoder_forward 口径；(f) GPU 0 有无关游戏进程占 2.2GB（算力 8%），计时无争抢。
+
+**锚点**：`code/bench_h2h_speed.py` → `data/bench_h2h_speed.json`（三模型 × 2 z × n=10，SGWN 含 net-only 拆解）；判读 = `code/verdict_f82.py` → `data/verdict_f82.json`；对照 = G4 `data/isoq_sgwn_h2h_lib.json`（质量维度）+ 七十三次 `speed_anchor_probe_packed.json`（packed 17ms 口径）；预登记/结果 = `docs/05`（八十二次）。

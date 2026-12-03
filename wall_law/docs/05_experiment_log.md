@@ -1039,3 +1039,47 @@ vb=0 ↔ NaN 完全分离（7 例无一例外）。**机制链**（npcc 定义�
 **诚实边界**：(a) z=95 沟读数 20.78 是 finez 5mm 网格单点（450 的 80–110 段为 5mm 步长，z=94/96 未扫），沟宽未量化；主① 三点全在判据内，不依赖沟形状。(b) 臂 A 深区读数与 79th/80th 同 z-list 同口径（预登记锁定）。(c) Adam 锚 6 图口径（P0i stage-1 同款），非 60 图。(d) 单种子 s42 单 GPU，同卡内臂间对照不受影响。(e) 判据出数前锁定出数后未改；唯一基础设施修订（crossval dz 网格补 ±5）发生在臂 B 数据落盘前，已在预登记段末留痕。(f) 两个**未预登记现象**如实登记、机制未判读、不改判据：其一，专才 crossval 呈锯齿形覆盖（±4/±5 崩、±8 反活于墙内点，如 z95 专才 z=87 读 29.31、z=103 读 30.21；z110 专才 +8（q=53.1k 墙外）崩 9.75）——活点全落 q<~50k 侧但非纯 q 效应（z95 专才 z=91/99 墙内仍崩），疑与 ASM 带限算符的深度周期纹理相关；其二，臂 A 单点沟与专才锯齿同属「梳状」读数。主② 判据点（±4/±5/0）全测全 <25 除中心，桶判定不受影响。(g) 「收窄即消失」的外插边界 = 细扫域端点（450 至 z=120、638 至 z=100），更远未扫；窄域网墙外持续行为未知，不做外推声明。
 
 **产物**：已按预登记全部落盘（`code/run_f81.sh` / `code/f81_point_train.py` / `code/f81_pt_crossval.py` / `code/f81_adam_anchor.py` / `code/verdict_f81.py` / `experiments/f81_deepband_s42/` / `experiments/f81_pt{z}/`×8 / `data/isoq_f81deepband_lib.json` / `data/isoq_f81deepband_finez_{450,520,638}.json` / `data/isoq_regress_gate_r81.json` / `data/f81_pt{z}_crossval.json`×8 / `data/f81_adam_anchor.json` / `data/verdict_f81.json`）+ 本段结果 + 06 刷新（C54）。
+
+
+
+---
+
+## 第八十二次实验（82nd）：SGWN 速度/参数同环审计（跨范式补全卡）
+
+**动机（2026-12-03）**：G4（74 次 h2h）已闭案质量口径——SGWN 官方权重在诚实口径下与 F-a 带内互有胜负（F1/F4/F5/C2 七组内 ±1.5 dB），深区（C1）双崩（11.43 vs 12.71，q>54k 侧），跨范式断言「墙不挑架构范式」。用户问句「对面的模型也只是质量优秀，速度快（？），模型小的sota？」中速度与参数两维度未测——本卡补全审计：**同环同机同 harness 实测对 SGWN 宣称的速度优势与轻量性，检验「小模型+快」叙事是否在公平环境下成立**。
+
+**与 G4 的边界**：质量数字零新增（G4 已闭案），本卡只测两维度：(a) 4K 单通道前向速度同环；(b) 参数量/权重量复核（G4 h2h lib 的 params 字段为 1,968，需以 load_phase_model 实际加载口径复核）。对照物：F-a（RFieldFreqCondModel，85,588 params，packed3x 直读 17.0ms@4K 同机）。
+
+**判据（预登记，机械判读）**：
+
+**主①（速度同环）**：同一 A6000、同一 python（asm_hologram env）、同一 harness（eval_fa_finez.py 的 forward 调用式）、同一输入（valid 801+i，sqrt 幅度、零初始相位）、同一计时协议（cuda 同步逐图计时、warmup 3、n=10、kernel 预计算排除）。两侧网络前向（含 adapter 的归一化与 grating 减除）跑同一 z 列表（z=100/150 @450nm）。判读桶：F-a forward_ms / SGWN forward_ms ≥ 1.25 → 「SGWN 同环速度占优」成立；比值 ≤ 0.80 → 「F-a 占优」成立；中间 → 「同量级」。
+
+**主②（参数量）**：SGWN TPN_R 可训练参数（load_state_dict 后 sum(p.numel())）vs F-a RFieldFreqCondModel 总参数。判读桶：SGWN/F-a < 0.25 → 「模型小」坐实；≥ 1.0 → 「模型小」不成立；中间 → 「略小」。权重文件字节数同步记录（SGWN 23KB vs F-a pth 体积）。
+
+**主③（官方自报 vs 同环实测一致性）**：SGWN 官方 benchmark（A6000、4K 单通道、warmup 10/runs 50、结构化传播 18ms + encoder 17.0ms）的 encoder_forward_ms 与本卡同环 encoder 前向读数对照。|官方 − 同环| / 官方 ≤ 20% → 「官方速度可复现」；> 20% → 「官方速度不可复现」桶（需注明差异来源分析）。
+
+**对照口径**：f81_deepband（窄域通才，81st 判读已闭案）参数量与速度同步记录作为第 2 参照，不设判读桶（41 次先例：参照登记不判）。
+
+**诚实边界**：<0.80/1.25 两阈值来源：10% 级别的差异受 python/驱动/温度影响（速度锚 std <0.5ms），20%/25% 为有意义的分界。单种子、单 GPU、无多轮重跑；TF32/cudnn 设置沿用 harness 默认（与 F-a 速度锚完全一致）。kernel 预计算排除与速度锚协议一致（packed3x 口径 kernel_precomp_ms 单列）。z 列表仅 2 点（z=100/150），非全 z 扫描——速度对 z 不敏感（F-a 17.0/17.1ms 两个 z），本卡不重复验证该结论。
+
+**预算**：GPU 0，脚本开发 30 min，运行 < 10 min。产物：`code/bench_h2h_speed.py`、`data/bench_h2h_speed.json`、`data/bench_h2h_speed_f81.json`（f81 参照）、本段结果 + 06 刷新。
+
+
+**结果（2026-12-03 判读）**：三主判据 3/3 落地，`verdict_f82.json` 落盘。
+
+**主① 速度同环：SGWN 占优成立（3.13×/3.20×）**。同环读数：F-a 62.41/62.55ms、f81_deepband 62.77/62.48ms（z=100/150，n=10，warmup 3，std <0.9ms）、SGWN **19.92/19.54ms**。比值 3.13/3.20，远超 1.25 阈值。**成本结构拆解**：SGWN 19.9ms = 反传 ASM ~4.5ms + TPN_R 15.4ms；F-a 62.4ms = 两次 ASM ~9ms + ccnn1+freq_mult+ccnn2 ~53ms。速度差的主项是**架构形态**（单段网+一次 ASM vs 双段网+条件器+两次 ASM），而非参数量——TPN_R 以 1,968 参数跑出 15.4ms（4K 空间卷积 FLOPs 不低），是「参数量 ≠ FLOPs」的实测例证。
+
+**主② 参数量：模型小坐实（0.023×）**。SGWN 1,968 vs F-a 85,588（ratio 0.023 < 0.25 阈值）；权重文件 22.5KB vs 359.2KB（16×）。f81_deepband 同为 85,588（同架构，参照）。
+
+**主③ 官方速度可复现（偏差 9.0%）**。官方 benchmark（同机 A6000、4K 单通道、warmup 10/runs 50）encoder_forward = 17.035ms；本卡同环 net-only = 15.50ms（TPN_R 纯网络，u 预建）。|15.50−17.04|/17.04 = 9.0% ≤ 20%。SGWN 官方速度数字诚实可复现。
+
+**合并读法（82nd 判读总结）**：
+1. **「小而快」叙事坐实，但不解决墙**：速度 3.1×、参数 43.5× 是真的（同环同机同 harness），但结合 G4 质量判读——带内互有胜负（±1.5 dB）、深区双崩、q-onset 49,878±114 与 q\*≈49.8k 重合——**SGWN 的小与快买不来墙外的覆盖**。两条路线（条件化通才 vs dataset-free 轻量网）在 q\*≈50k 殊途同归。
+2. **速度差的真实来源是任务形态**：F-a 的 62.4ms 里约 85% 是「通才税」（条件器 freq_mult + 双段网络 + 两次 ASM）——(z,λ) 泛化能力的代价。SGWN 单点形态天然便宜。跨范式比较时需声明该口径。
+3. **工程追平路线成立**：我们 packed3x 直读 17.0ms（81st 交付口径）已追平 SGWN 原生 19.9ms——在交付形态上速度维度无差距；质量维度带内 F-a 34.699 与其互有胜负。**原生架构的快，被实现工程抹平**。
+
+**对路线图的推进**：① 审计三维度（质量 G4 / 速度 82nd / 参数 82nd）补全闭合，跨范式叙事完整；② 「参数量≠FLOPs」与「通才税 85%」两洞察进 06；③ 交付叙事新增一句：packed3x 追平原生 SGWN 速度。
+
+**诚实边界**：(a) warmup 3/runs 10 vs 官方 warmup 10/runs 50——std <0.9ms，差异远大于统计波动，协议差异不改变判读方向；判读后复核 n=10 读数稳定。(b) 速度对 z 不敏感（两 z 读数差 <0.5ms，与 F-a 速度锚先例一致），z 列表仅 2 点不构成额外风险。(c) F-a 的两次 ASM 与条件器开销属**架构差异非 harness 不公平**——两侧均为「幅度入、相位出」的完整 forward 调用。(d) f81_deepband 为参照登记不判桶（41 次先例）。(e) 单种子单 GPU；TF32/cudnn 沿用 harness 默认（与 F-a 速度锚同口径）。(f) 官方 benchmark 的 total_synthesis 35.7ms 含结构化传播（3D 多层任务形态），与我们的 2D 单通道口径不可直接比——本卡主③只对照 encoder_forward 口径。(g) GPU 0 上有无关游戏进程占 2.2GB 显存（算力 8%），A6000 48GB 余量充足，计时无争抢（std 证实）。
+
+**产物**：`code/bench_h2h_speed.py`、`code/verdict_f82.py`、`data/bench_h2h_speed.json`、`data/verdict_f82.json` + 本段结果 + 06 刷新（C55）。
