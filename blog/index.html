@@ -66,7 +66,7 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-si
   <div class="kicker">计算全息 · 神经网络 · 一次定量解剖</div>
   <h1>全息神经网络撞上的一面墙</h1>
   <p class="sub">它在哪、为什么在那、怎么绕过去——以及为什么我们认为它值得被写下来</p>
-  <p class="meta">2026 年 12 月 3 日 · 作者 Arcohyp · <b>64 张实验卡</b> · 全部数字可从 29 个 JSON 复算（悬停可见出处）</p>
+  <p class="meta">2026 年 12 月 3 日 · 作者 Arcohyp · <b>66 张实验卡</b> · 全部数字可从 30 个 JSON 复算（悬停可见出处）</p>
 </header>
 
 <section id="s1">
@@ -177,6 +177,7 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-si
 <p>按时间顺序，诚实地：</p>
 <p><b>五倍预算分离实验（已判读，见第 05 节）。</b>100k 步只买回 +0.07 dB：摊薄否决，容量边界坐实。这条线闭案，深区交付只剩混合形态一条路。</p>
 <p><b>深区混合交付（已判读，见第 07 节）。</b>窄域通才买回深区（z=90/100/110 = <span class="prov" data-tip="data/verdict_f81.json — z=90/100/110, 450nm">27.6/27.7/27.8</span> dB，全部 ≥25），专才无覆盖半径（±4 mm 即崩）——库路线否决，三层配方定型：带内双权重 + 深区窄域通才 + 逐图精修兜底。这条线闭案。</p>
+<p><b>深区锯齿判真（跨口径审计，已判读）。</b>第 07 节窄域通才的深区读数并非完全平坦：λ=450 nm 逐毫米细扫发现 <b><span class="prov" data-tip="data/verdict_f83.json — B_f81_notch_zs 四沟位置">86/95/104/113</span> mm 四条等间隔 9 mm 的沟</b>（沟深 7.2–9.0 dB，邻点全活 27+）。我们做了一次双向换尺审计来排除「测量口径假象」：把发布方权重放进我们最严口径（诚实 mask + 幅度能量归一）——<b>41 点零沟，range 仅 1.40 dB</b>，它真的平滑，我们的读数没冤枉它；把我们的窄域网放进发布方原生口径——<b>四条沟原位复现且更深</b>。结论：沟是窄域网对带限传播算符深度周期纹理的真实共振，不是尺子的问题；粗网格（25 mm 步长）会把四条沟全部采瞎——这也是文献从未报告此现象的原因。沟点交付由配方第 3 层逐图精修兜底（28.4–28.9 dB）。这条线闭案。</p>
 <p><b>实拍缺失。</b>本文全部读数是仿真口径（眼图等效 PSNR）。墙上有没有光刻对准、器件非线性这些实拍因素，仿真回答不了。这是我们和“能上桌的论文”之间最大的缺口，不打算藏。</p>
 <p><b>随机场输入臂。</b>反传场编码还剩一个开放臂（随机对照场），已移交并行推进。</p>
 </section>
@@ -194,6 +195,7 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-si
 <tr class="hl"><td>带内合并（判据主读数）</td><td class="num"><span class="prov" data-tip="data/isoq_fa_fusion_lib.json — 18 成员 BAND 合并">34.70</span> → <span class="prov" data-tip="data/isoq_fa_qext_lib.json — 18 成员 BAND 合并">30.10</span> → <span class="prov" data-tip="data/isoq_fa_budget_lib.json — 18 成员 BAND 合并">30.16</span></td><td><code>isoq_fa_fusion_lib.json</code><br><code>isoq_fa_qext_lib.json</code><br><code>isoq_fa_budget_lib.json</code></td><td>18 成员 BAND 矩形滤出，预登记判据</td></tr>
 <tr><td>五倍预算分离实验</td><td class="num"><span class="prov" data-tip="budget_band − qext_band — 100k 步 − 20k 步">+0.066</span> dB（带内增量）</td><td><code>verdict_f80.json</code><br><code>isoq_fa_budget_finez_450.json</code></td><td>100k 步 vs 20k 步，同配方</td></tr>
 <tr><td>深区混合交付三层读数</td><td class="num"><span class="prov" data-tip="data/verdict_f81.json — z=90/100/110, 450nm">27.6/27.7/27.8</span> / <span class="prov" data-tip="data/verdict_f81.json — z=78–110 八点">28.4–28.9</span></td><td><code>verdict_f81.json</code><br><code>isoq_f81deepband_finez_450.json</code></td><td>z=90/100/110 @450，窄域通才 + Adam K=200</td></tr>
+<tr><td>深区锯齿判真（跨口径审计）</td><td class="num"><span class="prov" data-tip="data/verdict_f83.json — B_f81_notch_zs 四沟位置">86/95/104/113</span> mm · 7.2–9.0 dB</td><td><code>verdict_f83.json</code><br><code>sgwn_em_finez_450.json</code><br><code>f81_native_finez_450.json</code></td><td>4 沟等间隔 9 mm，双向换尺 41+41 点</td></tr>
 <tr><td>专才覆盖半径（z=95 专才，±5mm 网格）</td><td class="num"><span class="prov" data-tip="backprop_field/data/f81_pt95_crossval.json — dz=0（z=95 本点）">30.4</span> / <span class="prov" data-tip="backprop_field/data/f81_pt95_crossval.json — dz=±4">15.0/14.9</span> / <span class="prov" data-tip="backprop_field/data/f81_pt95_crossval.json — dz=±5">16.5/13.8</span></td><td><code>f81_pt95_crossval.json</code></td><td>dz=0 / ±4 / ±5，60 图口径</td></tr>
 <tr><td>带内代价分解对照</td><td class="num"><span class="prov" data-tip="data/isoq_fa_fresh_lib.json">31.07</span> / <span class="prov" data-tip="data/isoq_fa_clip_lib.json">33.78</span></td><td><code>isoq_fa_fresh_lib.json</code><br><code>isoq_fa_clip_lib.json</code></td><td>同 BAND 口径</td></tr>
 <tr><td>深区生态位五点</td><td class="num">5.0/12.5/19.3/29.1/31.3</td><td><code>p0i_eval_direct.json</code><br><code>isoq_fa_qext_lib.json</code></td><td>z≈95–110，450 nm</td></tr>
@@ -207,7 +209,7 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-si
 
 <footer>
 <p><b>声明与致谢</b>：本文所有实验在仿真口径下完成；对第三方权重的评测仅用于科学对照，发布方数字以其论文原文为准。完整证据（判决 JSON、复算脚本、实验日志）见开源仓库 <a href="https://github.com/Arcohyp/cgh-wall-law" target="_blank">Arcohyp/cgh-wall-law</a>——本文每个数字悬停可见其数据来源，clone 后即可对照复验。本文所评网络家族的训练代码见 <a href="https://github.com/Arcohyp/conditional-asm-cgh" target="_blank">Arcohyp/conditional-asm-cgh</a>（Optics Express 2026，<a href="https://doi.org/10.1364/OE.610780" target="_blank">DOI: 10.1364/OE.610780</a>）。</p>
-<p class="meta">© 2026 Arcohyp · 生成于 build_blog.py · data JSON 29 个</p>
+<p class="meta">© 2026 Arcohyp · 生成于 build_blog.py · data JSON 30 个</p>
 </footer>
 </div>
 

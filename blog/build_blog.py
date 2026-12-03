@@ -54,6 +54,15 @@ f81_adam = {float(z): v for z, v in f81v['mainC']['adam_k200_6img'].items()}
 f81_radius = f81v['mainB']['z95_specialist_rows']   # 专才覆盖半径（dz 行）
 f81_gain = {z: f81_deep[z] - fa_deep.get(z, 0) for z in (90, 100, 110)}
 
+# 83rd：跨口径锯齿审计（双向换尺互测）
+f83v = load('verdict_f83.json')
+f83_range = f83v['A_range_db']
+f83_notches = f83v['B_f81_notches_int_ge2db']
+f83_zs = '/'.join('%d' % z for z, _ in f83_notches)
+f83_min_drop = min(d for _, d in f83_notches)
+f83_max_drop = max(d for _, d in f83_notches)
+f83_period = f83_notches[1][0] - f83_notches[0][0]
+
 def finez(name):
     d = load(name)
     return [(m['z'], m['psnr_em_mean']) for m in d['members']], d.get('onset_z')
@@ -631,6 +640,7 @@ BODY = """
 <p>按时间顺序，诚实地：</p>
 <p><b>五倍预算分离实验（已判读，见第 05 节）。</b>100k 步只买回 +0.07 dB：摊薄否决，容量边界坐实。这条线闭案，深区交付只剩混合形态一条路。</p>
 <p><b>深区混合交付（已判读，见第 07 节）。</b>窄域通才买回深区（z=90/100/110 = %(deep_f81)s dB，全部 ≥25），专才无覆盖半径（±4 mm 即崩）——库路线否决，三层配方定型：带内双权重 + 深区窄域通才 + 逐图精修兜底。这条线闭案。</p>
+<p><b>深区锯齿判真（跨口径审计，已判读）。</b>第 07 节窄域通才的深区读数并非完全平坦：λ=450 nm 逐毫米细扫发现 <b>%(f83_zs)s mm 四条等间隔 %(f83_period)d mm 的沟</b>（沟深 %(f83_min_drop).1f–%(f83_max_drop).1f dB，邻点全活 27+）。我们做了一次双向换尺审计来排除「测量口径假象」：把发布方权重放进我们最严口径（诚实 mask + 幅度能量归一）——<b>41 点零沟，range 仅 %(f83_range).2f dB</b>，它真的平滑，我们的读数没冤枉它；把我们的窄域网放进发布方原生口径——<b>四条沟原位复现且更深</b>。结论：沟是窄域网对带限传播算符深度周期纹理的真实共振，不是尺子的问题；粗网格（25 mm 步长）会把四条沟全部采瞎——这也是文献从未报告此现象的原因。沟点交付由配方第 3 层逐图精修兜底（28.4–28.9 dB）。这条线闭案。</p>
 <p><b>实拍缺失。</b>本文全部读数是仿真口径（眼图等效 PSNR）。墙上有没有光刻对准、器件非线性这些实拍因素，仿真回答不了。这是我们和“能上桌的论文”之间最大的缺口，不打算藏。</p>
 <p><b>随机场输入臂。</b>反传场编码还剩一个开放臂（随机对照场），已移交并行推进。</p>
 </section>
@@ -648,6 +658,7 @@ BODY = """
 <tr class="hl"><td>带内合并（判据主读数）</td><td class="num">%(fa_band)s → %(qext_band)s → %(budget_band)s</td><td><code>isoq_fa_fusion_lib.json</code><br><code>isoq_fa_qext_lib.json</code><br><code>isoq_fa_budget_lib.json</code></td><td>18 成员 BAND 矩形滤出，预登记判据</td></tr>
 <tr><td>五倍预算分离实验</td><td class="num">%(budget_gain)s dB（带内增量）</td><td><code>verdict_f80.json</code><br><code>isoq_fa_budget_finez_450.json</code></td><td>100k 步 vs 20k 步，同配方</td></tr>
 <tr><td>深区混合交付三层读数</td><td class="num">%(deep_f81)s / %(adam_range)s</td><td><code>verdict_f81.json</code><br><code>isoq_f81deepband_finez_450.json</code></td><td>z=90/100/110 @450，窄域通才 + Adam K=200</td></tr>
+<tr><td>深区锯齿判真（跨口径审计）</td><td class="num">%(f83_zs)s mm · %(f83_min_drop).1f–%(f83_max_drop).1f dB</td><td><code>verdict_f83.json</code><br><code>sgwn_em_finez_450.json</code><br><code>f81_native_finez_450.json</code></td><td>4 沟等间隔 9 mm，双向换尺 41+41 点</td></tr>
 <tr><td>专才覆盖半径（z=95 专才，±5mm 网格）</td><td class="num">%(spec_center)s / %(spec_off)s / %(spec_edge)s</td><td><code>f81_pt95_crossval.json</code></td><td>dz=0 / ±4 / ±5，60 图口径</td></tr>
 <tr><td>带内代价分解对照</td><td class="num">%(fresh)s / %(clip)s</td><td><code>isoq_fa_fresh_lib.json</code><br><code>isoq_fa_clip_lib.json</code></td><td>同 BAND 口径</td></tr>
 <tr><td>深区生态位五点</td><td class="num">5.0/12.5/19.3/29.1/31.3</td><td><code>p0i_eval_direct.json</code><br><code>isoq_fa_qext_lib.json</code></td><td>z≈95–110，450 nm</td></tr>
@@ -666,7 +677,7 @@ BODY = """
 </div>
 """ % dict(
     toc=toc_html, date='2026 年 12 月 3 日', author='Arcohyp',
-    n_cards=64, n_json=len([f for f in os.listdir(D) if f.endswith('.json')]),
+    n_cards=66, n_json=len([f for f in os.listdir(D) if f.endswith('.json')]),
     fig_cliffs=fig_cliffs(), fig_law=fig_law(), fig_niche=fig_niche(),
     fig_qs_heatmap=fig_qs_heatmap(),
     q11_npts=q11_npts, q11_lo=q11_lo, q11_hi=q11_hi,
@@ -706,6 +717,8 @@ BODY = """
     adam_floor=prov(f1(min(f81_adam.values())), 'data/verdict_f81.json', 'K=200 八点最小'),
     adam_ceil=prov(f1(max(f81_adam.values())), 'data/verdict_f81.json', 'K=200 八点最大'),
     adam_range=prov('%s–%s' % (f1(min(f81_adam.values())), f1(max(f81_adam.values()))), 'data/verdict_f81.json', 'z=78–110 八点'),
+    f83_zs=prov(f83_zs, 'data/verdict_f83.json', 'B_f81_notch_zs 四沟位置'),
+    f83_period=f83_period, f83_min_drop=f83_min_drop, f83_max_drop=f83_max_drop, f83_range=f83_range,
     fig_f81=fig_f81(),
     delta=f(fa_band - qext_band),
     fresh=prov(f(fresh_band), 'data/isoq_fa_fresh_lib.json'), clip=prov(f(clip_band), 'data/isoq_fa_clip_lib.json'),
