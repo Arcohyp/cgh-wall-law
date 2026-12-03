@@ -22,6 +22,17 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1
 > **在线阅读：https://arcohyp.github.io/cgh-wall-law/**（GitHub Pages）
 > 源文件：[blog/index.html](blog/index.html)（仓库内）
 
+## 结论速查
+
+全部结论的真源：[wall_law/docs/06_key_conclusions.md](wall_law/docs/06_key_conclusions.md)——55 条 C 条目、
+7 条故事线归并（墙的定位 / 排除账 / 机制与绕过 / wrapper 兴衰 / bank 与算力交付 / 器件几何三部曲 / 负结果收尾）。
+每条 = 陈述 + 锚点读数（可复算）+ 所以呢。几条最硬的：
+
+- **C4 墙定律**：q_wall ≈ max(0.82–0.90 × 带下界, q* = m·pitch² 地板)；mask 开区墙被器件几何钉死，「见过」不产生位移
+- **C5 推墙失败**：窗口 / base / 损失 / 初始化 / 采样 / 条件器 / pitch 九个旋钮全部实测排除
+- **C33/C37 算符地板**：z_wall = 1.135·S·p_img/λ，无源光路在固定像尺寸下移不动墙
+- **C52 交付口径**：照明 σ_λ 未知时唯一稳赢形态是 bank（phased bank vs 精修的最终判决）
+
 ## 复算
 
 ```bash
