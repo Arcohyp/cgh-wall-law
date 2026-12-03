@@ -1,0 +1,31 @@
+{
+ "tag": "cpu_speed_probe_packed",
+ "impl_caliber": "packed3x_v1",
+ "device": "cpu",
+ "cpu_model": "Model name:                              Intel(R) Xeon(R) Platinum 8352V CPU @ 2.10GHz",
+ "torch_threads": 144,
+ "grid": {
+  "n": 2160,
+  "m": 3840,
+  "pitch_mm": 0.0036
+ },
+ "protocol": {
+  "image": 801,
+  "z": 100.0,
+  "wl_nm": 450,
+  "lr": 0.05,
+  "timing": "perf_counter wall ms, single-image, native fwd 1 rep / packed fwd median of 3 / refine 1 rep",
+  "native_caliber": "native model.forward (complex conv path)"
+ },
+ "ms": {
+  "native_forward": 3846.7,
+  "packed_forward": 957.9,
+  "adam20": 6614.8,
+  "adam200": 59813.3
+ },
+ "per_image_s": {
+  "packed_2w_K20": 7.573,
+  "packed_K200": 60.771
+ },
+ "gate_ref": "data/fast_impl_gate.json (all_pass, G1\u2013G3 GPU)"
+}

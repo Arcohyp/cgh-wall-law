@@ -1,0 +1,247 @@
+{
+  "config": {
+    "device_id": 0,
+    "synthetic": null,
+    "skip_gpu": false,
+    "output": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/data/unrolled_k20_verdict_v2.json",
+    "fig": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/figures/fig_unrolledV2.png"
+  },
+  "provenance": {
+    "arms": {
+      "K12": "experiments/unrolledV2_K12_s42",
+      "K16": "experiments/unrolledV2_K16_s42"
+    },
+    "scans": {
+      "K12": "experiments/nearscan_unrolledV2_K12_blue/eval_results.json",
+      "K16": "experiments/nearscan_unrolledV2_K16_blue/eval_results.json"
+    },
+    "speeds": {
+      "K12": "data/unrolledV2_K12_speed.json",
+      "K16": "data/unrolledV2_K16_speed.json"
+    },
+    "v0_speed": "data/unrolledV0_speed.json",
+    "v0_scan": "experiments/nearscan_unrolledV0_blue/eval_results.json",
+    "o3_c4_ref": "experiments/nearscan_unrolledO3_blue/eval_results.json",
+    "m3": "experiments/nearscan_bank_m3_blue/eval_results.json",
+    "relstep_oracle": "data/unrolled_relstep_preflight.json",
+    "bank_env": "data/bank_envelope_big.json",
+    "joint100": "data/joint_alloc_probe_100img.json",
+    "prereg": "docs/05_experiment_log.md 五十六次预登记（判据表逐字）"
+  },
+  "reference": {
+    "o3_k8_at_c4_z": {
+      "z100": 21.35,
+      "z110": 24.8,
+      "z120": 35.46
+    },
+    "m3_z150": 32.17,
+    "v0_k20_gate_ms": 307.8,
+    "v0_k20_floor_db": 31.02,
+    "identity_oracle_z150_db": 42.28,
+    "prior_log_extrapolation_noncriterion": {
+      "K12": 27.0,
+      "K16": 29.5
+    }
+  },
+  "arms": {
+    "K12": {
+      "c1": {
+        "n_pass": 7,
+        "level": "成立",
+        "per_image_ge25_fraction": {
+          "z85": 0.95,
+          "z90": 0.98,
+          "z100": 0.92,
+          "z110": 0.99,
+          "z120": 1.0,
+          "z130": 1.0,
+          "z150": 1.0
+        },
+        "min_frac": 0.92
+      },
+      "c3": {
+        "floor_db": 26.68,
+        "floor_z": "z100",
+        "level": "部分",
+        "thresholds": {
+          "ok": 28.0,
+          "partial_lo": 25.0
+        }
+      },
+      "c4": {
+        "per_z_margin_vs_o3k8": {
+          "z100": 5.33,
+          "z110": 4.79,
+          "z120": 2.75
+        },
+        "n_beat": 3,
+        "level": "成立"
+      },
+      "c5": {
+        "gating_regime_ms": 205.9,
+        "level": "成立",
+        "threshold_ms": 500.0
+      },
+      "c6": {
+        "guard_margin_db": 7.79,
+        "best_valid": 0.0001263586558505065,
+        "void": false,
+        "level": "过"
+      },
+      "per_z_psnr": {
+        "z85": 28.26,
+        "z90": 30.99,
+        "z100": 26.68,
+        "z110": 29.59,
+        "z120": 38.21,
+        "z130": 40.94,
+        "z150": 39.96
+      },
+      "gate_ms": 205.9,
+      "z150_vs_identity_oracle_db": -2.32,
+      "gates_supplementary": {
+        "G1_identity": true,
+        "G2_start_descent": true,
+        "G4_start_equivalence": true
+      },
+      "alpha_table": {
+        "alpha_head": false,
+        "note": "checkpoint has no alpha_head; table is void"
+      },
+      "g3": {
+        "arch_used": {
+          "K": 12,
+          "grad_mode": "through",
+          "step_norm": "unit_rms",
+          "alpha_init": 0.02,
+          "alpha_head": false
+        },
+        "z120": {
+          "rms_dphi_rad": 0.41093533237775165,
+          "rms_dphi_noflip_rad": 0.41093533237775165,
+          "branchcut_flips": 0
+        },
+        "z150": {
+          "rms_dphi_rad": 0.14634870986143747,
+          "rms_dphi_noflip_rad": 0.14629016816616058,
+          "branchcut_flips": 25
+        },
+        "rms_dphi_robust_max": 0.41093533237775165
+      }
+    },
+    "K16": {
+      "c1": {
+        "n_pass": 7,
+        "level": "成立",
+        "per_image_ge25_fraction": {
+          "z85": 0.98,
+          "z90": 0.98,
+          "z100": 0.96,
+          "z110": 0.99,
+          "z120": 1.0,
+          "z130": 1.0,
+          "z150": 1.0
+        },
+        "min_frac": 0.96
+      },
+      "c3": {
+        "floor_db": 27.54,
+        "floor_z": "z100",
+        "level": "部分",
+        "thresholds": {
+          "ok": 28.0,
+          "partial_lo": 25.0
+        }
+      },
+      "c4": {
+        "per_z_margin_vs_o3k8": {
+          "z100": 6.19,
+          "z110": 5.51,
+          "z120": 4.06
+        },
+        "n_beat": 3,
+        "level": "成立"
+      },
+      "c5": {
+        "gating_regime_ms": 258.9,
+        "level": "成立",
+        "threshold_ms": 500.0
+      },
+      "c6": {
+        "guard_margin_db": 7.81,
+        "best_valid": 0.00011972703780176946,
+        "void": false,
+        "level": "过"
+      },
+      "per_z_psnr": {
+        "z85": 29.26,
+        "z90": 31.92,
+        "z100": 27.54,
+        "z110": 30.31,
+        "z120": 39.51,
+        "z130": 41.75,
+        "z150": 39.98
+      },
+      "gate_ms": 258.9,
+      "z150_vs_identity_oracle_db": -2.3,
+      "gates_supplementary": {
+        "G1_identity": true,
+        "G2_start_descent": true,
+        "G4_start_equivalence": true
+      },
+      "alpha_table": {
+        "alpha_head": false,
+        "note": "checkpoint has no alpha_head; table is void"
+      },
+      "g3": {
+        "arch_used": {
+          "K": 16,
+          "grad_mode": "through",
+          "step_norm": "unit_rms",
+          "alpha_init": 0.02,
+          "alpha_head": false
+        },
+        "z120": {
+          "rms_dphi_rad": 0.4099714756011963,
+          "rms_dphi_noflip_rad": 0.4099714756011963,
+          "branchcut_flips": 0
+        },
+        "z150": {
+          "rms_dphi_rad": 0.12114279468854268,
+          "rms_dphi_noflip_rad": 0.12067722529172897,
+          "branchcut_flips": 182
+        },
+        "rms_dphi_robust_max": 0.4099714756011963
+      }
+    }
+  },
+  "verdict": {
+    "adoption": {
+      "adopted": null,
+      "candidates": [],
+      "c2_level": null,
+      "v0_k20_gate_ms": 307.8
+    },
+    "per_arm_levels": {
+      "K12": {
+        "①": "成立",
+        "②": null,
+        "③": "部分",
+        "④": "成立",
+        "⑤": "成立",
+        "⑥": "过"
+      },
+      "K16": {
+        "①": "成立",
+        "②": null,
+        "③": "部分",
+        "④": "成立",
+        "⑤": "成立",
+        "⑥": "过"
+      }
+    },
+    "conclusion": "① 过 ③ 不过（地板 25–28：{'K12': 26.68, 'K16': 27.54}）⇒ **悬崖比外推陡**——采纳推迟 / 维持 K=20，Pareto 点 = 现有 V0（K=20）。（①③ 同时过才采纳，预登记读法。）",
+    "z150_note": "z150 照旧只记（工作点结构层，卡V 已判非预算问题）：K12 -2.32 / K16 -2.30 dB vs identity oracle"
+  },
+  "status": "OK"
+}

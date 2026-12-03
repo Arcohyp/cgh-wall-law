@@ -1,0 +1,1262 @@
+{
+  "question": "at 0.1 mm, does the MINIMAL direct-read envelope still reach 25 dB at the five hard points, or is there a real notch?",
+  "minimal_members": [
+    "bank_m3",
+    "f2_freqenc",
+    "bank_exp90"
+  ],
+  "fine_members": [
+    "f2_freqenc",
+    "bank_exp90"
+  ],
+  "bank_m3_note": "bank_m3 has no 0.1 mm scan; it enters only at integer z",
+  "z_lo": 85,
+  "z_hi": 200,
+  "threshold_db": 25.0,
+  "n_images": 100,
+  "lambda_nm": 450,
+  "windows": [
+    {
+      "window": [
+        89.0,
+        91.0
+      ],
+      "n_fine": 21,
+      "measured_min_db": 26.589098291125268,
+      "measured_min_z": 89.5,
+      "measured_provider": "f2_freqenc",
+      "interp_min_db": 24.45256100976197,
+      "interp_min_z": 89.5,
+      "measured_ge25": true,
+      "interp_ge25": false,
+      "measured_minus_interp_db": 2.1365372813632995
+    },
+    {
+      "window": [
+        98.0,
+        100.0
+      ],
+      "n_fine": 21,
+      "measured_min_db": 27.987272668399704,
+      "measured_min_z": 98.6,
+      "measured_provider": "f2_freqenc",
+      "interp_min_db": 24.782834562659012,
+      "interp_min_z": 98.5,
+      "measured_ge25": true,
+      "interp_ge25": false,
+      "measured_minus_interp_db": 3.2044381057406923
+    },
+    {
+      "window": [
+        107.0,
+        109.0
+      ],
+      "n_fine": 21,
+      "measured_min_db": 28.134493924802836,
+      "measured_min_z": 108.2,
+      "measured_provider": "f2_freqenc",
+      "interp_min_db": 24.076198210927743,
+      "interp_min_z": 107.5,
+      "measured_ge25": true,
+      "interp_ge25": false,
+      "measured_minus_interp_db": 4.0582957138750935
+    },
+    {
+      "window": [
+        116.0,
+        118.0
+      ],
+      "n_fine": 21,
+      "measured_min_db": 28.040245192643912,
+      "measured_min_z": 117.4,
+      "measured_provider": "f2_freqenc",
+      "interp_min_db": 24.328092557018607,
+      "interp_min_z": 116.5,
+      "measured_ge25": true,
+      "interp_ge25": false,
+      "measured_minus_interp_db": 3.712152635625305
+    },
+    {
+      "window": [
+        125.0,
+        127.0
+      ],
+      "n_fine": 21,
+      "measured_min_db": 27.878327383627983,
+      "measured_min_z": 127.0,
+      "measured_provider": "f2_freqenc",
+      "interp_min_db": 24.960567123765884,
+      "interp_min_z": 125.6,
+      "measured_ge25": true,
+      "interp_ge25": false,
+      "measured_minus_interp_db": 2.9177602598620993
+    }
+  ],
+  "measured_envelope_min": 26.589098291125268,
+  "measured_envelope_min_z": 89.5,
+  "interp_envelope_min": 24.076198210927743,
+  "interp_envelope_min_z": 107.5,
+  "coarse_grid_crosscheck": {
+    "n": 15,
+    "worst_abs_diff_db": 7.526118395162484e-07,
+    "rows": [
+      {
+        "z": 89.0,
+        "fine_env": 28.0332017387788,
+        "big_minimal": 28.033201577788716,
+        "abs_diff": 1.6099008348646748e-07
+      },
+      {
+        "z": 90.0,
+        "fine_env": 32.55307686574409,
+        "big_minimal": 32.55307679559029,
+        "abs_diff": 7.015379566155389e-08
+      },
+      {
+        "z": 91.0,
+        "fine_env": 28.54751202760172,
+        "big_minimal": 28.54751212170433,
+        "abs_diff": 9.410261014863863e-08
+      },
+      {
+        "z": 98.0,
+        "fine_env": 28.26703715271095,
+        "big_minimal": 28.2670372942923,
+        "abs_diff": 1.415813493110818e-07
+      },
+      {
+        "z": 99.0,
+        "fine_env": 32.65511337174433,
+        "big_minimal": 32.65511334392478,
+        "abs_diff": 2.7819545778129395e-08
+      },
+      {
+        "z": 100.0,
+        "fine_env": 28.331447490206205,
+        "big_minimal": 28.331447999376127,
+        "abs_diff": 5.09169922224828e-07
+      },
+      {
+        "z": 107.0,
+        "fine_env": 28.721139612785397,
+        "big_minimal": 28.721139709013062,
+        "abs_diff": 9.622766583561315e-08
+      },
+      {
+        "z": 108.0,
+        "fine_env": 32.45353817475448,
+        "big_minimal": 32.453537819528826,
+        "abs_diff": 3.552256515604313e-07
+      },
+      {
+        "z": 109.0,
+        "fine_env": 28.487913835905783,
+        "big_minimal": 28.487913083293943,
+        "abs_diff": 7.526118395162484e-07
+      },
+      {
+        "z": 116.0,
+        "fine_env": 28.468087534390715,
+        "big_minimal": 28.468087227433763,
+        "abs_diff": 3.069569523006521e-07
+      },
+      {
+        "z": 117.0,
+        "fine_env": 32.71191112546215,
+        "big_minimal": 32.71191112924821,
+        "abs_diff": 3.786055913224118e-09
+      },
+      {
+        "z": 118.0,
+        "fine_env": 28.75068773128734,
+        "big_minimal": 28.750687648849365,
+        "abs_diff": 8.243797466889191e-08
+      },
+      {
+        "z": 125.0,
+        "fine_env": 28.637543931236973,
+        "big_minimal": 28.637543590771294,
+        "abs_diff": 3.4046567876089284e-07
+      },
+      {
+        "z": 126.0,
+        "fine_env": 32.537913264549026,
+        "big_minimal": 32.53791330019408,
+        "abs_diff": 3.56450513550044e-08
+      },
+      {
+        "z": 127.0,
+        "fine_env": 27.878327383627983,
+        "big_minimal": 27.878327292140142,
+        "abs_diff": 9.14878413027509e-08
+      }
+    ]
+  },
+  "rows": [
+    {
+      "z": 89.0,
+      "env": 28.0332017387788,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.0332017387788,
+        "bank_exp90": 13.270888536336841,
+        "bank_m3": 6.883519831432698
+      },
+      "on_coarse_grid": true
+    },
+    {
+      "z": 89.1,
+      "env": 32.50293527614692,
+      "provider": "bank_exp90",
+      "members": {
+        "f2_freqenc": 20.56247400939917,
+        "bank_exp90": 32.50293527614692
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 89.2,
+      "env": 28.472507375261642,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.472507375261642,
+        "bank_exp90": 24.00720254088567
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 89.3,
+      "env": 28.48335072495001,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.48335072495001,
+        "bank_exp90": 10.149166959391309
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 89.4,
+      "env": 28.56771356015452,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.56771356015452,
+        "bank_exp90": 10.77267435683086
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 89.5,
+      "env": 26.589098291125268,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 26.589098291125268,
+        "bank_exp90": 22.996887790459112
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 89.6,
+      "env": 28.036648923901783,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.036648923901783,
+        "bank_exp90": 26.86117761365478
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 89.7,
+      "env": 28.446245075763,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.446245075763,
+        "bank_exp90": 13.661470294320534
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 89.8,
+      "env": 28.248278027483952,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.248278027483952,
+        "bank_exp90": 14.853053329951907
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 89.9,
+      "env": 27.960472380116418,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 27.960472380116418,
+        "bank_exp90": 13.299841812415217
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 90.0,
+      "env": 32.55307686574409,
+      "provider": "bank_exp90",
+      "members": {
+        "f2_freqenc": 20.87192047287228,
+        "bank_exp90": 32.55307686574409,
+        "bank_m3": 6.949788217833127
+      },
+      "on_coarse_grid": true
+    },
+    {
+      "z": 90.1,
+      "env": 28.37955506535592,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.37955506535592,
+        "bank_exp90": 23.96392098938851
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 90.2,
+      "env": 28.55233064164618,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.55233064164618,
+        "bank_exp90": 9.5838898945982
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 90.3,
+      "env": 28.405050803006738,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.405050803006738,
+        "bank_exp90": 10.776546980142646
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 90.4,
+      "env": 28.440820285376606,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.440820285376606,
+        "bank_exp90": 23.14716485775373
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 90.5,
+      "env": 28.509672303558826,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.509672303558826,
+        "bank_exp90": 26.85678754402975
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 90.6,
+      "env": 28.01953696249122,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.01953696249122,
+        "bank_exp90": 13.611911070091928
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 90.7,
+      "env": 28.009562057720554,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.009562057720554,
+        "bank_exp90": 14.807260948963338
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 90.8,
+      "env": 28.20622257724132,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.20622257724132,
+        "bank_exp90": 14.151417284785536
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 90.9,
+      "env": 32.58798731857291,
+      "provider": "bank_exp90",
+      "members": {
+        "f2_freqenc": 24.25956501913865,
+        "bank_exp90": 32.58798731857291
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 91.0,
+      "env": 28.54751202760172,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.54751202760172,
+        "bank_exp90": 23.92195891398906,
+        "bank_m3": 5.3500704779154145
+      },
+      "on_coarse_grid": true
+    },
+    {
+      "z": 98.0,
+      "env": 28.26703715271095,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.26703715271095,
+        "bank_exp90": 13.526637724619968,
+        "bank_m3": 6.281929175606694
+      },
+      "on_coarse_grid": true
+    },
+    {
+      "z": 98.1,
+      "env": 32.64319866199876,
+      "provider": "bank_exp90",
+      "members": {
+        "f2_freqenc": 23.52121400019611,
+        "bank_exp90": 32.64319866199876
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 98.2,
+      "env": 28.5917489828164,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.5917489828164,
+        "bank_exp90": 23.295697930268716
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 98.3,
+      "env": 28.473840375057907,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.473840375057907,
+        "bank_exp90": 10.548129934110845
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 98.4,
+      "env": 28.322324084950438,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.322324084950438,
+        "bank_exp90": 10.653383792060431
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 98.5,
+      "env": 28.216950801018616,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.216950801018616,
+        "bank_exp90": 21.31905909103573
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 98.6,
+      "env": 27.987272668399704,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 27.987272668399704,
+        "bank_exp90": 27.231905204509633
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 98.7,
+      "env": 28.54154642091748,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.54154642091748,
+        "bank_exp90": 14.529459208185932
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 98.8,
+      "env": 28.591097875120614,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.591097875120614,
+        "bank_exp90": 13.7972169452903
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 98.9,
+      "env": 28.200679678899064,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.200679678899064,
+        "bank_exp90": 13.555841303437749
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 99.0,
+      "env": 32.65511337174433,
+      "provider": "bank_exp90",
+      "members": {
+        "f2_freqenc": 21.2986319116269,
+        "bank_exp90": 32.65511337174433,
+        "bank_m3": 6.547453602329597
+      },
+      "on_coarse_grid": true
+    },
+    {
+      "z": 99.1,
+      "env": 28.40503117224432,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.40503117224432,
+        "bank_exp90": 23.24751245683676
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 99.2,
+      "env": 28.59300592024829,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.59300592024829,
+        "bank_exp90": 9.73666875380661
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 99.3,
+      "env": 28.40716672704151,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.40716672704151,
+        "bank_exp90": 10.871805727993864
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 99.4,
+      "env": 28.708231865222572,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.708231865222572,
+        "bank_exp90": 24.105247383574923
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 99.5,
+      "env": 28.03162838828996,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.03162838828996,
+        "bank_exp90": 27.23058091538373
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 99.6,
+      "env": 28.56329799391735,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.56329799391735,
+        "bank_exp90": 14.474127422362729
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 99.7,
+      "env": 28.541332878313614,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.541332878313614,
+        "bank_exp90": 16.212021148287302
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 99.8,
+      "env": 28.36638418274842,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.36638418274842,
+        "bank_exp90": 13.59143954899293
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 99.9,
+      "env": 32.666132005802915,
+      "provider": "bank_exp90",
+      "members": {
+        "f2_freqenc": 27.78561823846936,
+        "bank_exp90": 32.666132005802915
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 100.0,
+      "env": 28.331447490206205,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.331447490206205,
+        "bank_exp90": 23.194411009796728,
+        "bank_m3": 5.5082111238644185
+      },
+      "on_coarse_grid": true
+    },
+    {
+      "z": 107.0,
+      "env": 28.721139612785397,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.721139612785397,
+        "bank_exp90": 13.839849586304924,
+        "bank_m3": 5.622050518439396
+      },
+      "on_coarse_grid": true
+    },
+    {
+      "z": 107.1,
+      "env": 32.70025326498123,
+      "provider": "bank_exp90",
+      "members": {
+        "f2_freqenc": 25.323763624736397,
+        "bank_exp90": 32.70025326498123
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 107.2,
+      "env": 28.537404102504876,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.537404102504876,
+        "bank_exp90": 24.429089461680874
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 107.3,
+      "env": 28.581160177481788,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.581160177481788,
+        "bank_exp90": 9.938268022455498
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 107.4,
+      "env": 28.384261737944467,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.384261737944467,
+        "bank_exp90": 10.722096897455375
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 107.5,
+      "env": 28.36239631448559,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.36239631448559,
+        "bank_exp90": 22.17632460370919
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 107.6,
+      "env": 28.495535692380887,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.495535692380887,
+        "bank_exp90": 26.952749058087083
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 107.7,
+      "env": 28.53002316401727,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.53002316401727,
+        "bank_exp90": 14.061271200938952
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 107.8,
+      "env": 28.67246538588276,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.67246538588276,
+        "bank_exp90": 13.06554550480931
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 107.9,
+      "env": 28.40428252686597,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.40428252686597,
+        "bank_exp90": 13.865891614421395
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 108.0,
+      "env": 32.45353817475448,
+      "provider": "bank_exp90",
+      "members": {
+        "f2_freqenc": 19.431256633749104,
+        "bank_exp90": 32.45353817475448,
+        "bank_m3": 6.647782350640243
+      },
+      "on_coarse_grid": true
+    },
+    {
+      "z": 108.1,
+      "env": 28.523620583347057,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.523620583347057,
+        "bank_exp90": 22.49134482204732
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 108.2,
+      "env": 28.134493924802836,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.134493924802836,
+        "bank_exp90": 9.558771699820943
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 108.3,
+      "env": 28.47616381561925,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.47616381561925,
+        "bank_exp90": 10.726571082998348
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 108.4,
+      "env": 28.168037048381812,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.168037048381812,
+        "bank_exp90": 22.273388841027664
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 108.5,
+      "env": 28.680276780166086,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.680276780166086,
+        "bank_exp90": 26.96216396530284
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 108.6,
+      "env": 28.479030578347512,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.479030578347512,
+        "bank_exp90": 14.003941255138745
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 108.7,
+      "env": 28.424416519916534,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.424416519916534,
+        "bank_exp90": 15.695050566990064
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 108.8,
+      "env": 28.711608502770744,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.711608502770744,
+        "bank_exp90": 13.895049417054217
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 108.9,
+      "env": 32.437810325674775,
+      "provider": "bank_exp90",
+      "members": {
+        "f2_freqenc": 20.86704097807568,
+        "bank_exp90": 32.437810325674775
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 109.0,
+      "env": 28.487913835905783,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.487913835905783,
+        "bank_exp90": 22.4408888007762,
+        "bank_m3": 5.536919759801629
+      },
+      "on_coarse_grid": true
+    },
+    {
+      "z": 116.0,
+      "env": 28.468087534390715,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.468087534390715,
+        "bank_exp90": 13.29878708950682,
+        "bank_m3": 16.8606647794798
+      },
+      "on_coarse_grid": true
+    },
+    {
+      "z": 116.1,
+      "env": 32.71781947413834,
+      "provider": "bank_exp90",
+      "members": {
+        "f2_freqenc": 23.070501900508308,
+        "bank_exp90": 32.71781947413834
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 116.2,
+      "env": 28.77502708160221,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.77502708160221,
+        "bank_exp90": 23.74256204264202
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 116.3,
+      "env": 28.889771832083103,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.889771832083103,
+        "bank_exp90": 10.253096676531857
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 116.4,
+      "env": 28.571767915582086,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.571767915582086,
+        "bank_exp90": 10.791846879753964
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 116.5,
+      "env": 28.560346924452197,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.560346924452197,
+        "bank_exp90": 23.13675412047259
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 116.6,
+      "env": 28.252361593964938,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.252361593964938,
+        "bank_exp90": 26.714252574662808
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 116.7,
+      "env": 28.648477788085923,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.648477788085923,
+        "bank_exp90": 13.566384767003568
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 116.8,
+      "env": 28.69245102068571,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.69245102068571,
+        "bank_exp90": 14.658151786998303
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 116.9,
+      "env": 28.726598048545,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.726598048545,
+        "bank_exp90": 13.328062494375006
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 117.0,
+      "env": 32.71191112546215,
+      "provider": "bank_exp90",
+      "members": {
+        "f2_freqenc": 20.18809789302338,
+        "bank_exp90": 32.71191112546215,
+        "bank_m3": 11.974914198013607
+      },
+      "on_coarse_grid": true
+    },
+    {
+      "z": 117.1,
+      "env": 28.529794370488425,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.529794370488425,
+        "bank_exp90": 23.71149239205285
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 117.2,
+      "env": 28.789999757779114,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.789999757779114,
+        "bank_exp90": 9.649187799367175
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 117.3,
+      "env": 28.380885861835385,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.380885861835385,
+        "bank_exp90": 10.801312930336385
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 117.4,
+      "env": 28.040245192643912,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.040245192643912,
+        "bank_exp90": 23.233998918488556
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 117.5,
+      "env": 28.868267355873364,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.868267355873364,
+        "bank_exp90": 26.709716864606204
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 117.6,
+      "env": 28.82410118964887,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.82410118964887,
+        "bank_exp90": 13.521768194818767
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 117.7,
+      "env": 28.831209989706196,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.831209989706196,
+        "bank_exp90": 14.550179980740863
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 117.8,
+      "env": 28.101293591485405,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.101293591485405,
+        "bank_exp90": 13.375258996788578
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 117.9,
+      "env": 32.705756961056665,
+      "provider": "bank_exp90",
+      "members": {
+        "f2_freqenc": 26.185532385091406,
+        "bank_exp90": 32.705756961056665
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 118.0,
+      "env": 28.75068773128734,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.75068773128734,
+        "bank_exp90": 23.656137076100585,
+        "bank_m3": 14.560475127377558
+      },
+      "on_coarse_grid": true
+    },
+    {
+      "z": 125.0,
+      "env": 28.637543931236973,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.637543931236973,
+        "bank_exp90": 13.594547848364968,
+        "bank_m3": 24.286818416550123
+      },
+      "on_coarse_grid": true
+    },
+    {
+      "z": 125.1,
+      "env": 32.5550197485325,
+      "provider": "bank_exp90",
+      "members": {
+        "f2_freqenc": 27.094034625528902,
+        "bank_exp90": 32.5550197485325
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 125.2,
+      "env": 28.58924669955633,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.58924669955633,
+        "bank_exp90": 23.05996614975503
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 125.3,
+      "env": 28.938088050288744,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.938088050288744,
+        "bank_exp90": 9.709275286908927
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 125.4,
+      "env": 28.657757394171156,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.657757394171156,
+        "bank_exp90": 10.672139109691573
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 125.5,
+      "env": 28.804168761412008,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.804168761412008,
+        "bank_exp90": 21.327300758970626
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 125.6,
+      "env": 28.886353755606006,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.886353755606006,
+        "bank_exp90": 26.969490607340823
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 125.7,
+      "env": 28.699497894973074,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.699497894973074,
+        "bank_exp90": 14.445908652502897
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 125.8,
+      "env": 28.89836027226347,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.89836027226347,
+        "bank_exp90": 13.737032248011069
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 125.9,
+      "env": 28.637658453158924,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.637658453158924,
+        "bank_exp90": 13.623785909865122
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 126.0,
+      "env": 32.537913264549026,
+      "provider": "bank_exp90",
+      "members": {
+        "f2_freqenc": 21.302801991371393,
+        "bank_exp90": 32.537913264549026,
+        "bank_m3": 25.19472607920985
+      },
+      "on_coarse_grid": true
+    },
+    {
+      "z": 126.1,
+      "env": 28.607745793937084,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.607745793937084,
+        "bank_exp90": 23.008210818049825
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 126.2,
+      "env": 28.893443170724844,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.893443170724844,
+        "bank_exp90": 9.762611341756513
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 126.3,
+      "env": 28.470859096542302,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.470859096542302,
+        "bank_exp90": 10.89258344070715
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 126.4,
+      "env": 28.87947484962209,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.87947484962209,
+        "bank_exp90": 21.445708842065027
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 126.5,
+      "env": 28.925424248551163,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.925424248551163,
+        "bank_exp90": 26.95281770624914
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 126.6,
+      "env": 28.577404725689142,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.577404725689142,
+        "bank_exp90": 14.399295578616943
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 126.7,
+      "env": 28.818391895990906,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.818391895990906,
+        "bank_exp90": 16.239213932315195
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 126.8,
+      "env": 28.833243314424312,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 28.833243314424312,
+        "bank_exp90": 13.653825183015964
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 126.9,
+      "env": 32.50957978961775,
+      "provider": "bank_exp90",
+      "members": {
+        "f2_freqenc": 24.149876583734894,
+        "bank_exp90": 32.50957978961775
+      },
+      "on_coarse_grid": false
+    },
+    {
+      "z": 127.0,
+      "env": 27.878327383627983,
+      "provider": "f2_freqenc",
+      "members": {
+        "f2_freqenc": 27.878327383627983,
+        "bank_exp90": 22.949348332507057,
+        "bank_m3": 26.110494634200336
+      },
+      "on_coarse_grid": true
+    }
+  ]
+}

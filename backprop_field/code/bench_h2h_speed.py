@@ -35,7 +35,7 @@ FA_CKPT = os.path.join(CODE_DIR, os.pardir, 'experiments',
                        'fa_fusion_s42', 'colorcond_best.pth')
 F81_CKPT = os.path.join(CODE_DIR, os.pardir, 'experiments',
                         'f81_deepband_s42', 'colorcond_best.pth')
-SGWN_CKPT_DIR = '/mnt/sdb/chengxirun/hologram_task/sgwn_repo/checkpoints/sgwn_encoder_dataset_free'
+SGWN_CKPT_DIR = '/mnt/sdb/<USER>/hologram_task/sgwn_repo/checkpoints/sgwn_encoder_dataset_free'
 
 Z_LIST = [100.0, 150.0]
 WL_NM = 450.0

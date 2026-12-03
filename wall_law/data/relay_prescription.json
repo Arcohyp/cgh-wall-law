@@ -1,0 +1,428 @@
+{
+  "arm": "forty-seventh / card H: aperture (4f beam-reduction) prescription audit",
+  "date": "2026-10-07",
+  "kind": "analytic geometry + recomputation from on-disk JSON; NO simulation run",
+  "reference_device": {
+    "n_rows": 2160,
+    "m_cols": 3840,
+    "pitch_mm": 0.0036,
+    "wavelength_mm": 0.00045,
+    "aperture_w_mm": 13.824,
+    "aperture_h_mm": 7.776,
+    "floor_coefficient": 1.135,
+    "threshold_db": 25.0
+  },
+  "inputs": [
+    "data/np18_pitch.json",
+    "data/m1920_pitch.json",
+    "data/nearscan_summary.json"
+  ],
+  "gate_a_operator_self_similarity": {
+    "law": "ASM is self-similar in u = lam*z/pitch^2 => onset scales as pitch^2",
+    "onset_p36_mm_recomputed": 65.0,
+    "onset_p36_grid_mm": 5.0,
+    "predicted_onset_p18_mm": 16.25,
+    "measured_onset_p18_mm": 16.0,
+    "measured_p18_grid_mm": 2.0,
+    "abs_error_mm": 0.25,
+    "stored_operator_floor_block": {
+      "p36_first_ge30_mm": 65.0,
+      "p18_first_ge30_mm": 16.0,
+      "predicted_p18_mm": 16.25,
+      "note": "ASM is self-similar in lambda*z/pitch^2, so the operator floor should scale by (p18/p36)^2 = 0.25"
+    },
+    "tolerance_mm": 1.0,
+    "pass": true,
+    "reading": "prediction 16.25 mm vs measurement 16.0 mm: error 0.25 mm, inside the 1 mm tolerance and inside one bin of the 2 mm operator grid"
+  },
+  "gate_b_floor_term_closed_form": {
+    "formula": "1.135 * m * pitch^2 / lam",
+    "recomputed_mm": {
+      "p36_m3840": 125.52192,
+      "p18_m3840": 31.38048,
+      "p36_m1920": 62.76096
+    },
+    "on_disk_mm": {
+      "np18_pitch.json predictions.pitch_term_p36_mm": 125.52192,
+      "np18_pitch.json predictions.pitch_term_p18_mm": 31.38048,
+      "m1920_pitch.json predictions.floor_term_m1920_mm": 62.76096
+    },
+    "pitch_leg_relative_error": 0.0,
+    "aperture_leg_relative_error": 0.0,
+    "max_disk_relative_error": 0.0,
+    "tolerance": 0.001,
+    "pass": true
+  },
+  "gate_c_c33_floor_ratio": {
+    "formula": "(min(n,m)/m) * sqrt(1-(lam/2d)^2), corrected keeps f_top=1/(2d)-1/(4*d*num)",
+    "aspect_16_9_plain": 0.5614002922032882,
+    "aspect_16_9_corrected": 0.5615307857448875,
+    "square_plain": 0.998044963916957,
+    "square_corrected": 0.9982769524353554,
+    "z_crit_p36_mm": 110.592,
+    "z_nyq_p36_mm_corrected": 62.100812657098594,
+    "c33_quoted_plain": {
+      "aspect_16_9": 0.5614,
+      "square": 0.99804
+    },
+    "c33_quoted_measured": {
+      "aspect_16_9": 0.56153,
+      "square": 0.99828
+    },
+    "tolerance": 0.001,
+    "pass": true
+  },
+  "gates_all_pass": true,
+  "theorem_abcd": {
+    "relay_M": [
+      [
+        0.5,
+        0.0
+      ],
+      [
+        0.0,
+        2.0
+      ]
+    ],
+    "propagate_z_prime_mm": [
+      [
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        1.0
+      ]
+    ],
+    "relay_1_over_M": [
+      [
+        2.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.5
+      ]
+    ],
+    "composition": [
+      [
+        1.0,
+        4.0
+      ],
+      [
+        0.0,
+        1.0
+      ]
+    ],
+    "expected_pure_propagation_B_mm": 4.0,
+    "claim": "relay(M) + propagate(z') + relay(1/M) == propagate(z'/M^2): the composition is a pure propagation, so an observation-side magnifier that restores the image size restores the wall too",
+    "residual_off_diagonal": 0.0,
+    "is_pure_propagation": true
+  },
+  "nonparaxial_f4_residual": {
+    "slm_band_edge_per_mm": 138.88888888888889,
+    "lam_over_2p": 0.0625,
+    "relay_side_standoff_example_mm": 31.38048,
+    "fourth_order_phase_rad_at_band_edge": 10.028552798881167,
+    "formula": "2*pi*(z'*lam^3*f^4/8)*(1-M^2)/M^4",
+    "reading": "the M^2 axial law is paraxial-only: at the band edge the exact Helmholtz kernels of \"relayed at z'\" and \"direct at z'/M^2\" differ by 10.0 rad, so measured p=3.6 readouts must NOT be translated into relay predictions outside the mask band. The prescription itself does not use that translation: it uses relay == effective M*pitch device (exact paraxial imaging) plus the np18 simulation of exactly that device."
+  },
+  "invariant_law": {
+    "distance_form": "z_wall = 1.135 * S * p_img / lam,  S = m*pitch = image width",
+    "angular_form": "alpha_full <= lam / (1.135 * p_img) = 0.881 * lam / p_img",
+    "angular_form_reading": "at the wall the image subtends 1/1.135 = 88.1% of the device's own maximum diffraction full angle lam/p (half-angle lam/(2p)); the ceiling carries no length scale, so it is the only convention-free statement of the wall",
+    "net_magnification_form": "p_img = M_net*pitch and S_img = M_net*S for any cascade of ideal imagers => z_wall(image space) = M_net^2 * 1.135 * S * pitch / lam",
+    "corollary_fixed_image_size": "S_img fixed => M_net = 1 => p_img = pitch => z_wall unchanged. NO passive optical train can move the wall at fixed physical image size.",
+    "anchors": [
+      {
+        "config": "direct p=3.6 m=3840 (rev_m3 / third window, mask-ON)",
+        "m_cols": 3840,
+        "pitch_mm": 0.0036,
+        "image_width_mm": 13.824,
+        "z_crit_mm": 110.592,
+        "z_wall_floor_term_mm": 125.52192,
+        "z_wall_measured_mm": 125.0,
+        "measured_over_floor": 0.9958420011421113,
+        "alpha_full_at_wall_rad": 0.11013215859030838,
+        "alpha_full_ceiling_rad": 0.11013215859030837,
+        "alpha_ceiling_matches_at_wall": true,
+        "alpha_full_ceiling_deg": 6.3101078758901235
+      },
+      {
+        "config": "relay-equivalent p=1.8 m=3840 (np18freq)",
+        "m_cols": 3840,
+        "pitch_mm": 0.0018,
+        "image_width_mm": 6.912,
+        "z_crit_mm": 27.648,
+        "z_wall_floor_term_mm": 31.38048,
+        "z_wall_measured_mm": 29.0,
+        "measured_over_floor": 0.9241413770598793,
+        "alpha_full_at_wall_rad": 0.22026431718061676,
+        "alpha_full_ceiling_rad": 0.22026431718061673,
+        "alpha_ceiling_matches_at_wall": true,
+        "alpha_full_ceiling_deg": 12.620215751780247
+      },
+      {
+        "config": "aperture crop p=3.6 m=1920 (m1920 arm)",
+        "m_cols": 1920,
+        "pitch_mm": 0.0036,
+        "image_width_mm": 6.912,
+        "z_crit_mm": 55.296,
+        "z_wall_floor_term_mm": 62.76096,
+        "z_wall_measured_mm": 62.0,
+        "measured_over_floor": 0.9878752651329744,
+        "alpha_full_at_wall_rad": 0.11013215859030838,
+        "alpha_full_ceiling_rad": 0.11013215859030837,
+        "alpha_ceiling_matches_at_wall": true,
+        "alpha_full_ceiling_deg": 6.3101078758901235
+      }
+    ],
+    "third_window_anchor_mm": 125.0,
+    "third_window_note": "stored reading from the np18 analysis; the on-disk nearscan_third_blue curve in nearscan_summary.json spans 60-125 mm and never reaches 25 dB, so it is not used as a recomputation source here (C26 flagged that cold-strip arm as mislabelled)",
+    "regime_note": "all three anchors are mask-ON (z_lo > z_crit) and therefore comparable -- see the displacement-ratio regime rule; the band leg 0.88*lam_lo*z_lo/lam is a property of the training window and does not scale with device geometry",
+    "spot_size_reading": {
+      "identity": "the diffraction-limited spot of an aperture W at distance z is delta = lam*z/W, so delta = pitch exactly at z = W*pitch/lam = z_crit: the wall is the standoff where one pixel subtends one diffraction spot. At z_wall = 1.135*z_crit the achievable feature is 1.135*pitch, and below the wall the device oversamples a blur it cannot fill -- which is the same statement as \"the window does not contain the diffraction cone\".",
+      "delta_at_zcrit_um": [
+        3.6,
+        1.8,
+        3.6
+      ],
+      "pitch_um": [
+        3.6,
+        1.8,
+        3.6
+      ],
+      "delta_at_zwall_um": [
+        4.086,
+        2.043,
+        4.086
+      ],
+      "check_delta_equals_pitch_at_zcrit": true
+    }
+  },
+  "bench_prescription": {
+    "scope": "one relay ratio M=0.5 (matches C30's measured p=1.8 arm), one colour (blue 450 nm)",
+    "five_items": {
+      "1_beam_reduction_ratio": {
+        "M": 0.5,
+        "effective_pitch_um": 1.8,
+        "effective_aperture_mm": [
+          3.888,
+          6.912
+        ],
+        "pixel_count": [
+          2160,
+          3840
+        ],
+        "why_bit_for_bit": "a 4f relay images the SLM plane, so pixel active areas AND dead zones both scale by M: the effective fill factor is INVARIANT. The relayed device is the np18 simulated device (2160x3840 @ 1.8 um), which is why the np18freq weights apply unchanged"
+      },
+      "2_relay_focal_lengths_and_spacings": {
+        "R_stock_f200_f100": {
+          "f1_mm": 200.0,
+          "f2_mm": 100.0,
+          "magnification": 0.5,
+          "lens_separation_mm": 300.0,
+          "slm_to_L1_mm": 200.0,
+          "L2_to_effective_device_mm": 100.0,
+          "relay_module_length_mm": 600.0,
+          "D1_min_mm": 38.824,
+          "D1_f_number": 5.151452709664126,
+          "D2_min_mm": 31.912,
+          "D2_f_number": 3.1336174479819503,
+          "lens_diameter_rule": "D >= aperture + f*lam/pitch (object side), i.e. every SLM point's full diffraction cone lam/(2p) must clear the lens; passing the SLM Nyquist 1/(2p) automatically passes the effective-device Nyquist 1/(2*M*pitch)",
+          "relay_cutoff_object_space_per_mm": 215.6888888888889,
+          "slm_nyquist_per_mm": 138.88888888888889,
+          "passes_slm_nyquist": true
+        },
+        "R_compact_f50_f25": {
+          "f1_mm": 50.0,
+          "f2_mm": 25.0,
+          "magnification": 0.5,
+          "lens_separation_mm": 75.0,
+          "slm_to_L1_mm": 50.0,
+          "L2_to_effective_device_mm": 25.0,
+          "relay_module_length_mm": 150.0,
+          "D1_min_mm": 20.073999999999998,
+          "D1_f_number": 2.4907840988343133,
+          "D2_min_mm": 13.161999999999999,
+          "D2_f_number": 1.8994073848959125,
+          "lens_diameter_rule": "D >= aperture + f*lam/pitch (object side), i.e. every SLM point's full diffraction cone lam/(2p) must clear the lens; passing the SLM Nyquist 1/(2p) automatically passes the effective-device Nyquist 1/(2*M*pitch)",
+          "relay_cutoff_object_space_per_mm": 446.08888888888885,
+          "slm_nyquist_per_mm": 138.88888888888889,
+          "passes_slm_nyquist": true
+        }
+      },
+      "3_image_size": {
+        "uncompensated_mm": [
+          3.888,
+          6.912
+        ],
+        "uncompensated_feature_um": 1.8,
+        "with_observation_magnifier_2x_mm": [
+          7.776,
+          13.824
+        ],
+        "with_observation_magnifier_2x_feature_um": 3.6,
+        "note": "the magnifier restores size AND pitch in image space, hence restores the wall -- see theorem_abcd"
+      },
+      "4_field_of_view": {
+        "alpha_full_ceiling_deg_at_p36": 6.3101078758901235,
+        "alpha_full_ceiling_deg_at_effective_p18": 12.620215751780247,
+        "alpha_full_deg_at_operating_point": 11.315097942697857,
+        "device_max_diffraction_full_angle_deg_p36": 7.16197243913529,
+        "device_max_diffraction_full_angle_deg_p18": 14.32394487827058,
+        "reading": "the relay doubles the angular ceiling 0.881*lam/p; that is the gain that survives every bookkeeping convention, and it is bought with image size"
+      },
+      "5_expected_wall_position": {
+        "law": "z'_wall = M^2 * 1.135 * m * pitch^2 / lam",
+        "predicted_relay_side_mm": 31.38048,
+        "measured_np18_network_wall_mm": 29.0,
+        "measured_over_predicted": 0.9241413770598793,
+        "chosen_operating_standoff_mm": 35.0,
+        "equivalent_image_space_standoff_mm": 140.0,
+        "operator_onset_relay_side_mm": 16.0,
+        "delivery_window_relay_side_mm": [
+          31.38048,
+          50.0
+        ],
+        "delivery_window_image_space_mm": [
+          125.52192,
+          200.0
+        ]
+      }
+    },
+    "instrument_budget": {
+      "note": "the relay module itself competes with the standoff it saves; lengths below are SLM -> image plane along the bench",
+      "rows": [
+        {
+          "config": "direct (no relay), image 13.824 mm",
+          "standoff_mm": 125.52192,
+          "optics": 0,
+          "total_instrument_mm": 125.52192
+        },
+        {
+          "config": "relay only, image 6.912 mm, stock f200/f100",
+          "standoff_mm": 35.0,
+          "optics": 4,
+          "total_instrument_mm": 635.0
+        },
+        {
+          "config": "relay only, image 6.912 mm, compact f50/f25",
+          "standoff_mm": 35.0,
+          "optics": 4,
+          "total_instrument_mm": 185.0
+        },
+        {
+          "config": "aperture crop m=1920 (no optics), image 6.912 mm",
+          "standoff_mm": 62.76096,
+          "optics": 0,
+          "total_instrument_mm": 62.76096
+        },
+        {
+          "config": "relay + 2x observation magnifier, image 13.824 mm, stock",
+          "standoff_mm": 35.0,
+          "optics": 8,
+          "total_instrument_mm": 1235.0,
+          "equivalent_direct_standoff_mm": 140.0
+        }
+      ]
+    }
+  },
+  "verdicts": {
+    "c1_displacement_ratio_under_fixed_image_size": {
+      "pre_registered_buckets": {
+        "holds": "ratio survives; one ideal observation-side magnifier compensates at no extra cost",
+        "partial": "needs a magnifier plus target pre-magnification, and pre-magnification triggers no super-band loss",
+        "fails": "the compensation itself eats the gain (a C26-class convention artifact)"
+      },
+      "finding": "relay(0.5) + propagate(z') + relay(2) has ABCD [[1, 4z'],[0,1]]: exactly a pure propagation over z'/M^2 = 4z'. The compensating magnifier therefore restores the image width AND the image-space pixel pitch, so the image-space wall returns to 125.52 mm and the 4.31x displacement is exactly zero. The gain is not \"partly eaten\", it is cancelled term for term.",
+      "target_premagnification_branch": "rejected as a compensation: zooming the content 1/M onto the same n x m grid crops the field, it does not enlarge the physical image. It is also the only branch that would resize an array inside the metric, i.e. the C26-class move.",
+      "what_does_survive": "(i) relay == effective M*pitch device, exact paraxial imaging, so np18 weights are usable as-is; (ii) the instrument standoff to the wall scales as M^2 (31.4 mm instead of 125.5 mm) for an image that is M times smaller; (iii) the angular ceiling 0.881*lam/p doubles. The relay rescales the whole delivery (S, z) -> (M*S, M^2*z); it does not extend the usable range at fixed image size.",
+      "verdict": "fails (bucket 3): the compensation cancels the gain exactly",
+      "consequence_for_docs09": "escape hatch 1 must be re-worded from \"wall moves 4.3x\" to \"the delivery rescales: an M-times smaller image at an M^2-times shorter standoff, with a doubled angular-FOV ceiling\"; the fixed-image-size reading is closed"
+    },
+    "c2_bench_table_complete": {
+      "required_items": [
+        "beam reduction ratio",
+        "relay focal lengths and spacings",
+        "image size",
+        "field of view",
+        "expected wall position"
+      ],
+      "present": [
+        "1_beam_reduction_ratio",
+        "2_relay_focal_lengths_and_spacings",
+        "3_image_size",
+        "4_field_of_view",
+        "5_expected_wall_position"
+      ],
+      "wall_from_law": true,
+      "verdict": "holds: all five items present, expected wall given by the law"
+    },
+    "c2b_instrument_budget_honesty": {
+      "finding": "with a physically realizable relay (D1 >= 38.8 mm at f1=200 => f/5.2, or D1 >= 20.1 mm at f1=50 => f/2.5) the relay module is 600-150 mm long while the standoff it saves is 125.5 - 31.4 = 94.1 mm, so the relay is NOT a compactness win either: the direct path is shorter than every relayed variant that delivers the same image. The only winning axis is angular FOV.",
+      "verdict": "recorded as a side finding (not a pre-registered criterion)"
+    },
+    "c3_boundary_against_c26": {
+      "c26_resampling_1": "target resized by 1/eta BEFORE entering the network (inside the metric)",
+      "c26_resampling_2": "reconstruction resized by eta back to 4K AFTER the network (inside the metric)",
+      "this_prescription": "the np18 weights run one forward pass on the n x m grid with pitch 1.8 um inside the ASM kernel; the physical SLM (3.6 um) displays that array unchanged; the relay and the free-space gap are glass and air, not array operations; the detector samples the field where it lands. Zero resampling anywhere in the readout path.",
+      "line_by_line": [
+        "metric-side target resize: ABSENT (the target is resized once at training time to n x m, exactly as for every arm on this line, and never again at readout)",
+        "metric-side reconstruction resize: ABSENT (the reconstruction grid IS the effective-device grid, pitch 1.8 um, no interpolation)",
+        "hologram -> device-grid resample: ABSENT (the displayed array is the computed array; the relay magnifies the FIELD, it does not resample an array)",
+        "z-dependent pitch requirement: ABSENT (C26's wrapper needed pitch = p*sqrt(z/z0), i.e. a different device per z; the relay gives one fixed effective pitch)",
+        "the rejected target-pre-magnification branch: this is the only variant that would resize inside the metric, and it is rejected"
+      ],
+      "verdict": "holds: cleanly separable from C26, resampling-free readout"
+    },
+    "c4_side_finding_fill_factor_invariance": {
+      "finding": "card I's pre-registration motivated itself with \"escape hatch 1 halves the effective pitch, so a fixed physical dead-zone width doubles in relative terms\". That is wrong for an imaging relay: the dead zone is part of the imaged SLM field, so it shrinks by M too and the fill factor a is INVARIANT. Card I's error bars therefore apply to the relay prescription unchanged, not amplified.",
+      "verdict": "correction to card I's motivation; card I's measurement is unaffected"
+    },
+    "c5_what_actually_moves_the_wall_at_fixed_image_size": {
+      "law": "z_wall = 1.135 * S * p_img / lam with p_img = M_net * pitch",
+      "levers": [
+        {
+          "lever": "finer pitch at the SAME aperture (more pixels)",
+          "effect": "z_wall scales as pitch; to reach 85 mm at S=13.824 mm needs pitch <= 2.438 um (m >= 5671 columns)",
+          "purchasable": "NO -- largest pure-phase LCOS on the market is 4160x2464 @ 3.74 um (device-prescription rule)",
+          "verdict": "closed by the market, this is a diagnosis not a prescription"
+        },
+        {
+          "lever": "smaller image (aperture crop, m -> m/2)",
+          "effect": "z_wall halves to 62.76 mm; costs image width and half the pixels",
+          "purchasable": "FREE -- uses half the existing panel, no optics; already measured (C32, wall 62.0 mm)",
+          "verdict": "the only lever this line can actually pull today"
+        },
+        {
+          "lever": "4f relay (this card)",
+          "effect": "z_wall -> M^2*z_wall AND S -> M*S, i.e. the same trade as the crop plus a 2x finer image-space pitch",
+          "purchasable": "yes (two lens groups), but at fixed image size the gain is exactly zero",
+          "verdict": "delivers angular FOV and a near-field module, not range"
+        },
+        {
+          "lever": "longer wavelength",
+          "effect": "z_wall = 1.135*S*p/lam, so a SHORTER wavelength pushes the wall OUT: blue 450 nm is already the hardest channel (C20). Red 638 nm sits at 88.53 mm for the same S=13.824 mm, p=3.6 um",
+          "purchasable": "n/a -- colour is set by the application",
+          "verdict": "not a lever"
+        }
+      ]
+    },
+    "out_of_scope_observation": {
+      "content": "the wall is a NEAR-FIELD (Fresnel) statement: it says the reconstruction window must contain the diffraction cone. A single-lens Fourier-domain (far-field) configuration has no propagation distance to alias -- the image sits in the back focal plane, its width is lam*f/pitch and its feature size lam*f/W, so image size is set by f rather than by the aperture. That decouples exactly the two quantities the theorem above locks together.",
+      "status": "OUT OF SCOPE for card H (the pre-registration limits scope to \"4f relay + existing SLM\") and UNMEASURED -- no simulation, no reading. Logged as a candidate card; drawing it requires pre-registration first.",
+      "known_cost": "a Fourier configuration fixes the image plane, so it does not serve a z range at all -- it trades the wall for depth."
+    }
+  },
+  "honest_boundaries": [
+    "pure geometry/analytic; relay lens aberrations, alignment tolerance, polarisation and reflection loss are NOT modelled (bench account, not simulation account)",
+    "one relay ratio M=0.5 only (the ratio C30 measured); no sweep",
+    "applies to \"4f relay + existing SLM\" only; other effective-pitch tricks (tilted illumination, pixel binning, Fourier-domain configuration) are out of scope",
+    "the paraxial ABCD argument is exact only to O(f^2); the fourth-order residual is quantified in nonparaxial_f4_residual and is large at the band edge, so the M^2 axial law must not be used to translate measured p=3.6 curves into relay predictions",
+    "no hardware on hand: this card delivers a prescription and expected readouts, not a verification",
+    "lens diameters are paraxial cone-clearance minima, not aberration-corrected designs; an optical engineer must re-do them with real ray tracing",
+    "the aperture-crop lever is quoted from C32 (m=1920 arm), which resized the 16:9 target to 2160x1920 -- a different aspect ratio, so its absolute dB level is not comparable to the m3 delivery, only its wall position is",
+    "no upstream file touched, nothing committed"
+  ]
+}

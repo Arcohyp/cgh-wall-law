@@ -91,6 +91,18 @@ try:
 except OSError:
     n_prov = 0
 n_json = len([f for f in os.listdir(D('blog', 'data')) if f.endswith('.json')])
+try:
+    wl_json = len([f for f in os.listdir(D('wall_law', 'data')) if f.endswith('.json')])
+except OSError:
+    wl_json = 0
+try:
+    bp_json = len([f for f in os.listdir(D('backprop_field', 'data')) if f.endswith('.json')])
+except OSError:
+    bp_json = 0
+try:
+    bp_code = len([f for f in os.listdir(D('backprop_field', 'code')) if f.endswith(('.py', '.sh'))])
+except OSError:
+    bp_code = 0
 
 # ---- 结论真源计数（家规 4：C 条目数不手工抄）----
 try:
@@ -158,8 +170,8 @@ python make_readme_fig.py && python build_readme.py && python blog/make_fig_qs.p
 
 ```
 blog/            中文技术博客（GitHub Pages 门面）+ {n_json} 个判决 JSON + 单命令重建脚本
-wall_law/        墙定律线：data（59 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论）
-backprop_field/  反传场线：code（10 训练评测脚本，含 run_f79/f80/f81 预登记卡）+ data + f79/f80 config
+wall_law/        墙定律线：data（{wl_json} 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论 + 07 代号表 + 09 结论金字塔 + 10 卡池 + 13 交付）
+backprop_field/  反传场线：code（{bp_code} 训练评测脚本，含 run_f79/f80/f81 预登记卡）+ data（{bp_json} JSON）+ experiments
 ```
 
 ## 预登记纪律

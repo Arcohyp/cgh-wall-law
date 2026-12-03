@@ -1,0 +1,73 @@
+{
+  "card": "f81",
+  "title": "deep-zone hybrid delivery",
+  "gate": {
+    "F1_spread": 1.1825,
+    "F4_spread": 4.726,
+    "pooled_plain": 29.8819,
+    "tol_pct": 0.001,
+    "pass": true
+  },
+  "mainA": {
+    "deep_em_450": {
+      "90": 27.56,
+      "95": 20.78,
+      "100": 27.71,
+      "105": 27.33,
+      "110": 27.75
+    },
+    "alive_points": [
+      90.0,
+      100.0,
+      110.0
+    ],
+    "threshold": 25.0,
+    "bucket": "deep_zone_bought_by_narrow_band_generalist"
+  },
+  "mainB": {
+    "z95_specialist_rows": {
+      "dz-5": 16.47,
+      "dz-4": 15.02,
+      "dz+0": 30.38,
+      "dz+4": 14.88,
+      "dz+5": 13.76
+    },
+    "registered_band": "[90,100] (+-5mm)",
+    "threshold": 25.0,
+    "bucket": "coverage_radius_below_grid_step_library_cost_explosion"
+  },
+  "mainC": {
+    "adam_k200_6img": {
+      "78": 28.53,
+      "82": 28.69,
+      "86": 28.82,
+      "90": 28.88,
+      "95": 28.8,
+      "100": 28.71,
+      "105": 28.6,
+      "110": 28.44
+    },
+    "floor": 25.0,
+    "any_pathological_below_25": false,
+    "pathological_points": [],
+    "bucket": "operator_healthy_all_ge25"
+  },
+  "aux": {
+    "onset_450": 110.0,
+    "onset_520": 94.0,
+    "onset_638": null,
+    "ref_79th_80th": [
+      111,
+      96,
+      78
+    ],
+    "onset_pinned": false,
+    "armB_trainprobe_sentinel": "per-specialist train.json, recorded not judged"
+  },
+  "overall": {
+    "gate": "PASS",
+    "mainA": "deep_zone_bought_by_narrow_band_generalist",
+    "mainB": "coverage_radius_below_grid_step_library_cost_explosion",
+    "mainC": "operator_healthy_all_ge25"
+  }
+}

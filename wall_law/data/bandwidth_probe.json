@@ -1,0 +1,2704 @@
+{
+ "method": "source bandwidth / temporal coherence: ONE displayed phase map, Gaussian source spectrum (5-point +-2sigma quadrature), incoherent intensity averaging I = sum_k w_k |A_{z,lam_k} u|^2, reading = psnr_amplitude(sqrt(I), t). The phase map is NEVER re-optimized per wavelength.",
+ "prereg": "docs/05_experiment_log.md ## 2026-10-07\uff08\u56db\u5341\u4e5d\u6b21 \u00b7 \u9884\u767b\u8bb0 \u00b7 \u5361K\uff09\uff1a\u5149\u6e90\u5e26\u5bbd / \u65f6\u95f4\u76f8\u5e72\u6027",
+ "config": {
+  "lam0_nm": 450.0,
+  "lam0_mm": 0.00045,
+  "sigmas_nm": [
+   0.0,
+   0.1,
+   1.0
+  ],
+  "n_lam": 5,
+  "num_samples": 6,
+  "n": 2160,
+  "m": 3840,
+  "pitch": 0.0036,
+  "iters": 800,
+  "lr": 0.05,
+  "arms": [
+   "a",
+   "b"
+  ],
+  "z_a": [
+   100.0,
+   150.0
+  ],
+  "z_b": [
+   85.0,
+   95.0,
+   105.0,
+   115.0,
+   125.0,
+   135.0,
+   145.0,
+   155.0,
+   165.0,
+   175.0,
+   185.0,
+   195.0
+  ],
+  "valid_path": "/mnt/sda/datasets/DIV2K/DIV2K_valid_HR",
+  "spectrum": {
+   "0": {
+    "lambdas_nm": [
+     450.0
+    ],
+    "weights": [
+     1.0
+    ]
+   },
+   "0.1": {
+    "lambdas_nm": [
+     449.8,
+     449.9,
+     450.0,
+     450.1,
+     450.2
+    ],
+    "weights": [
+     0.054488684549642945,
+     0.24420134200323335,
+     0.40261994689424746,
+     0.24420134200323332,
+     0.054488684549642945
+    ]
+   },
+   "1": {
+    "lambdas_nm": [
+     448.0,
+     449.0,
+     450.0,
+     451.0,
+     452.0
+    ],
+    "weights": [
+     0.05448868454964294,
+     0.24420134200323332,
+     0.4026199468942474,
+     0.24420134200323332,
+     0.05448868454964294
+    ]
+   }
+  },
+  "members": {
+   "bank_m3": {
+    "weight": "/mnt/sda/<USER>/hologram_task/expanded_work/conditional_asm_exp/experiments/rev_m3_frequency_s42/colorcond_best.pth",
+    "encoder": "freq"
+   },
+   "f2_freqenc": {
+    "weight": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/experiments/f2_freqenc_twin_p36/colorcond_best.pth",
+    "encoder": "freq"
+   },
+   "bank_exp90": {
+    "weight": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/experiments/pointexp_z90_s42/colorcond_best.pth",
+    "encoder": "baseline"
+   }
+  },
+  "device_id": 3,
+  "torch": "2.5.1+cu124"
+ },
+ "gates": {
+  "a_clam_z100": {
+   "reference": "data/clam_m3.json results[phase][z100.0][psnr_mean]",
+   "reference_value": 39.3805161830602,
+   "this_value": 39.3805161830602,
+   "absdiff_db": 0.0,
+   "tolerance_db": 0.01,
+   "per_image": [
+    40.41188152880467,
+    38.6023673691158,
+    40.17176941279863,
+    38.894101181811614,
+    39.483310558904215,
+    38.71966704692627
+   ],
+   "reducer": "statistics.mean (same as clam_zscan.py)",
+   "iters": 800,
+   "lr": 0.05,
+   "z": 100.0,
+   "num_samples": 6,
+   "bitwise_vs_adam_zscan_retrieve": true,
+   "bitwise_vs_reference": true,
+   "pass": true
+  },
+  "b_stage1_eval": {
+   "core": "conditional_asm_exp/stage1_eval.py",
+   "core_path": "/mnt/sda/<USER>/hologram_task/expanded_work/conditional_asm_exp/stage1_eval.py",
+   "registered_comparison": "this script's arm-b forward path read with stage1_eval.psnr  vs  a real stage1_eval.py subprocess on the same images / weight / z",
+   "auxiliary_comparison": "same forward recomputed in-process through stage1_eval.compute_asm_kernels + its own model call, read with psnr_amplitude",
+   "core_self_reproducibility": "stage1_eval.py vs stage1_eval.py, two separate processes, same weight/z/images -- the intrinsic jitter floor of the existing core",
+   "convention_note": "stage1_eval.psnr uses peak = t.max()^2; this project's psnr_amplitude uses peak = 1. Both are reported so the comparison is exact. The bandwidth criteria only ever use DIFFERENCES within one convention, so the offset cancels.",
+   "members": {
+    "f2_freqenc": {
+     "z": 85.0,
+     "weight": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/experiments/f2_freqenc_twin_p36/colorcond_best.pth",
+     "encoder": "freq",
+     "subprocess_cmd": [
+      "/home/<USER>/.conda/envs/asm_hologram/bin/python",
+      "/mnt/sda/<USER>/hologram_task/expanded_work/conditional_asm_exp/stage1_eval.py",
+      "--weight",
+      "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/experiments/f2_freqenc_twin_p36/colorcond_best.pth",
+      "--output-dir",
+      "/tmp/bandwidth_gate_b/gate_b_f2_freqenc_rep1",
+      "--valid-path",
+      "/mnt/sda/datasets/DIV2K/DIV2K_valid_HR",
+      "--n",
+      "2160",
+      "--m",
+      "3840",
+      "--pitch",
+      "0.0036",
+      "--wavelength",
+      "0.00045",
+      "--num-samples",
+      "6",
+      "--device-id",
+      "3",
+      "--z-list",
+      "85.0",
+      "--encoder",
+      "freq",
+      "--n-freqs",
+      "16",
+      "--base-res",
+      "128",
+      "--cond-dim",
+      "64"
+     ],
+     "this_peak_psnr_mean": 29.553022605344854,
+     "stage1_eval_subprocess_psnr_mean": 29.5530230133238,
+     "stage1_eval_subprocess_all_reps": [
+      29.5530230133238,
+      29.553025049903923
+     ],
+     "core_self_spread_db": 2.0365801240984638e-06,
+     "absdiff_peak_db": 4.07978944849674e-07,
+     "this_amp_psnr_per_image": [
+      29.862149606637782,
+      29.583483508863296,
+      32.37639585044813,
+      27.597054260679,
+      30.703609567833322,
+      28.18825416631317
+     ],
+     "inproc_core_amp_psnr_per_image": [
+      29.86214911684837,
+      29.583487183657105,
+      32.37639541352601,
+      27.597057749520992,
+      30.7036089733285,
+      28.18825982960675
+     ],
+     "worst_absdiff_amp_db": 5.663293581648077e-06,
+     "bitwise": false,
+     "tolerance_db": 0.01,
+     "aux_tolerance_db": 0.01,
+     "pass": true
+    },
+    "bank_exp90": {
+     "z": 135.0,
+     "weight": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/experiments/pointexp_z90_s42/colorcond_best.pth",
+     "encoder": "baseline",
+     "subprocess_cmd": [
+      "/home/<USER>/.conda/envs/asm_hologram/bin/python",
+      "/mnt/sda/<USER>/hologram_task/expanded_work/conditional_asm_exp/stage1_eval.py",
+      "--weight",
+      "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/experiments/pointexp_z90_s42/colorcond_best.pth",
+      "--output-dir",
+      "/tmp/bandwidth_gate_b/gate_b_bank_exp90_rep1",
+      "--valid-path",
+      "/mnt/sda/datasets/DIV2K/DIV2K_valid_HR",
+      "--n",
+      "2160",
+      "--m",
+      "3840",
+      "--pitch",
+      "0.0036",
+      "--wavelength",
+      "0.00045",
+      "--num-samples",
+      "6",
+      "--device-id",
+      "3",
+      "--z-list",
+      "135.0",
+      "--encoder",
+      "baseline"
+     ],
+     "this_peak_psnr_mean": 33.56379336590146,
+     "stage1_eval_subprocess_psnr_mean": 33.56379346940522,
+     "stage1_eval_subprocess_all_reps": [
+      33.56379346940522,
+      33.56379340831293
+     ],
+     "core_self_spread_db": 6.109228678496947e-08,
+     "absdiff_peak_db": 1.0350375845291637e-07,
+     "this_amp_psnr_per_image": [
+      35.73371690780601,
+      33.559144209965524,
+      34.359757240718835,
+      30.849414411065776,
+      34.12414461387545,
+      33.74939414068276
+     ],
+     "inproc_core_amp_psnr_per_image": [
+      35.73371690780601,
+      33.559144209965524,
+      34.359756895805354,
+      30.849414411065776,
+      34.12414461387545,
+      33.74939474006504
+     ],
+     "worst_absdiff_amp_db": 5.993822824734707e-07,
+     "bitwise": false,
+     "tolerance_db": 0.01,
+     "aux_tolerance_db": 0.01,
+     "pass": true
+    },
+    "bank_m3": {
+     "z": 145.0,
+     "weight": "/mnt/sda/<USER>/hologram_task/expanded_work/conditional_asm_exp/experiments/rev_m3_frequency_s42/colorcond_best.pth",
+     "encoder": "freq",
+     "subprocess_cmd": [
+      "/home/<USER>/.conda/envs/asm_hologram/bin/python",
+      "/mnt/sda/<USER>/hologram_task/expanded_work/conditional_asm_exp/stage1_eval.py",
+      "--weight",
+      "/mnt/sda/<USER>/hologram_task/expanded_work/conditional_asm_exp/experiments/rev_m3_frequency_s42/colorcond_best.pth",
+      "--output-dir",
+      "/tmp/bandwidth_gate_b/gate_b_bank_m3_rep1",
+      "--valid-path",
+      "/mnt/sda/datasets/DIV2K/DIV2K_valid_HR",
+      "--n",
+      "2160",
+      "--m",
+      "3840",
+      "--pitch",
+      "0.0036",
+      "--wavelength",
+      "0.00045",
+      "--num-samples",
+      "6",
+      "--device-id",
+      "3",
+      "--z-list",
+      "145.0",
+      "--encoder",
+      "freq",
+      "--n-freqs",
+      "16",
+      "--base-res",
+      "128",
+      "--cond-dim",
+      "64"
+     ],
+     "this_peak_psnr_mean": 28.429133053728098,
+     "stage1_eval_subprocess_psnr_mean": 28.429133111543678,
+     "stage1_eval_subprocess_all_reps": [
+      28.429133111543678,
+      28.42913320259886
+     ],
+     "core_self_spread_db": 9.105518117280553e-08,
+     "absdiff_peak_db": 5.7815579879161305e-08,
+     "this_amp_psnr_per_image": [
+      28.364016582833255,
+      32.12180683855579,
+      27.326314384213898,
+      26.68867426524093,
+      27.245977490119806,
+      29.82082009011045
+     ],
+     "inproc_core_amp_psnr_per_image": [
+      28.364016582833255,
+      32.12180683855579,
+      27.326314384213898,
+      26.68867426524093,
+      27.24597722196092,
+      29.82082009011045
+     ],
+     "worst_absdiff_amp_db": 2.6815888531928067e-07,
+     "bitwise": false,
+     "tolerance_db": 0.01,
+     "aux_tolerance_db": 0.01,
+     "pass": true
+    }
+   },
+   "pass": true,
+   "bitwise": false,
+   "bitwise_note": "bitwise=False is EXPECTED and is not a tolerance loosening: the frozen-network core is not bitwise self-reproducible across processes (see core_self_spread_db, measured by running stage1_eval.py against itself). The pre-registered gate-B tolerance is 0.01 dB and every member clears it by >=4 orders of magnitude. Arm a's gate, which has no network in it, IS bitwise (0.0 dB)."
+  }
+ },
+ "arm_a": {
+  "z100.0": {
+   "z": 100.0,
+   "arm": "a",
+   "member": null,
+   "weight": null,
+   "encoder": null,
+   "path_spread": {
+    "rms_mm": 0.10918260760404344,
+    "mean_mm": 0.08935227206302156,
+    "max_in_mask_mm": 0.2716797476265187
+   },
+   "sigma_nm": {
+    "0": {
+     "lambdas_nm": [
+      450.0
+     ],
+     "weights": [
+      1.0
+     ],
+     "psnr_per_image": [
+      40.41188152880467,
+      38.6023673691158,
+      40.17176941279863,
+      38.894101181811614,
+      39.483310558904215,
+      38.71966704692627
+     ],
+     "psnr_mean": 39.3805161830602,
+     "psnr_std": 0.7719066711061615
+    },
+    "0.1": {
+     "lambdas_nm": [
+      449.8,
+      449.9,
+      450.0,
+      450.1,
+      450.2
+     ],
+     "weights": [
+      0.054488684549642945,
+      0.24420134200323335,
+      0.40261994689424746,
+      0.24420134200323332,
+      0.054488684549642945
+     ],
+     "psnr_per_image": [
+      35.24410734877679,
+      35.65497033204492,
+      33.97238518073564,
+      33.75446727697351,
+      33.66167014591875,
+      35.00476556427389
+     ],
+     "psnr_mean": 34.548727641453915,
+     "psnr_std": 0.8561761003308709
+    },
+    "1": {
+     "lambdas_nm": [
+      448.0,
+      449.0,
+      450.0,
+      451.0,
+      452.0
+     ],
+     "weights": [
+      0.05448868454964294,
+      0.24420134200323332,
+      0.4026199468942474,
+      0.24420134200323332,
+      0.05448868454964294
+     ],
+     "psnr_per_image": [
+      21.51273580202847,
+      23.440523132862282,
+      19.99942174596606,
+      20.134859798221896,
+      19.95084641365485,
+      22.549982546485975
+     ],
+     "psnr_mean": 21.26472823986992,
+     "psnr_std": 1.4866982526484815
+    }
+   },
+   "baseline_psnr_mean": 39.3805161830602
+  },
+  "z150.0": {
+   "z": 150.0,
+   "arm": "a",
+   "member": null,
+   "weight": null,
+   "encoder": null,
+   "path_spread": {
+    "rms_mm": 0.08170548568499136,
+    "mean_mm": 0.06479946568047072,
+    "max_in_mask_mm": 0.20958753908348893
+   },
+   "sigma_nm": {
+    "0": {
+     "lambdas_nm": [
+      450.0
+     ],
+     "weights": [
+      1.0
+     ],
+     "psnr_per_image": [
+      30.752496951587705,
+      32.669315440755476,
+      28.77570772659316,
+      29.19329014140032,
+      28.865188807158958,
+      31.821911041027562
+     ],
+     "psnr_mean": 30.34631835142053,
+     "psnr_std": 1.6570278713842825
+    },
+    "0.1": {
+     "lambdas_nm": [
+      449.8,
+      449.9,
+      450.0,
+      450.1,
+      450.2
+     ],
+     "weights": [
+      0.054488684549642945,
+      0.24420134200323335,
+      0.40261994689424746,
+      0.24420134200323332,
+      0.054488684549642945
+     ],
+     "psnr_per_image": [
+      29.924440895373312,
+      31.85139919158763,
+      28.016830252873106,
+      28.358135172616517,
+      28.022626325112192,
+      30.816164370885566
+     ],
+     "psnr_mean": 29.498266034741388,
+     "psnr_std": 1.620356726236493
+    },
+    "1": {
+     "lambdas_nm": [
+      448.0,
+      449.0,
+      450.0,
+      451.0,
+      452.0
+     ],
+     "weights": [
+      0.05448868454964294,
+      0.24420134200323332,
+      0.4026199468942474,
+      0.24420134200323332,
+      0.05448868454964294
+     ],
+     "psnr_per_image": [
+      21.642092378910437,
+      23.660716201038866,
+      20.07775000457295,
+      20.206025428049553,
+      20.033881150324675,
+      22.717849507011376
+     ],
+     "psnr_mean": 21.38971911165131,
+     "psnr_std": 1.5456869440487708
+    }
+   },
+   "baseline_psnr_mean": 30.34631835142053
+  }
+ },
+ "arm_b": {
+  "z85.0": {
+   "z": 85.0,
+   "arm": "b",
+   "member": "f2_freqenc",
+   "weight": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/experiments/f2_freqenc_twin_p36/colorcond_best.pth",
+   "encoder": "freq",
+   "path_spread": {
+    "rms_mm": 0.004057152097129267,
+    "mean_mm": 0.00015700982764443866,
+    "max_in_mask_mm": 0.2556543463118821
+   },
+   "sigma_nm": {
+    "0": {
+     "lambdas_nm": [
+      450.0
+     ],
+     "weights": [
+      1.0
+     ],
+     "psnr_per_image": [
+      29.86214813726972,
+      29.583488102356043,
+      32.37639585044813,
+      27.597058040257952,
+      30.7036089733285,
+      28.18825416631317
+     ],
+     "psnr_mean": 29.71849221166225,
+     "psnr_std": 1.7271873865168377
+    },
+    "0.1": {
+     "lambdas_nm": [
+      449.8,
+      449.9,
+      450.0,
+      450.1,
+      450.2
+     ],
+     "weights": [
+      0.054488684549642945,
+      0.24420134200323335,
+      0.40261994689424746,
+      0.24420134200323332,
+      0.054488684549642945
+     ],
+     "psnr_per_image": [
+      29.93314076878964,
+      29.617328045561226,
+      32.44599342115757,
+      27.557571108039518,
+      30.746737034943482,
+      28.259621820970207
+     ],
+     "psnr_mean": 29.76006536657694,
+     "psnr_std": 1.751591923117113
+    },
+    "1": {
+     "lambdas_nm": [
+      448.0,
+      449.0,
+      450.0,
+      451.0,
+      452.0
+     ],
+     "weights": [
+      0.05448868454964294,
+      0.24420134200323332,
+      0.4026199468942474,
+      0.24420134200323332,
+      0.05448868454964294
+     ],
+     "psnr_per_image": [
+      30.20648980937032,
+      29.805781749379584,
+      32.714397337425424,
+      27.74795071418562,
+      30.937581678415036,
+      28.382164715322006
+     ],
+     "psnr_mean": 29.965727667349665,
+     "psnr_std": 1.7893820451063014
+    }
+   },
+   "baseline_psnr_mean": 29.71849221166225,
+   "winner_minimal_on_disk_psnr_100img": 27.947854990024652
+  },
+  "z95.0": {
+   "z": 95.0,
+   "arm": "b",
+   "member": "f2_freqenc",
+   "weight": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/experiments/f2_freqenc_twin_p36/colorcond_best.pth",
+   "encoder": "freq",
+   "path_spread": {
+    "rms_mm": 0.0036835593687503418,
+    "mean_mm": 0.00012925183424761176,
+    "max_in_mask_mm": 0.26582401559655633
+   },
+   "sigma_nm": {
+    "0": {
+     "lambdas_nm": [
+      450.0
+     ],
+     "weights": [
+      1.0
+     ],
+     "psnr_per_image": [
+      30.83123222678126,
+      29.5769950003923,
+      32.72418891812553,
+      28.056034815023907,
+      31.08965793649004,
+      29.40874814434778
+     ],
+     "psnr_mean": 30.281142840193468,
+     "psnr_std": 1.6206647736275095
+    },
+    "0.1": {
+     "lambdas_nm": [
+      449.8,
+      449.9,
+      450.0,
+      450.1,
+      450.2
+     ],
+     "weights": [
+      0.054488684549642945,
+      0.24420134200323335,
+      0.40261994689424746,
+      0.24420134200323332,
+      0.054488684549642945
+     ],
+     "psnr_per_image": [
+      30.682003804779754,
+      29.231313175581654,
+      32.50754590107727,
+      27.88489209287568,
+      30.940954384528446,
+      29.300087420645458
+     ],
+     "psnr_mean": 30.091132796581377,
+     "psnr_std": 1.6212907315705745
+    },
+    "1": {
+     "lambdas_nm": [
+      448.0,
+      449.0,
+      450.0,
+      451.0,
+      452.0
+     ],
+     "weights": [
+      0.05448868454964294,
+      0.24420134200323332,
+      0.4026199468942474,
+      0.24420134200323332,
+      0.05448868454964294
+     ],
+     "psnr_per_image": [
+      30.96388794019775,
+      29.694126147368177,
+      32.875625539416234,
+      28.07935408122666,
+      31.13472285669197,
+      29.451669702234938
+     ],
+     "psnr_mean": 30.366564377855955,
+     "psnr_std": 1.659083312042819
+    }
+   },
+   "baseline_psnr_mean": 30.281142840193468,
+   "winner_minimal_on_disk_psnr_100img": 28.655332361156297
+  },
+  "z105.0": {
+   "z": 105.0,
+   "arm": "b",
+   "member": "f2_freqenc",
+   "weight": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/experiments/f2_freqenc_twin_p36/colorcond_best.pth",
+   "encoder": "freq",
+   "path_spread": {
+    "rms_mm": 0.0042729627946432374,
+    "mean_mm": 0.00015321109985208804,
+    "max_in_mask_mm": 0.2778360839102345
+   },
+   "sigma_nm": {
+    "0": {
+     "lambdas_nm": [
+      450.0
+     ],
+     "weights": [
+      1.0
+     ],
+     "psnr_per_image": [
+      30.60300581076615,
+      30.000198998895904,
+      32.90275004931256,
+      27.985534647207693,
+      31.110084336953534,
+      29.219147494488283
+     ],
+     "psnr_mean": 30.303453556270686,
+     "psnr_std": 1.6814968367164138
+    },
+    "0.1": {
+     "lambdas_nm": [
+      449.8,
+      449.9,
+      450.0,
+      450.1,
+      450.2
+     ],
+     "weights": [
+      0.054488684549642945,
+      0.24420134200323335,
+      0.40261994689424746,
+      0.24420134200323332,
+      0.054488684549642945
+     ],
+     "psnr_per_image": [
+      30.84548698220876,
+      30.369725251292135,
+      33.20743934313154,
+      28.098767710078757,
+      31.31144085747345,
+      29.41788777488266
+     ],
+     "psnr_mean": 30.54179131984455,
+     "psnr_std": 1.7350159145300728
+    },
+    "1": {
+     "lambdas_nm": [
+      448.0,
+      449.0,
+      450.0,
+      451.0,
+      452.0
+     ],
+     "weights": [
+      0.05448868454964294,
+      0.24420134200323332,
+      0.4026199468942474,
+      0.24420134200323332,
+      0.05448868454964294
+     ],
+     "psnr_per_image": [
+      30.787738743247097,
+      30.378226594166602,
+      33.166890753655125,
+      28.05352696175248,
+      31.15874630086069,
+      29.294192008539103
+     ],
+     "psnr_mean": 30.473220227036848,
+     "psnr_std": 1.7365929649325316
+    }
+   },
+   "baseline_psnr_mean": 30.303453556270686,
+   "winner_minimal_on_disk_psnr_100img": 28.604051527963083
+  },
+  "z115.0": {
+   "z": 115.0,
+   "arm": "b",
+   "member": "f2_freqenc",
+   "weight": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/experiments/f2_freqenc_twin_p36/colorcond_best.pth",
+   "encoder": "freq",
+   "path_spread": {
+    "rms_mm": 0.0024914122808976456,
+    "mean_mm": 9.568169341757197e-05,
+    "max_in_mask_mm": 0.2734628843373843
+   },
+   "sigma_nm": {
+    "0": {
+     "lambdas_nm": [
+      450.0
+     ],
+     "weights": [
+      1.0
+     ],
+     "psnr_per_image": [
+      30.950436901782886,
+      29.97418011326209,
+      33.27298280934851,
+      28.152678904952758,
+      31.30747380836801,
+      29.500270881227216
+     ],
+     "psnr_mean": 30.526337236490246,
+     "psnr_std": 1.7507735605691486
+    },
+    "0.1": {
+     "lambdas_nm": [
+      449.8,
+      449.9,
+      450.0,
+      450.1,
+      450.2
+     ],
+     "weights": [
+      0.054488684549642945,
+      0.24420134200323335,
+      0.40261994689424746,
+      0.24420134200323332,
+      0.054488684549642945
+     ],
+     "psnr_per_image": [
+      30.94520608646212,
+      29.91981555720862,
+      33.27410014058441,
+      28.04085544480104,
+      31.297951015736377,
+      29.514433412908403
+     ],
+     "psnr_mean": 30.49872694295016,
+     "psnr_std": 1.7824647866084635
+    },
+    "1": {
+     "lambdas_nm": [
+      448.0,
+      449.0,
+      450.0,
+      451.0,
+      452.0
+     ],
+     "weights": [
+      0.05448868454964294,
+      0.24420134200323332,
+      0.4026199468942474,
+      0.24420134200323332,
+      0.05448868454964294
+     ],
+     "psnr_per_image": [
+      30.931336522761825,
+      30.107079298624026,
+      33.32320145912693,
+      28.017058270737706,
+      31.168681305201112,
+      29.437314295405468
+     ],
+     "psnr_mean": 30.497445191976176,
+     "psnr_std": 1.791775678793375
+    }
+   },
+   "baseline_psnr_mean": 30.526337236490246,
+   "winner_minimal_on_disk_psnr_100img": 28.919132633266013
+  },
+  "z125.0": {
+   "z": 125.0,
+   "arm": "b",
+   "member": "f2_freqenc",
+   "weight": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/experiments/f2_freqenc_twin_p36/colorcond_best.pth",
+   "encoder": "freq",
+   "path_spread": {
+    "rms_mm": 0.0018880805026259735,
+    "mean_mm": 8.613508388116653e-05,
+    "max_in_mask_mm": 0.25146601839634575
+   },
+   "sigma_nm": {
+    "0": {
+     "lambdas_nm": [
+      450.0
+     ],
+     "weights": [
+      1.0
+     ],
+     "psnr_per_image": [
+      30.656026040384997,
+      29.878657949026064,
+      32.98387650316914,
+      27.89821834483256,
+      31.143714067773782,
+      28.929707466712365
+     ],
+     "psnr_mean": 30.24836672864982,
+     "psnr_std": 1.7804264070943627
+    },
+    "0.1": {
+     "lambdas_nm": [
+      449.8,
+      449.9,
+      450.0,
+      450.1,
+      450.2
+     ],
+     "weights": [
+      0.054488684549642945,
+      0.24420134200323335,
+      0.40261994689424746,
+      0.24420134200323332,
+      0.054488684549642945
+     ],
+     "psnr_per_image": [
+      30.71525814960088,
+      30.090957557247627,
+      33.06278750559447,
+      27.92964739442087,
+      31.224430341820224,
+      29.0152610803238
+     ],
+     "psnr_mean": 30.33972367150131,
+     "psnr_std": 1.7868050860499523
+    },
+    "1": {
+     "lambdas_nm": [
+      448.0,
+      449.0,
+      450.0,
+      451.0,
+      452.0
+     ],
+     "weights": [
+      0.05448868454964294,
+      0.24420134200323332,
+      0.4026199468942474,
+      0.24420134200323332,
+      0.05448868454964294
+     ],
+     "psnr_per_image": [
+      30.6028001800368,
+      30.04779033651292,
+      33.032195125106995,
+      27.816328566094754,
+      30.956436744291548,
+      28.853129065590764
+     ],
+     "psnr_mean": 30.218113336272296,
+     "psnr_std": 1.8040467733713321
+    }
+   },
+   "baseline_psnr_mean": 30.24836672864982,
+   "winner_minimal_on_disk_psnr_100img": 28.637543590771294
+  },
+  "z135.0": {
+   "z": 135.0,
+   "arm": "b",
+   "member": "bank_exp90",
+   "weight": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/experiments/pointexp_z90_s42/colorcond_best.pth",
+   "encoder": "baseline",
+   "path_spread": {
+    "rms_mm": 0.0011879886766205487,
+    "mean_mm": 7.540276764001611e-05,
+    "max_in_mask_mm": 0.232813942684873
+   },
+   "sigma_nm": {
+    "0": {
+     "lambdas_nm": [
+      450.0
+     ],
+     "weights": [
+      1.0
+     ],
+     "psnr_per_image": [
+      35.73371643453911,
+      33.559144209965524,
+      34.359756895805354,
+      30.849414411065776,
+      34.12414428717562,
+      33.74939444037389
+     ],
+     "psnr_mean": 33.72926177982088,
+     "psnr_std": 1.6058742745082353
+    },
+    "0.1": {
+     "lambdas_nm": [
+      449.8,
+      449.9,
+      450.0,
+      450.1,
+      450.2
+     ],
+     "weights": [
+      0.054488684549642945,
+      0.24420134200323335,
+      0.40261994689424746,
+      0.24420134200323332,
+      0.054488684549642945
+     ],
+     "psnr_per_image": [
+      35.43471943446548,
+      33.08495287449857,
+      34.1963419254189,
+      30.597076924072862,
+      33.7953879777395,
+      33.46367190579628
+     ],
+     "psnr_mean": 33.42869184033193,
+     "psnr_std": 1.6053238012526831
+    },
+    "1": {
+     "lambdas_nm": [
+      448.0,
+      449.0,
+      450.0,
+      451.0,
+      452.0
+     ],
+     "weights": [
+      0.05448868454964294,
+      0.24420134200323332,
+      0.4026199468942474,
+      0.24420134200323332,
+      0.05448868454964294
+     ],
+     "psnr_per_image": [
+      34.63847354193933,
+      32.78199988775959,
+      33.94672264657656,
+      30.044391300502124,
+      32.93767086027891,
+      32.631997601292454
+     ],
+     "psnr_mean": 32.830209306391495,
+     "psnr_std": 1.570373430745504
+    }
+   },
+   "baseline_psnr_mean": 33.72926177982088,
+   "winner_minimal_on_disk_psnr_100img": 32.50576661514269
+  },
+  "z145.0": {
+   "z": 145.0,
+   "arm": "b",
+   "member": "bank_m3",
+   "weight": "/mnt/sda/<USER>/hologram_task/expanded_work/conditional_asm_exp/experiments/rev_m3_frequency_s42/colorcond_best.pth",
+   "encoder": "freq",
+   "path_spread": {
+    "rms_mm": 0.003547502851422001,
+    "mean_mm": 0.0002164694638196899,
+    "max_in_mask_mm": 0.21680764898243887
+   },
+   "sigma_nm": {
+    "0": {
+     "lambdas_nm": [
+      450.0
+     ],
+     "weights": [
+      1.0
+     ],
+     "psnr_per_image": [
+      28.36401692972673,
+      32.12180683855579,
+      27.326314384213898,
+      26.68867426524093,
+      27.245977490119806,
+      29.82082009011045
+     ],
+     "psnr_mean": 28.594601666327932,
+     "psnr_std": 2.0522113111182088
+    },
+    "0.1": {
+     "lambdas_nm": [
+      449.8,
+      449.9,
+      450.0,
+      450.1,
+      450.2
+     ],
+     "weights": [
+      0.054488684549642945,
+      0.24420134200323335,
+      0.40261994689424746,
+      0.24420134200323332,
+      0.054488684549642945
+     ],
+     "psnr_per_image": [
+      28.340854288414263,
+      31.89120857184468,
+      27.30180370059946,
+      26.578304637272502,
+      27.22889909071803,
+      29.778711041105886
+     ],
+     "psnr_mean": 28.519963554992472,
+     "psnr_std": 1.995124986628677
+    },
+    "1": {
+     "lambdas_nm": [
+      448.0,
+      449.0,
+      450.0,
+      451.0,
+      452.0
+     ],
+     "weights": [
+      0.05448868454964294,
+      0.24420134200323332,
+      0.4026199468942474,
+      0.24420134200323332,
+      0.05448868454964294
+     ],
+     "psnr_per_image": [
+      29.281574909247535,
+      32.16545337342302,
+      27.588171459333083,
+      27.170932652673983,
+      27.784944049293607,
+      30.081514121811935
+     ],
+     "psnr_mean": 29.012098427630526,
+     "psnr_std": 1.9017508882841472
+    }
+   },
+   "baseline_psnr_mean": 28.594601666327932,
+   "winner_minimal_on_disk_psnr_100img": 28.536500860579253
+  },
+  "z155.0": {
+   "z": 155.0,
+   "arm": "b",
+   "member": "bank_m3",
+   "weight": "/mnt/sda/<USER>/hologram_task/expanded_work/conditional_asm_exp/experiments/rev_m3_frequency_s42/colorcond_best.pth",
+   "encoder": "freq",
+   "path_spread": {
+    "rms_mm": 0.0025444771301222913,
+    "mean_mm": 0.00016199688226470503,
+    "max_in_mask_mm": 0.2025813221197914
+   },
+   "sigma_nm": {
+    "0": {
+     "lambdas_nm": [
+      450.0
+     ],
+     "weights": [
+      1.0
+     ],
+     "psnr_per_image": [
+      30.286697490498167,
+      34.26363331669238,
+      27.812082262765138,
+      27.987799302636517,
+      28.244838672049145,
+      31.73617516283873
+     ],
+     "psnr_mean": 30.055204367913348,
+     "psnr_std": 2.575783784847487
+    },
+    "0.1": {
+     "lambdas_nm": [
+      449.8,
+      449.9,
+      450.0,
+      450.1,
+      450.2
+     ],
+     "weights": [
+      0.054488684549642945,
+      0.24420134200323335,
+      0.40261994689424746,
+      0.24420134200323332,
+      0.054488684549642945
+     ],
+     "psnr_per_image": [
+      30.113031343170373,
+      33.20882042032132,
+      27.695830746192488,
+      27.66464553771857,
+      28.055864843886166,
+      31.334257019453563
+     ],
+     "psnr_mean": 29.678741651790414,
+     "psnr_std": 2.2809227400564174
+    },
+    "1": {
+     "lambdas_nm": [
+      448.0,
+      449.0,
+      450.0,
+      451.0,
+      452.0
+     ],
+     "weights": [
+      0.05448868454964294,
+      0.24420134200323332,
+      0.4026199468942474,
+      0.24420134200323332,
+      0.05448868454964294
+     ],
+     "psnr_per_image": [
+      30.66106364569235,
+      33.378661803146265,
+      27.846810609257254,
+      27.984344117564888,
+      28.441746148881784,
+      31.360323569898153
+     ],
+     "psnr_mean": 29.94549164907345,
+     "psnr_std": 2.227656267466722
+    }
+   },
+   "baseline_psnr_mean": 30.055204367913348,
+   "winner_minimal_on_disk_psnr_100img": 30.20772450737266
+  },
+  "z165.0": {
+   "z": 165.0,
+   "arm": "b",
+   "member": "bank_m3",
+   "weight": "/mnt/sda/<USER>/hologram_task/expanded_work/conditional_asm_exp/experiments/rev_m3_frequency_s42/colorcond_best.pth",
+   "encoder": "freq",
+   "path_spread": {
+    "rms_mm": 0.0023183340903411664,
+    "mean_mm": 0.0001506642308831092,
+    "max_in_mask_mm": 0.1905058111364477
+   },
+   "sigma_nm": {
+    "0": {
+     "lambdas_nm": [
+      450.0
+     ],
+     "weights": [
+      1.0
+     ],
+     "psnr_per_image": [
+      30.55255561874332,
+      32.663072556573276,
+      27.35689312617381,
+      27.553761431671706,
+      28.82866056755496,
+      32.36760993794427
+     ],
+     "psnr_mean": 29.88709220644356,
+     "psnr_std": 2.3353155717461873
+    },
+    "0.1": {
+     "lambdas_nm": [
+      449.8,
+      449.9,
+      450.0,
+      450.1,
+      450.2
+     ],
+     "weights": [
+      0.054488684549642945,
+      0.24420134200323335,
+      0.40261994689424746,
+      0.24420134200323332,
+      0.054488684549642945
+     ],
+     "psnr_per_image": [
+      30.268720666081883,
+      31.867922968338107,
+      27.233133188514785,
+      27.109735140549517,
+      28.59286903321037,
+      31.933537269560208
+     ],
+     "psnr_mean": 29.500986377709147,
+     "psnr_std": 2.1815144409965677
+    },
+    "1": {
+     "lambdas_nm": [
+      448.0,
+      449.0,
+      450.0,
+      451.0,
+      452.0
+     ],
+     "weights": [
+      0.05448868454964294,
+      0.24420134200323332,
+      0.4026199468942474,
+      0.24420134200323332,
+      0.05448868454964294
+     ],
+     "psnr_per_image": [
+      30.57270038038213,
+      31.71811469800195,
+      27.220809031583627,
+      27.175993676148433,
+      28.47728821668692,
+      31.668761602722824
+     ],
+     "psnr_mean": 29.472277934254315,
+     "psnr_std": 2.117134430638458
+    }
+   },
+   "baseline_psnr_mean": 29.88709220644356,
+   "winner_minimal_on_disk_psnr_100img": 29.992094770450862
+  },
+  "z175.0": {
+   "z": 175.0,
+   "arm": "b",
+   "member": "bank_m3",
+   "weight": "/mnt/sda/<USER>/hologram_task/expanded_work/conditional_asm_exp/experiments/rev_m3_frequency_s42/colorcond_best.pth",
+   "encoder": "freq",
+   "path_spread": {
+    "rms_mm": 0.002131671671377826,
+    "mean_mm": 0.00014076193006403844,
+    "max_in_mask_mm": 0.17951437153682637
+   },
+   "sigma_nm": {
+    "0": {
+     "lambdas_nm": [
+      450.0
+     ],
+     "weights": [
+      1.0
+     ],
+     "psnr_per_image": [
+      30.902987257367297,
+      34.03546624950404,
+      27.45319665420089,
+      27.56005615269686,
+      28.738666093318685,
+      32.18412832154283
+     ],
+     "psnr_mean": 30.145750121438432,
+     "psnr_std": 2.674839369372802
+    },
+    "0.1": {
+     "lambdas_nm": [
+      449.8,
+      449.9,
+      450.0,
+      450.1,
+      450.2
+     ],
+     "weights": [
+      0.054488684549642945,
+      0.24420134200323335,
+      0.40261994689424746,
+      0.24420134200323332,
+      0.054488684549642945
+     ],
+     "psnr_per_image": [
+      30.677949998998333,
+      33.1769363809499,
+      27.331024125427078,
+      27.185276061968246,
+      28.546111603400202,
+      31.697553491001752
+     ],
+     "psnr_mean": 29.769141943624252,
+     "psnr_std": 2.4606645731405323
+    },
+    "1": {
+     "lambdas_nm": [
+      448.0,
+      449.0,
+      450.0,
+      451.0,
+      452.0
+     ],
+     "weights": [
+      0.05448868454964294,
+      0.24420134200323332,
+      0.4026199468942474,
+      0.24420134200323332,
+      0.05448868454964294
+     ],
+     "psnr_per_image": [
+      30.915244075510778,
+      33.19179772042675,
+      27.397620774053372,
+      27.380417985792835,
+      28.6089624026461,
+      31.588444584734376
+     ],
+     "psnr_mean": 29.847081257194034,
+     "psnr_std": 2.407391489363171
+    }
+   },
+   "baseline_psnr_mean": 30.145750121438432,
+   "winner_minimal_on_disk_psnr_100img": 30.19068188783279
+  },
+  "z185.0": {
+   "z": 185.0,
+   "arm": "b",
+   "member": "bank_m3",
+   "weight": "/mnt/sda/<USER>/hologram_task/expanded_work/conditional_asm_exp/experiments/rev_m3_frequency_s42/colorcond_best.pth",
+   "encoder": "freq",
+   "path_spread": {
+    "rms_mm": 0.0017607789173619518,
+    "mean_mm": 0.00011459682207195116,
+    "max_in_mask_mm": 0.16983213068184622
+   },
+   "sigma_nm": {
+    "0": {
+     "lambdas_nm": [
+      450.0
+     ],
+     "weights": [
+      1.0
+     ],
+     "psnr_per_image": [
+      30.849656650157378,
+      33.25142713914782,
+      26.62463704511387,
+      27.34773110732256,
+      28.335714386360333,
+      32.28807572329471
+     ],
+     "psnr_mean": 29.78287367523278,
+     "psnr_std": 2.736551636438923
+    },
+    "0.1": {
+     "lambdas_nm": [
+      449.8,
+      449.9,
+      450.0,
+      450.1,
+      450.2
+     ],
+     "weights": [
+      0.054488684549642945,
+      0.24420134200323335,
+      0.40261994689424746,
+      0.24420134200323332,
+      0.054488684549642945
+     ],
+     "psnr_per_image": [
+      30.524464348941308,
+      32.1477403798879,
+      26.491853620367465,
+      26.994802166438948,
+      28.103339211256714,
+      31.687327358618948
+     ],
+     "psnr_mean": 29.324921180918547,
+     "psnr_std": 2.446882258031481
+    },
+    "1": {
+     "lambdas_nm": [
+      448.0,
+      449.0,
+      450.0,
+      451.0,
+      452.0
+     ],
+     "weights": [
+      0.05448868454964294,
+      0.24420134200323332,
+      0.4026199468942474,
+      0.24420134200323332,
+      0.05448868454964294
+     ],
+     "psnr_per_image": [
+      30.41119340141401,
+      32.11451522583393,
+      26.497099453211035,
+      26.918542909858225,
+      27.964697514250677,
+      31.23297908866688
+     ],
+     "psnr_mean": 29.18983793220579,
+     "psnr_std": 2.3719385690932655
+    }
+   },
+   "baseline_psnr_mean": 29.78287367523278,
+   "winner_minimal_on_disk_psnr_100img": 29.902212283972133
+  },
+  "z195.0": {
+   "z": 195.0,
+   "arm": "b",
+   "member": "bank_m3",
+   "weight": "/mnt/sda/<USER>/hologram_task/expanded_work/conditional_asm_exp/experiments/rev_m3_frequency_s42/colorcond_best.pth",
+   "encoder": "freq",
+   "path_spread": {
+    "rms_mm": 0.0013480018543767006,
+    "mean_mm": 0.00010355867220305419,
+    "max_in_mask_mm": 0.16096203400671305
+   },
+   "sigma_nm": {
+    "0": {
+     "lambdas_nm": [
+      450.0
+     ],
+     "weights": [
+      1.0
+     ],
+     "psnr_per_image": [
+      32.752021968187286,
+      34.1668906113241,
+      30.618086930987133,
+      30.138616500550434,
+      31.683193653373824,
+      33.21080973156956
+     ],
+     "psnr_mean": 32.09493656599872,
+     "psnr_std": 1.5587002907779854
+    },
+    "0.1": {
+     "lambdas_nm": [
+      449.8,
+      449.9,
+      450.0,
+      450.1,
+      450.2
+     ],
+     "weights": [
+      0.054488684549642945,
+      0.24420134200323335,
+      0.40261994689424746,
+      0.24420134200323332,
+      0.054488684549642945
+     ],
+     "psnr_per_image": [
+      32.33240939157129,
+      32.7497330199605,
+      30.44090892021095,
+      29.45036646904513,
+      31.23914378878672,
+      32.47600651727874
+     ],
+     "psnr_mean": 31.448094684475556,
+     "psnr_std": 1.3101052825540334
+    },
+    "1": {
+     "lambdas_nm": [
+      448.0,
+      449.0,
+      450.0,
+      451.0,
+      452.0
+     ],
+     "weights": [
+      0.05448868454964294,
+      0.24420134200323332,
+      0.4026199468942474,
+      0.24420134200323332,
+      0.05448868454964294
+     ],
+     "psnr_per_image": [
+      31.978206018892543,
+      32.02935626931083,
+      30.379895201432376,
+      28.66600746527876,
+      30.716878655978412,
+      31.734930370797727
+     ],
+     "psnr_mean": 30.91754566361511,
+     "psnr_std": 1.2983066277068465
+    }
+   },
+   "baseline_psnr_mean": 32.09493656599872,
+   "winner_minimal_on_disk_psnr_100img": 31.237600361567875
+  }
+ },
+ "criteria": {
+  "convention": "delta = psnr_mean(sigma=0) - psnr_mean(sigma), positive = worse; all within the 6-image convention of THIS run",
+  "sigmas_nm": [
+   0.1,
+   1.0
+  ],
+  "criterion_1_arm_b_envelope_min": {
+   "planes": [
+    85.0,
+    95.0,
+    105.0,
+    115.0,
+    125.0,
+    135.0,
+    145.0,
+    155.0,
+    165.0,
+    175.0,
+    185.0,
+    195.0
+   ],
+   "per_plane": {
+    "0.1": {
+     "delta_of_envelope_min_db": 0.07463811133546017,
+     "max_per_plane_delta_db": 0.6468418815231658,
+     "mean_per_plane_delta_db": 0.2054609687621225,
+     "min_per_plane_delta_db": -0.23833776357386327,
+     "verdict": "negligible"
+    },
+    "1": {
+     "delta_of_envelope_min_db": -0.41749676130259417,
+     "max_per_plane_delta_db": 1.177390902383614,
+     "mean_per_plane_delta_db": 0.21932499879887205,
+     "min_per_plane_delta_db": -0.41749676130259417,
+     "verdict": "negligible"
+    }
+   },
+   "envelope_min": {
+    "0": {
+     "min_psnr": 28.594601666327932,
+     "argmin_z": 145.0,
+     "per_plane": {
+      "85.0": 29.71849221166225,
+      "95.0": 30.281142840193468,
+      "105.0": 30.303453556270686,
+      "115.0": 30.526337236490246,
+      "125.0": 30.24836672864982,
+      "135.0": 33.72926177982088,
+      "145.0": 28.594601666327932,
+      "155.0": 30.055204367913348,
+      "165.0": 29.88709220644356,
+      "175.0": 30.145750121438432,
+      "185.0": 29.78287367523278,
+      "195.0": 32.09493656599872
+     }
+    },
+    "0.1": {
+     "min_psnr": 28.519963554992472,
+     "argmin_z": 145.0,
+     "per_plane": {
+      "85.0": 29.76006536657694,
+      "95.0": 30.091132796581377,
+      "105.0": 30.54179131984455,
+      "115.0": 30.49872694295016,
+      "125.0": 30.33972367150131,
+      "135.0": 33.42869184033193,
+      "145.0": 28.519963554992472,
+      "155.0": 29.678741651790414,
+      "165.0": 29.500986377709147,
+      "175.0": 29.769141943624252,
+      "185.0": 29.324921180918547,
+      "195.0": 31.448094684475556
+     }
+    },
+    "1": {
+     "min_psnr": 29.012098427630526,
+     "argmin_z": 145.0,
+     "per_plane": {
+      "85.0": 29.965727667349665,
+      "95.0": 30.366564377855955,
+      "105.0": 30.473220227036848,
+      "115.0": 30.497445191976176,
+      "125.0": 30.218113336272296,
+      "135.0": 32.830209306391495,
+      "145.0": 29.012098427630526,
+      "155.0": 29.94549164907345,
+      "165.0": 29.472277934254315,
+      "175.0": 29.847081257194034,
+      "185.0": 29.18983793220579,
+      "195.0": 30.91754566361511
+     }
+    }
+   }
+  },
+  "criterion_2_arm_a_refined": {
+   "z100": {
+    "baseline_psnr_mean": 39.3805161830602,
+    "0.1": {
+     "psnr_mean": 34.548727641453915,
+     "delta_db": 4.8317885416062865,
+     "verdict": "delivery_refuted"
+    },
+    "1": {
+     "psnr_mean": 21.26472823986992,
+     "delta_db": 18.11578794319028,
+     "verdict": "delivery_refuted"
+    }
+   },
+   "z150": {
+    "baseline_psnr_mean": 30.34631835142053,
+    "0.1": {
+     "psnr_mean": 29.498266034741388,
+     "delta_db": 0.8480523166791407,
+     "verdict": "write_into_boundary"
+    },
+    "1": {
+     "psnr_mean": 21.38971911165131,
+     "delta_db": 8.956599239769218,
+     "verdict": "delivery_refuted"
+    }
+   }
+  },
+  "criterion_3_coherence_consistency": {
+   "note": "dL_max = W^2/(2z) with W = m*pitch/2 = 6.912 mm is the pre-registered design estimate; dL_rms is the same quantity energy-weighted over the rays that survive the Matsushima mask in the ACTUAL displayed hologram. L_c = lambda0^2/sigma_lambda.",
+   "arm_a": {
+    "z100.0": {
+     "path_spread": {
+      "rms_mm": 0.10918260760404344,
+      "mean_mm": 0.08935227206302156,
+      "max_in_mask_mm": 0.2716797476265187
+     },
+     "sigma": {
+      "0": {
+       "sigma_nm": 0.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.23887872,
+       "dL_rms_mm": 0.10918260760404344,
+       "dL_mask_max_mm": 0.2716797476265187,
+       "L_c_mm": null,
+       "r_max": 0.0,
+       "r_eff": 0.0,
+       "r_mask_max": 0.0,
+       "gamma_max": 1.0,
+       "gamma_eff": 1.0,
+       "pred_db_max": 0.0,
+       "pred_db_eff": 0.0,
+       "dz_rms_mm": 0.0,
+       "dof_mm": null,
+       "dz_over_dof": 0.0,
+       "lateral_shift_rms_px": 0.0
+      },
+      "0.1": {
+       "sigma_nm": 0.1,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.23887872,
+       "dL_rms_mm": 0.10918260760404344,
+       "dL_mask_max_mm": 0.2716797476265187,
+       "L_c_mm": 2.025,
+       "r_max": 0.1179648,
+       "r_eff": 0.05391733708841652,
+       "r_mask_max": 0.13416283833408332,
+       "gamma_max": 0.7598115854919578,
+       "gamma_eff": 0.944231939778948,
+       "pred_db_max": 2.3858817734867923,
+       "pred_db_eff": 0.4984262624811811,
+       "dz_rms_mm": 0.02222222222222222,
+       "dof_mm": 0.09419005594135803,
+       "lateral_shift_rms_px": 0.301696,
+       "dz_over_dof": 0.23592959999999996
+      },
+      "1": {
+       "sigma_nm": 1.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.23887872,
+       "dL_rms_mm": 0.10918260760404344,
+       "dL_mask_max_mm": 0.2716797476265187,
+       "L_c_mm": 0.2025,
+       "r_max": 1.1796479999999998,
+       "r_eff": 0.5391733708841651,
+       "r_mask_max": 1.341628383340833,
+       "gamma_max": 1.1764978356641773e-12,
+       "gamma_eff": 0.003220095022624132,
+       "pred_db_max": 238.5881773486792,
+       "pred_db_eff": 49.842626248118044,
+       "dz_rms_mm": 0.2222222222222222,
+       "dof_mm": 0.09419005594135803,
+       "lateral_shift_rms_px": 3.0169600000000005,
+       "dz_over_dof": 2.3592959999999996
+      }
+     }
+    },
+    "z150.0": {
+     "path_spread": {
+      "rms_mm": 0.08170548568499136,
+      "mean_mm": 0.06479946568047072,
+      "max_in_mask_mm": 0.20958753908348893
+     },
+     "sigma": {
+      "0": {
+       "sigma_nm": 0.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.15925247999999997,
+       "dL_rms_mm": 0.08170548568499136,
+       "dL_mask_max_mm": 0.20958753908348893,
+       "L_c_mm": null,
+       "r_max": 0.0,
+       "r_eff": 0.0,
+       "r_mask_max": 0.0,
+       "gamma_max": 1.0,
+       "gamma_eff": 1.0,
+       "pred_db_max": 0.0,
+       "pred_db_eff": 0.0,
+       "dz_rms_mm": 0.0,
+       "dof_mm": null,
+       "dz_over_dof": 0.0,
+       "lateral_shift_rms_px": 0.0
+      },
+      "0.1": {
+       "sigma_nm": 0.1,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.15925247999999997,
+       "dL_rms_mm": 0.08170548568499136,
+       "dL_mask_max_mm": 0.20958753908348893,
+       "L_c_mm": 2.025,
+       "r_max": 0.0786432,
+       "r_eff": 0.04034838799258833,
+       "r_mask_max": 0.10350001930048837,
+       "gamma_max": 0.885075675131982,
+       "gamma_eff": 0.9683755692590705,
+       "pred_db_max": 1.0603918993274632,
+       "pred_db_eff": 0.2791235145072245,
+       "dz_rms_mm": 0.03333333333333333,
+       "dof_mm": 0.21192762586805552,
+       "lateral_shift_rms_px": 0.301696,
+       "dz_over_dof": 0.15728640000000002
+      },
+      "1": {
+       "sigma_nm": 1.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.15925247999999997,
+       "dL_rms_mm": 0.08170548568499136,
+       "dL_mask_max_mm": 0.20958753908348893,
+       "L_c_mm": 0.2025,
+       "r_max": 0.7864319999999998,
+       "r_eff": 0.40348387992588325,
+       "r_mask_max": 1.0350001930048836,
+       "gamma_max": 4.989310168138467e-06,
+       "gamma_eff": 0.040214477231879216,
+       "pred_db_max": 106.0391899327463,
+       "pred_db_eff": 27.912351450722426,
+       "dz_rms_mm": 0.3333333333333333,
+       "dof_mm": 0.21192762586805552,
+       "lateral_shift_rms_px": 3.0169600000000005,
+       "dz_over_dof": 1.572864
+      }
+     }
+    }
+   },
+   "arm_b": {
+    "z85.0": {
+     "path_spread": {
+      "rms_mm": 0.004057152097129267,
+      "mean_mm": 0.00015700982764443866,
+      "max_in_mask_mm": 0.2556543463118821
+     },
+     "sigma": {
+      "0": {
+       "sigma_nm": 0.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.28103378823529407,
+       "dL_rms_mm": 0.004057152097129267,
+       "dL_mask_max_mm": 0.2556543463118821,
+       "L_c_mm": null,
+       "r_max": 0.0,
+       "r_eff": 0.0,
+       "r_mask_max": 0.0,
+       "gamma_max": 1.0,
+       "gamma_eff": 1.0,
+       "pred_db_max": 0.0,
+       "pred_db_eff": 0.0,
+       "dz_rms_mm": 0.0,
+       "dof_mm": null,
+       "dz_over_dof": 0.0,
+       "lateral_shift_rms_px": 0.0
+      },
+      "0.1": {
+       "sigma_nm": 0.1,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.28103378823529407,
+       "dL_rms_mm": 0.004057152097129267,
+       "dL_mask_max_mm": 0.2556543463118821,
+       "L_c_mm": 2.025,
+       "r_max": 0.1387821176470588,
+       "r_eff": 0.002003531899816922,
+       "r_mask_max": 0.12624905990710228,
+       "gamma_max": 0.6837338392996608,
+       "gamma_eff": 0.9999207671900112,
+       "pred_db_max": 3.3022585100163218,
+       "pred_db_eff": 0.0006882347090213756,
+       "dz_rms_mm": 0.01888888888888889,
+       "dof_mm": 0.06805231541763118,
+       "lateral_shift_rms_px": 0.301696,
+       "dz_over_dof": 0.2775642352941176
+      },
+      "1": {
+       "sigma_nm": 1.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.28103378823529407,
+       "dL_rms_mm": 0.004057152097129267,
+       "dL_mask_max_mm": 0.2556543463118821,
+       "L_c_mm": 0.2025,
+       "r_max": 1.387821176470588,
+       "r_eff": 0.020035318998169217,
+       "r_mask_max": 1.2624905990710227,
+       "gamma_max": 3.081111748056245e-17,
+       "gamma_eff": 0.992107714023094,
+       "pred_db_max": 330.22585100163207,
+       "pred_db_eff": 0.06882347090212167,
+       "dz_rms_mm": 0.18888888888888888,
+       "dof_mm": 0.06805231541763118,
+       "lateral_shift_rms_px": 3.0169600000000005,
+       "dz_over_dof": 2.7756423529411762
+      }
+     }
+    },
+    "z95.0": {
+     "path_spread": {
+      "rms_mm": 0.0036835593687503418,
+      "mean_mm": 0.00012925183424761176,
+      "max_in_mask_mm": 0.26582401559655633
+     },
+     "sigma": {
+      "0": {
+       "sigma_nm": 0.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.2514512842105263,
+       "dL_rms_mm": 0.0036835593687503418,
+       "dL_mask_max_mm": 0.26582401559655633,
+       "L_c_mm": null,
+       "r_max": 0.0,
+       "r_eff": 0.0,
+       "r_mask_max": 0.0,
+       "gamma_max": 1.0,
+       "gamma_eff": 1.0,
+       "pred_db_max": 0.0,
+       "pred_db_eff": 0.0,
+       "dz_rms_mm": 0.0,
+       "dof_mm": null,
+       "dz_over_dof": 0.0,
+       "lateral_shift_rms_px": 0.0
+      },
+      "0.1": {
+       "sigma_nm": 0.1,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.2514512842105263,
+       "dL_rms_mm": 0.0036835593687503418,
+       "dL_mask_max_mm": 0.26582401559655633,
+       "L_c_mm": 2.025,
+       "r_max": 0.12417347368421053,
+       "r_eff": 0.0018190416635804159,
+       "r_mask_max": 0.13127111881311423,
+       "gamma_max": 0.7375953740314971,
+       "gamma_eff": 0.9999346868167956,
+       "pred_db_max": 2.6436363141127894,
+       "pred_db_eff": 0.0005673216282161235,
+       "dz_rms_mm": 0.02111111111111111,
+       "dof_mm": 0.08500652548707562,
+       "lateral_shift_rms_px": 0.301696,
+       "dz_over_dof": 0.24834694736842103
+      },
+      "1": {
+       "sigma_nm": 1.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.2514512842105263,
+       "dL_rms_mm": 0.0036835593687503418,
+       "dL_mask_max_mm": 0.26582401559655633,
+       "L_c_mm": 0.2025,
+       "r_max": 1.2417347368421052,
+       "r_eff": 0.018190416635804157,
+       "r_mask_max": 1.3127111881311422,
+       "gamma_max": 6.050878457248194e-14,
+       "gamma_eff": 0.9934897524678897,
+       "pred_db_max": 264.36363141127896,
+       "pred_db_eff": 0.05673216282164019,
+       "dz_rms_mm": 0.2111111111111111,
+       "dof_mm": 0.08500652548707562,
+       "lateral_shift_rms_px": 3.0169600000000005,
+       "dz_over_dof": 2.4834694736842104
+      }
+     }
+    },
+    "z105.0": {
+     "path_spread": {
+      "rms_mm": 0.0042729627946432374,
+      "mean_mm": 0.00015321109985208804,
+      "max_in_mask_mm": 0.2778360839102345
+     },
+     "sigma": {
+      "0": {
+       "sigma_nm": 0.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.22750354285714283,
+       "dL_rms_mm": 0.0042729627946432374,
+       "dL_mask_max_mm": 0.2778360839102345,
+       "L_c_mm": null,
+       "r_max": 0.0,
+       "r_eff": 0.0,
+       "r_mask_max": 0.0,
+       "gamma_max": 1.0,
+       "gamma_eff": 1.0,
+       "pred_db_max": 0.0,
+       "pred_db_eff": 0.0,
+       "dz_rms_mm": 0.0,
+       "dof_mm": null,
+       "dz_over_dof": 0.0,
+       "lateral_shift_rms_px": 0.0
+      },
+      "0.1": {
+       "sigma_nm": 0.1,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.22750354285714283,
+       "dL_rms_mm": 0.0042729627946432374,
+       "dL_mask_max_mm": 0.2778360839102345,
+       "L_c_mm": 2.025,
+       "r_max": 0.11234742857142857,
+       "r_eff": 0.0021101050837744385,
+       "r_mask_max": 0.13720300440011582,
+       "gamma_max": 0.7794652260575776,
+       "gamma_eff": 0.9999121141770373,
+       "pred_db_max": 2.1640651006682927,
+       "pred_db_eff": 0.0007634001055192548,
+       "dz_rms_mm": 0.023333333333333334,
+       "dof_mm": 0.10384453667534721,
+       "lateral_shift_rms_px": 0.301696,
+       "dz_over_dof": 0.22469485714285717
+      },
+      "1": {
+       "sigma_nm": 1.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.22750354285714283,
+       "dL_rms_mm": 0.0042729627946432374,
+       "dL_mask_max_mm": 0.2778360839102345,
+       "L_c_mm": 0.2025,
+       "r_max": 1.1234742857142854,
+       "r_eff": 0.02110105083774438,
+       "r_mask_max": 1.372030044001158,
+       "gamma_max": 1.512427260594044e-11,
+       "gamma_eff": 0.9912495415651065,
+       "pred_db_max": 216.40651006682916,
+       "pred_db_eff": 0.07634001055192774,
+       "dz_rms_mm": 0.2333333333333333,
+       "dof_mm": 0.10384453667534721,
+       "lateral_shift_rms_px": 3.0169600000000005,
+       "dz_over_dof": 2.2469485714285713
+      }
+     }
+    },
+    "z115.0": {
+     "path_spread": {
+      "rms_mm": 0.0024914122808976456,
+      "mean_mm": 9.568169341757197e-05,
+      "max_in_mask_mm": 0.2734628843373843
+     },
+     "sigma": {
+      "0": {
+       "sigma_nm": 0.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.20772062608695652,
+       "dL_rms_mm": 0.0024914122808976456,
+       "dL_mask_max_mm": 0.2734628843373843,
+       "L_c_mm": null,
+       "r_max": 0.0,
+       "r_eff": 0.0,
+       "r_mask_max": 0.0,
+       "gamma_max": 1.0,
+       "gamma_eff": 1.0,
+       "pred_db_max": 0.0,
+       "pred_db_eff": 0.0,
+       "dz_rms_mm": 0.0,
+       "dof_mm": null,
+       "dz_over_dof": 0.0,
+       "lateral_shift_rms_px": 0.0
+      },
+      "0.1": {
+       "sigma_nm": 0.1,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.20772062608695652,
+       "dL_rms_mm": 0.0024914122808976456,
+       "dL_mask_max_mm": 0.2734628843373843,
+       "L_c_mm": 2.025,
+       "r_max": 0.10257808695652174,
+       "r_eff": 0.0012303270522951337,
+       "r_mask_max": 0.13504339967278237,
+       "gamma_max": 0.8124497891469912,
+       "gamma_eff": 0.9999701211141209,
+       "pred_db_max": 1.8040693939408645,
+       "pred_db_eff": 0.00025952858248622914,
+       "dz_rms_mm": 0.025555555555555557,
+       "dof_mm": 0.12456634898244598,
+       "lateral_shift_rms_px": 0.301696,
+       "dz_over_dof": 0.2051561739130435
+      },
+      "1": {
+       "sigma_nm": 1.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.20772062608695652,
+       "dL_rms_mm": 0.0024914122808976456,
+       "dL_mask_max_mm": 0.2734628843373843,
+       "L_c_mm": 0.2025,
+       "r_max": 1.0257808695652173,
+       "r_eff": 0.012303270522951335,
+       "r_mask_max": 1.3504339967278236,
+       "gamma_max": 9.542299211003487e-10,
+       "gamma_eff": 0.9970165262036934,
+       "pred_db_max": 180.40693939408638,
+       "pred_db_eff": 0.02595285824859468,
+       "dz_rms_mm": 0.25555555555555554,
+       "dof_mm": 0.12456634898244598,
+       "lateral_shift_rms_px": 3.0169600000000005,
+       "dz_over_dof": 2.0515617391304346
+      }
+     }
+    },
+    "z125.0": {
+     "path_spread": {
+      "rms_mm": 0.0018880805026259735,
+      "mean_mm": 8.613508388116653e-05,
+      "max_in_mask_mm": 0.25146601839634575
+     },
+     "sigma": {
+      "0": {
+       "sigma_nm": 0.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.19110297599999998,
+       "dL_rms_mm": 0.0018880805026259735,
+       "dL_mask_max_mm": 0.25146601839634575,
+       "L_c_mm": null,
+       "r_max": 0.0,
+       "r_eff": 0.0,
+       "r_mask_max": 0.0,
+       "gamma_max": 1.0,
+       "gamma_eff": 1.0,
+       "pred_db_max": 0.0,
+       "pred_db_eff": 0.0,
+       "dz_rms_mm": 0.0,
+       "dof_mm": null,
+       "dz_over_dof": 0.0,
+       "lateral_shift_rms_px": 0.0
+      },
+      "0.1": {
+       "sigma_nm": 0.1,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.19110297599999998,
+       "dL_rms_mm": 0.0018880805026259735,
+       "dL_mask_max_mm": 0.25146601839634575,
+       "L_c_mm": 2.025,
+       "r_max": 0.09437184,
+       "r_eff": 0.0009323854333955425,
+       "r_mask_max": 0.12418074982535593,
+       "gamma_max": 0.8387871783568023,
+       "gamma_eff": 0.9999828400122032,
+       "pred_db_max": 1.5269643350315467,
+       "pred_db_eff": 0.00014905103905449868,
+       "dz_rms_mm": 0.027777777777777776,
+       "dof_mm": 0.1471719624083719,
+       "lateral_shift_rms_px": 0.301696,
+       "dz_over_dof": 0.18874368
+      },
+      "1": {
+       "sigma_nm": 1.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.19110297599999998,
+       "dL_rms_mm": 0.0018880805026259735,
+       "dL_mask_max_mm": 0.25146601839634575,
+       "L_c_mm": 0.2025,
+       "r_max": 0.9437183999999998,
+       "r_eff": 0.009323854333955424,
+       "r_mask_max": 1.2418074982535592,
+       "gamma_max": 2.3183463864191243e-08,
+       "gamma_eff": 0.9982854580062281,
+       "pred_db_max": 152.6964335031547,
+       "pred_db_eff": 0.014905103905468642,
+       "dz_rms_mm": 0.2777777777777778,
+       "dof_mm": 0.1471719624083719,
+       "lateral_shift_rms_px": 3.0169600000000005,
+       "dz_over_dof": 1.8874368000000001
+      }
+     }
+    },
+    "z135.0": {
+     "path_spread": {
+      "rms_mm": 0.0011879886766205487,
+      "mean_mm": 7.540276764001611e-05,
+      "max_in_mask_mm": 0.232813942684873
+     },
+     "sigma": {
+      "0": {
+       "sigma_nm": 0.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.1769472,
+       "dL_rms_mm": 0.0011879886766205487,
+       "dL_mask_max_mm": 0.232813942684873,
+       "L_c_mm": null,
+       "r_max": 0.0,
+       "r_eff": 0.0,
+       "r_mask_max": 0.0,
+       "gamma_max": 1.0,
+       "gamma_eff": 1.0,
+       "pred_db_max": 0.0,
+       "pred_db_eff": 0.0,
+       "dz_rms_mm": 0.0,
+       "dof_mm": null,
+       "dz_over_dof": 0.0,
+       "lateral_shift_rms_px": 0.0
+      },
+      "0.1": {
+       "sigma_nm": 0.1,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.1769472,
+       "dL_rms_mm": 0.0011879886766205487,
+       "dL_mask_max_mm": 0.232813942684873,
+       "L_c_mm": 2.025,
+       "r_max": 0.08738133333333334,
+       "r_eff": 0.000586661074874345,
+       "r_mask_max": 0.11496984823944345,
+       "gamma_max": 0.8600896269463385,
+       "gamma_eff": 0.9999932063555653,
+       "pred_db_max": 1.3091258016388436,
+       "pred_db_eff": 5.900904624332739e-05,
+       "dz_rms_mm": 0.03,
+       "dof_mm": 0.171661376953125,
+       "lateral_shift_rms_px": 0.301696,
+       "dz_over_dof": 0.17476266666666665
+      },
+      "1": {
+       "sigma_nm": 1.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.1769472,
+       "dL_rms_mm": 0.0011879886766205487,
+       "dL_mask_max_mm": 0.232813942684873,
+       "L_c_mm": 0.2025,
+       "r_max": 0.8738133333333332,
+       "r_eff": 0.0058666107487434505,
+       "r_mask_max": 1.1496984823944345,
+       "gamma_max": 2.8468919986124986e-07,
+       "gamma_eff": 0.9993208639661835,
+       "pred_db_max": 130.91258016388434,
+       "pred_db_eff": 0.005900904624325976,
+       "dz_rms_mm": 0.3,
+       "dof_mm": 0.171661376953125,
+       "lateral_shift_rms_px": 3.0169600000000005,
+       "dz_over_dof": 1.7476266666666667
+      }
+     }
+    },
+    "z145.0": {
+     "path_spread": {
+      "rms_mm": 0.003547502851422001,
+      "mean_mm": 0.0002164694638196899,
+      "max_in_mask_mm": 0.21680764898243887
+     },
+     "sigma": {
+      "0": {
+       "sigma_nm": 0.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.1647439448275862,
+       "dL_rms_mm": 0.003547502851422001,
+       "dL_mask_max_mm": 0.21680764898243887,
+       "L_c_mm": null,
+       "r_max": 0.0,
+       "r_eff": 0.0,
+       "r_mask_max": 0.0,
+       "gamma_max": 1.0,
+       "gamma_eff": 1.0,
+       "pred_db_max": 0.0,
+       "pred_db_eff": 0.0,
+       "dz_rms_mm": 0.0,
+       "dof_mm": null,
+       "dz_over_dof": 0.0,
+       "lateral_shift_rms_px": 0.0
+      },
+      "0.1": {
+       "sigma_nm": 0.1,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.1647439448275862,
+       "dL_rms_mm": 0.003547502851422001,
+       "dL_mask_max_mm": 0.21680764898243887,
+       "L_c_mm": 2.025,
+       "r_max": 0.08135503448275862,
+       "r_eff": 0.001751853259961482,
+       "r_mask_max": 0.10706550567034019,
+       "gamma_max": 0.8775277069808028,
+       "gamma_eff": 0.9999394224035456,
+       "pred_db_max": 1.1347832454158346,
+       "pred_db_eff": 0.0005261862550523124,
+       "dz_rms_mm": 0.03222222222222222,
+       "dof_mm": 0.19803459261670528,
+       "lateral_shift_rms_px": 0.301696,
+       "dz_over_dof": 0.1627100689655172
+      },
+      "1": {
+       "sigma_nm": 1.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.1647439448275862,
+       "dL_rms_mm": 0.003547502851422001,
+       "dL_mask_max_mm": 0.21680764898243887,
+       "L_c_mm": 0.2025,
+       "r_max": 0.8135503448275861,
+       "r_eff": 0.01751853259961482,
+       "r_mask_max": 1.0706550567034017,
+       "gamma_max": 2.118769794404438e-06,
+       "gamma_eff": 0.9939603692053693,
+       "pred_db_max": 113.47832454158345,
+       "pred_db_eff": 0.052618625505257845,
+       "dz_rms_mm": 0.32222222222222224,
+       "dof_mm": 0.19803459261670528,
+       "lateral_shift_rms_px": 3.0169600000000005,
+       "dz_over_dof": 1.6271006896551723
+      }
+     }
+    },
+    "z155.0": {
+     "path_spread": {
+      "rms_mm": 0.0025444771301222913,
+      "mean_mm": 0.00016199688226470503,
+      "max_in_mask_mm": 0.2025813221197914
+     },
+     "sigma": {
+      "0": {
+       "sigma_nm": 0.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.15411530322580644,
+       "dL_rms_mm": 0.0025444771301222913,
+       "dL_mask_max_mm": 0.2025813221197914,
+       "L_c_mm": null,
+       "r_max": 0.0,
+       "r_eff": 0.0,
+       "r_mask_max": 0.0,
+       "gamma_max": 1.0,
+       "gamma_eff": 1.0,
+       "pred_db_max": 0.0,
+       "pred_db_eff": 0.0,
+       "dz_rms_mm": 0.0,
+       "dof_mm": null,
+       "dz_over_dof": 0.0,
+       "lateral_shift_rms_px": 0.0
+      },
+      "0.1": {
+       "sigma_nm": 0.1,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.15411530322580644,
+       "dL_rms_mm": 0.0025444771301222913,
+       "dL_mask_max_mm": 0.2025813221197914,
+       "L_c_mm": 2.025,
+       "r_max": 0.07610632258064516,
+       "r_eff": 0.0012565319161097735,
+       "r_mask_max": 0.10004015907150193,
+       "gamma_max": 0.8919609733818852,
+       "gamma_eff": 0.9999688347925602,
+       "pred_db_max": 0.9930829442192688,
+       "pred_db_eff": 0.0002707017706302062,
+       "dz_rms_mm": 0.034444444444444444,
+       "dof_mm": 0.2262916093991126,
+       "lateral_shift_rms_px": 0.301696,
+       "dz_over_dof": 0.15221264516129035
+      },
+      "1": {
+       "sigma_nm": 1.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.15411530322580644,
+       "dL_rms_mm": 0.0025444771301222913,
+       "dL_mask_max_mm": 0.2025813221197914,
+       "L_c_mm": 0.2025,
+       "r_max": 0.7610632258064515,
+       "r_eff": 0.012565319161097734,
+       "r_mask_max": 1.0004015907150192,
+       "gamma_max": 1.0828923330825914e-05,
+       "gamma_eff": 0.9968882821523484,
+       "pred_db_max": 99.30829442192682,
+       "pred_db_eff": 0.027070177063002656,
+       "dz_rms_mm": 0.34444444444444444,
+       "dof_mm": 0.2262916093991126,
+       "lateral_shift_rms_px": 3.0169600000000005,
+       "dz_over_dof": 1.5221264516129036
+      }
+     }
+    },
+    "z165.0": {
+     "path_spread": {
+      "rms_mm": 0.0023183340903411664,
+      "mean_mm": 0.0001506642308831092,
+      "max_in_mask_mm": 0.1905058111364477
+     },
+     "sigma": {
+      "0": {
+       "sigma_nm": 0.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.1447749818181818,
+       "dL_rms_mm": 0.0023183340903411664,
+       "dL_mask_max_mm": 0.1905058111364477,
+       "L_c_mm": null,
+       "r_max": 0.0,
+       "r_eff": 0.0,
+       "r_mask_max": 0.0,
+       "gamma_max": 1.0,
+       "gamma_eff": 1.0,
+       "pred_db_max": 0.0,
+       "pred_db_eff": 0.0,
+       "dz_rms_mm": 0.0,
+       "dof_mm": null,
+       "dz_over_dof": 0.0,
+       "lateral_shift_rms_px": 0.0
+      },
+      "0.1": {
+       "sigma_nm": 0.1,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.1447749818181818,
+       "dL_rms_mm": 0.0023183340903411664,
+       "dL_mask_max_mm": 0.1905058111364477,
+       "L_c_mm": 2.025,
+       "r_max": 0.07149381818181817,
+       "r_eff": 0.001144856340909218,
+       "r_mask_max": 0.09407694377108529,
+       "gamma_max": 0.904028564227205,
+       "gamma_eff": 0.9999741282318442,
+       "pred_db_max": 0.8763569415929444,
+       "pred_db_eff": 0.00022472222993637306,
+       "dz_rms_mm": 0.03666666666666666,
+       "dof_mm": 0.2564324273003472,
+       "lateral_shift_rms_px": 0.301696,
+       "dz_over_dof": 0.14298763636363634
+      },
+      "1": {
+       "sigma_nm": 1.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.1447749818181818,
+       "dL_rms_mm": 0.0023183340903411664,
+       "dL_mask_max_mm": 0.1905058111364477,
+       "L_c_mm": 0.2025,
+       "r_max": 0.7149381818181817,
+       "r_eff": 0.011448563409092179,
+       "r_mask_max": 0.9407694377108529,
+       "gamma_max": 4.151597980630666e-05,
+       "gamma_eff": 0.9974161336604948,
+       "pred_db_max": 87.63569415929446,
+       "pred_db_eff": 0.022472222993647154,
+       "dz_rms_mm": 0.3666666666666667,
+       "dof_mm": 0.2564324273003472,
+       "lateral_shift_rms_px": 3.0169600000000005,
+       "dz_over_dof": 1.4298763636363638
+      }
+     }
+    },
+    "z175.0": {
+     "path_spread": {
+      "rms_mm": 0.002131671671377826,
+      "mean_mm": 0.00014076193006403844,
+      "max_in_mask_mm": 0.17951437153682637
+     },
+     "sigma": {
+      "0": {
+       "sigma_nm": 0.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.13650212571428572,
+       "dL_rms_mm": 0.002131671671377826,
+       "dL_mask_max_mm": 0.17951437153682637,
+       "L_c_mm": null,
+       "r_max": 0.0,
+       "r_eff": 0.0,
+       "r_mask_max": 0.0,
+       "gamma_max": 1.0,
+       "gamma_eff": 1.0,
+       "pred_db_max": 0.0,
+       "pred_db_eff": 0.0,
+       "dz_rms_mm": 0.0,
+       "dof_mm": null,
+       "dz_over_dof": 0.0,
+       "lateral_shift_rms_px": 0.0
+      },
+      "0.1": {
+       "sigma_nm": 0.1,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.13650212571428572,
+       "dL_rms_mm": 0.002131671671377826,
+       "dL_mask_max_mm": 0.17951437153682637,
+       "L_c_mm": 2.025,
+       "r_max": 0.06740845714285715,
+       "r_eff": 0.0010526773685816425,
+       "r_mask_max": 0.08864907236386488,
+       "gamma_max": 0.9142118118559601,
+       "gamma_eff": 0.9999781266368357,
+       "pred_db_max": 0.7790634362405858,
+       "pred_db_eff": 0.00018999169634453187,
+       "dz_rms_mm": 0.03888888888888889,
+       "dof_mm": 0.28845704632040897,
+       "lateral_shift_rms_px": 0.301696,
+       "dz_over_dof": 0.13481691428571427
+      },
+      "1": {
+       "sigma_nm": 1.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.13650212571428572,
+       "dL_rms_mm": 0.002131671671377826,
+       "dL_mask_max_mm": 0.17951437153682637,
+       "L_c_mm": 0.2025,
+       "r_max": 0.6740845714285714,
+       "r_eff": 0.010526773685816424,
+       "r_mask_max": 0.8864907236386487,
+       "gamma_max": 0.0001272573334522086,
+       "gamma_eff": 0.9978150302901354,
+       "pred_db_max": 77.90634362405852,
+       "pred_db_eff": 0.01899916963439951,
+       "dz_rms_mm": 0.3888888888888889,
+       "dof_mm": 0.28845704632040897,
+       "lateral_shift_rms_px": 3.0169600000000005,
+       "dz_over_dof": 1.3481691428571427
+      }
+     }
+    },
+    "z185.0": {
+     "path_spread": {
+      "rms_mm": 0.0017607789173619518,
+      "mean_mm": 0.00011459682207195116,
+      "max_in_mask_mm": 0.16983213068184622
+     },
+     "sigma": {
+      "0": {
+       "sigma_nm": 0.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.1291236324324324,
+       "dL_rms_mm": 0.0017607789173619518,
+       "dL_mask_max_mm": 0.16983213068184622,
+       "L_c_mm": null,
+       "r_max": 0.0,
+       "r_eff": 0.0,
+       "r_mask_max": 0.0,
+       "gamma_max": 1.0,
+       "gamma_eff": 1.0,
+       "pred_db_max": 0.0,
+       "pred_db_eff": 0.0,
+       "dz_rms_mm": 0.0,
+       "dof_mm": null,
+       "dz_over_dof": 0.0,
+       "lateral_shift_rms_px": 0.0
+      },
+      "0.1": {
+       "sigma_nm": 0.1,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.1291236324324324,
+       "dL_rms_mm": 0.0017607789173619518,
+       "dL_mask_max_mm": 0.16983213068184622,
+       "L_c_mm": 2.025,
+       "r_max": 0.06376475675675675,
+       "r_eff": 0.0008695204530182478,
+       "r_mask_max": 0.0838677188552327,
+       "gamma_max": 0.9228777316929466,
+       "gamma_eff": 0.9999850759703105,
+       "pred_db_max": 0.697116661354797,
+       "pred_db_eff": 0.00012962944213743363,
+       "dz_rms_mm": 0.04111111111111111,
+       "dof_mm": 0.3223654664592978,
+       "lateral_shift_rms_px": 0.301696,
+       "dz_over_dof": 0.12752951351351352
+      },
+      "1": {
+       "sigma_nm": 1.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.1291236324324324,
+       "dL_rms_mm": 0.0017607789173619518,
+       "dL_mask_max_mm": 0.16983213068184622,
+       "L_c_mm": 0.2025,
+       "r_max": 0.6376475675675675,
+       "r_eff": 0.008695204530182478,
+       "r_mask_max": 0.838677188552327,
+       "gamma_max": 0.00032690133429981016,
+       "gamma_eff": 0.998508698990731,
+       "pred_db_max": 69.71166613547967,
+       "pred_db_eff": 0.012962944213775598,
+       "dz_rms_mm": 0.4111111111111111,
+       "dof_mm": 0.3223654664592978,
+       "lateral_shift_rms_px": 3.0169600000000005,
+       "dz_over_dof": 1.2752951351351351
+      }
+     }
+    },
+    "z195.0": {
+     "path_spread": {
+      "rms_mm": 0.0013480018543767006,
+      "mean_mm": 0.00010355867220305419,
+      "max_in_mask_mm": 0.16096203400671305
+     },
+     "sigma": {
+      "0": {
+       "sigma_nm": 0.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.12250190769230768,
+       "dL_rms_mm": 0.0013480018543767006,
+       "dL_mask_max_mm": 0.16096203400671305,
+       "L_c_mm": null,
+       "r_max": 0.0,
+       "r_eff": 0.0,
+       "r_mask_max": 0.0,
+       "gamma_max": 1.0,
+       "gamma_eff": 1.0,
+       "pred_db_max": 0.0,
+       "pred_db_eff": 0.0,
+       "dz_rms_mm": 0.0,
+       "dof_mm": null,
+       "dz_over_dof": 0.0,
+       "lateral_shift_rms_px": 0.0
+      },
+      "0.1": {
+       "sigma_nm": 0.1,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.12250190769230768,
+       "dL_rms_mm": 0.0013480018543767006,
+       "dL_mask_max_mm": 0.16096203400671305,
+       "L_c_mm": 2.025,
+       "r_max": 0.06049476923076923,
+       "r_eff": 0.0006656799280872596,
+       "r_mask_max": 0.07948742420084595,
+       "gamma_max": 0.9303095059006083,
+       "gamma_eff": 0.9999912530072647,
+       "pred_db_max": 0.6274508280044164,
+       "pred_db_eff": 7.597574584427269e-05,
+       "dz_rms_mm": 0.043333333333333335,
+       "dof_mm": 0.35815768771701395,
+       "lateral_shift_rms_px": 0.301696,
+       "dz_over_dof": 0.12098953846153844
+      },
+      "1": {
+       "sigma_nm": 1.0,
+       "W_half_mm": 6.912,
+       "dL_max_mm": 0.12250190769230768,
+       "dL_rms_mm": 0.0013480018543767006,
+       "dL_mask_max_mm": 0.16096203400671305,
+       "L_c_mm": 0.2025,
+       "r_max": 0.6049476923076922,
+       "r_eff": 0.006656799280872595,
+       "r_mask_max": 0.7948742420084595,
+       "gamma_max": 0.0007290307718902844,
+       "gamma_eff": 0.9991256793421873,
+       "pred_db_max": 62.745082800441594,
+       "pred_db_eff": 0.007597574584445946,
+       "dz_rms_mm": 0.43333333333333335,
+       "dof_mm": 0.35815768771701395,
+       "lateral_shift_rms_px": 3.0169600000000005,
+       "dz_over_dof": 1.2098953846153844
+      }
+     }
+    }
+   },
+   "verdict": {
+    "rule": "direction = delta >= 0 and monotone in sigma_lambda; order = measured delta within a factor 10 of EITHER the geometric anchor (1 dB at r~1, quadratic in r below) OR the energy-weighted contrast prediction -20log10(gamma_eff), with both sides below 0.05 dB counting as agreement. FAIL (verdicts void) if reversed or >=1 order off both. Deltas below delta_floor_db are clipped to 0 first.",
+    "delta_floor_db": 0.01,
+    "r_max_median": {
+     "0.1": {
+      "arm_a": 0.098304,
+      "arm_b": 0.08436818390804598
+     },
+     "1": {
+      "arm_a": 0.9830399999999998,
+      "arm_b": 0.8436818390804597
+     }
+    },
+    "pred_eff_median_db": {
+     "0.1": {
+      "arm_a": 0.38877488849420283,
+      "arm_b": 0.0002421254062113011
+     },
+     "1": {
+      "arm_a": 38.87748884942023,
+      "arm_b": 0.024212540621120916
+     }
+    },
+    "measured_delta_db": {
+     "arm_b_envelope_min": {
+      "0.1": 0.07463811133546017,
+      "1": -0.41749676130259417
+     },
+     "arm_a": {
+      "z100": {
+       "0.1": 4.8317885416062865,
+       "1": 18.11578794319028
+      },
+      "z150": {
+       "0.1": 0.8480523166791407,
+       "1": 8.956599239769218
+      }
+     }
+    },
+    "per_check": {
+     "0.1": {
+      "arm_b_envelope_min:arm_b_envelope_min": {
+       "measured_db": 0.07463811133546017,
+       "anchor_geo_db": 0.010000000000000002,
+       "pred_eff_db": 0.0002421254062113011,
+       "ratio_vs_anchor": 7.463811133546015,
+       "ratio_vs_pred_eff": 308.2622038858823,
+       "consistent": true
+      },
+      "arm_a:z100": {
+       "measured_db": 4.8317885416062865,
+       "anchor_geo_db": 0.010000000000000002,
+       "pred_eff_db": 0.38877488849420283,
+       "ratio_vs_anchor": 483.17885416062853,
+       "ratio_vs_pred_eff": 12.428242370078733,
+       "consistent": false
+      },
+      "arm_a:z150": {
+       "measured_db": 0.8480523166791407,
+       "anchor_geo_db": 0.010000000000000002,
+       "pred_eff_db": 0.38877488849420283,
+       "ratio_vs_anchor": 84.80523166791406,
+       "ratio_vs_pred_eff": 2.1813454052132957,
+       "consistent": true
+      }
+     },
+     "1": {
+      "arm_b_envelope_min:arm_b_envelope_min": {
+       "measured_db": -0.41749676130259417,
+       "anchor_geo_db": 1.0,
+       "pred_eff_db": 0.024212540621120916,
+       "ratio_vs_anchor": -0.41749676130259417,
+       "ratio_vs_pred_eff": -17.242996835218783,
+       "consistent": true
+      },
+      "arm_a:z100": {
+       "measured_db": 18.11578794319028,
+       "anchor_geo_db": 1.0,
+       "pred_eff_db": 38.87748884942023,
+       "ratio_vs_anchor": 18.11578794319028,
+       "ratio_vs_pred_eff": 0.46597114369593434,
+       "consistent": true
+      },
+      "arm_a:z150": {
+       "measured_db": 8.956599239769218,
+       "anchor_geo_db": 1.0,
+       "pred_eff_db": 38.87748884942023,
+       "ratio_vs_anchor": 8.956599239769218,
+       "ratio_vs_pred_eff": 0.23038008639034785,
+       "consistent": true
+      }
+     }
+    },
+    "direction_ok": false,
+    "nonnegative_ok": false,
+    "monotone_in_sigma_ok": false,
+    "order_ok": false,
+    "pass": false,
+    "reading": "REVERSED or >=1 order of magnitude off -> model/estimate wrong, verdicts void"
+   }
+  }
+ },
+ "partial": false,
+ "timing_s": 272.0,
+ "bank_envelope": {
+  "source": "data/bank_envelope_big.json",
+  "selector": "winner_minimal (MINIMAL 3-weight bank)",
+  "members_minimal": {
+   "bank_m3": "window",
+   "f2_freqenc": "window",
+   "bank_exp90": "point"
+  },
+  "envelope_minimal_min_100img": 27.31773821645475,
+  "note": "100-image on-disk convention; NOT comparable to this run's 6-image numbers -- kept only for provenance"
+ }
+}

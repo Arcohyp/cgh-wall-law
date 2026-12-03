@@ -2,7 +2,7 @@
   "tag": "regress_gate_r81",
   "arch": "freq",
   "kernel": "lib",
-  "model_path": "/mnt/sda/chengxirun/hologram_task/expanded_work/conditional_asm_exp/experiments/rev_m3_frequency_s42/colorcond_best.pth",
+  "model_path": "/mnt/sda/<USER>/hologram_task/expanded_work/conditional_asm_exp/experiments/rev_m3_frequency_s42/colorcond_best.pth",
   "params": 85588,
   "num_samples": 60,
   "n": 2160,

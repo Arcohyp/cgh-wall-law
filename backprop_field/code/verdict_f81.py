@@ -26,7 +26,7 @@ in-log before arm B data existed):
 import json
 import os
 
-ROOT = '/mnt/sda/chengxirun/hologram_task/expanded_work/backprop_field_encoding'
+ROOT = '/mnt/sda/<USER>/hologram_task/expanded_work/backprop_field_encoding'
 BAND_Z = (145.0, 205.0)
 BAND_WL = (440.0, 650.0)
 GATE = {'F1_spread': 1.1825, 'F4_spread': 4.7260, 'pooled_plain': 29.8819,

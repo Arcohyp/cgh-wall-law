@@ -1,0 +1,177 @@
+{
+  "question": "can a re-encoding scheme at fixed pitch eat the single-resample loss (11-14 dB)?",
+  "wavelength_nm": 450,
+  "design_z0_mm": 150.0,
+  "gate_z_mm": 150.0,
+  "gate_eta": 1.0,
+  "cold_z_mm": 120.0,
+  "cold_eta": 0.8944271909999159,
+  "gate_tolerance_db": 1e-06,
+  "reference": {
+    "incumbent_best_closed_form": "fourier",
+    "fourier_c_minus_b_at_cold": -2.8760683191137364
+  },
+  "image_counts": {
+    "closed_form_modes": 100,
+    "adam": 20,
+    "note": "adam ran 20 images (per prereg); its absolute dB readings are therefore not comparable to the 100-image modes, but its internal C-vs-B gate is"
+  },
+  "anchors": {
+    "operator_adam_z120": 39.750514534537345,
+    "operator_adam_z120_std": 1.6046480899019808,
+    "operator_adam_iters": 800,
+    "operator_adam_samples": 15,
+    "netinit_k200_z120": 43.26532591950178,
+    "netinit_k200_z120_vs_bank": 14.622325618259492,
+    "direct_weight_z120": 12.268745059233524
+  },
+  "modes": {
+    "complex": {
+      "cold": {
+        "c": 8.57730707025086,
+        "c_std": 1.4213320702403636,
+        "b": 12.192334356692196,
+        "c_minus_b": -3.615027286441336,
+        "mode": "complex",
+        "adam_iters": null
+      },
+      "gate": {
+        "c": 32.169197555113016,
+        "c_std": 2.480092677710509,
+        "b": 32.16919756939853,
+        "c_minus_b": -1.4285511440448317e-08,
+        "mode": "complex",
+        "adam_iters": null
+      },
+      "gate_exact": true
+    },
+    "phase_nn": {
+      "cold": {
+        "c": 8.285347193469242,
+        "c_std": 1.6379764249365123,
+        "b": 12.192334358012879,
+        "c_minus_b": -3.9069871645436365,
+        "mode": "phase_nn",
+        "adam_iters": null
+      },
+      "gate": null,
+      "gate_exact": null
+    },
+    "fourier": {
+      "cold": {
+        "c": 9.316266037088495,
+        "c_std": 1.3240221412978896,
+        "b": 12.192334356202231,
+        "c_minus_b": -2.8760683191137364,
+        "mode": "fourier",
+        "adam_iters": null
+      },
+      "gate": {
+        "c": 32.16919761090544,
+        "c_std": 2.4800928887168543,
+        "b": 32.16919761944838,
+        "c_minus_b": -8.542940577171976e-09,
+        "mode": "fourier",
+        "adam_iters": null
+      },
+      "gate_exact": true
+    },
+    "nn_block": {
+      "cold": {
+        "c": 8.292709208596033,
+        "c_std": 1.6410652655384967,
+        "b": 12.192334370925996,
+        "c_minus_b": -3.899625162329963,
+        "mode": "nn_block",
+        "adam_iters": null
+      },
+      "gate": {
+        "c": 32.16919765609751,
+        "c_std": 2.4800928130648394,
+        "b": 32.16919757331155,
+        "c_minus_b": 8.278595942101674e-08,
+        "mode": "nn_block",
+        "adam_iters": null
+      },
+      "gate_exact": true
+    },
+    "block_agg": {
+      "cold": {
+        "c": 9.502178510370948,
+        "c_std": 9.147808984917422,
+        "b": 12.19233437075829,
+        "c_minus_b": -2.6901558603873426,
+        "mode": "block_agg",
+        "adam_iters": null
+      },
+      "gate": {
+        "c": 32.16919751868699,
+        "c_std": 2.480092761934397,
+        "b": 32.16919768060408,
+        "c_minus_b": -1.6191708596124954e-07,
+        "mode": "block_agg",
+        "adam_iters": null
+      },
+      "gate_exact": true
+    },
+    "adam": {
+      "cold": {
+        "c": 39.17776049054507,
+        "c_std": 1.2227891694257433,
+        "b": 12.426439438296695,
+        "c_minus_b": 26.75132105224837,
+        "mode": "adam",
+        "adam_iters": 200
+      },
+      "gate": {
+        "c": 32.73607866616774,
+        "c_std": 1.7041458995518362,
+        "b": 32.736078550927644,
+        "c_minus_b": 1.1524009835284232e-07,
+        "mode": "adam",
+        "adam_iters": 200
+      },
+      "gate_exact": true
+    }
+  },
+  "verdicts": {
+    "c1_gate_eta1_exact": {
+      "per_mode": {
+        "complex": true,
+        "fourier": true,
+        "nn_block": true,
+        "block_agg": true,
+        "adam": true
+      },
+      "pass": true,
+      "worst_abs_c_minus_b": 1.6191708596124954e-07
+    },
+    "c2_best_new_vs_fourier": {
+      "best_mode": "block_agg",
+      "best_c_minus_b": -2.6901558603873426,
+      "fourier_c_minus_b": -2.8760683191137364,
+      "advantage_db": 0.18591245872639384,
+      "verdict": "\u90e8\u5206",
+      "per_mode_c_minus_b": {
+        "nn_block": -3.899625162329963,
+        "block_agg": -2.6901558603873426
+      }
+    },
+    "c3_adam_is_operator_ceiling": {
+      "adam_c": 39.17776049054507,
+      "adam_iters": 200,
+      "operator_c": 39.750514534537345,
+      "operator_iters": 800,
+      "delta_db": -0.5727540439922763,
+      "verdict": "\u76f8\u5f53\uff08\u53ea\u662f\u91cd\u5bfc\uff09",
+      "netinit_k200_z120": 43.26532591950178,
+      "init_advantage_destroyed_db": 4.087565428956708
+    }
+  },
+  "consistency_direct_z120": {
+    "new_run": 12.192334370925996,
+    "old_run": 12.192334356692196,
+    "delta_db": 1.4233799916496537e-08,
+    "note": "same weight/images/grid => the direct read must agree to float32 noise (this is the shared-pipeline check)"
+  }
+}

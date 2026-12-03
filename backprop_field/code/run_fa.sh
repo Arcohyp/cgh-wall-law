@@ -5,7 +5,7 @@
 # with --record-em (dual readout, 74th-card caliber).
 set -u
 ROOT=/mnt/sda/<USER>/hologram_task/expanded_work/backprop_field_encoding
-PY=/home/<USER>/.conda/envs/env/bin/python
+PY=/home/<USER>/.conda/envs/asm_hologram/bin/python
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 cd "$ROOT/code"
 GPU=0

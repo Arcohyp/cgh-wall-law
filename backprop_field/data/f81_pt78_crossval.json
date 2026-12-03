@@ -1,7 +1,7 @@
 {
   "card": "f81",
   "arm": "B",
-  "pt_dir": "/mnt/sda/chengxirun/hologram_task/expanded_work/backprop_field_encoding/experiments/f81_pt78",
+  "pt_dir": "/mnt/sda/<USER>/hologram_task/expanded_work/backprop_field_encoding/experiments/f81_pt78",
   "z_train": 78.0,
   "wl_train": 450.0,
   "best_val_em_psnr_train": 30.357446121366692,

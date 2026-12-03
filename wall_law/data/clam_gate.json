@@ -1,0 +1,55 @@
+{
+ "method": "constraint decomposition: phase-only Adam vs complex Adam vs analytic band-limit projection",
+ "wavelength": 0.00045,
+ "num_samples": 6,
+ "pitch": 0.0036,
+ "n": 1080,
+ "m": 1920,
+ "z_lo": 30.0,
+ "z_hi": 70.0,
+ "z_step": 10.0,
+ "iters": 800,
+ "lr": 0.05,
+ "lines": [
+  "phase"
+ ],
+ "results": {
+  "phase": {
+   "z30.0": {
+    "z": 30.0,
+    "psnr_mean": 6.636932428937373,
+    "psnr_std": 1.6702450906990909,
+    "sfo_psnr_mean": 6.636932428937373,
+    "loss_mean": 0.0
+   },
+   "z40.0": {
+    "z": 40.0,
+    "psnr_mean": 40.34654509164391,
+    "psnr_std": 3.6992635246897274,
+    "sfo_psnr_mean": 40.34654509164391,
+    "loss_mean": 0.0
+   },
+   "z50.0": {
+    "z": 50.0,
+    "psnr_mean": 41.88759342960592,
+    "psnr_std": 1.2272576633894852,
+    "sfo_psnr_mean": 41.88759342960592,
+    "loss_mean": 0.0
+   },
+   "z60.0": {
+    "z": 60.0,
+    "psnr_mean": 40.73199449420973,
+    "psnr_std": 1.2312874410059225,
+    "sfo_psnr_mean": 40.73199449420973,
+    "loss_mean": 0.0
+   },
+   "z70.0": {
+    "z": 70.0,
+    "psnr_mean": 34.85016310854552,
+    "psnr_std": 1.6029121780490097,
+    "sfo_psnr_mean": 34.85016310854552,
+    "loss_mean": 0.0
+   }
+  }
+ }
+}

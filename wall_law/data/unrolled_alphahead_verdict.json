@@ -1,0 +1,287 @@
+{
+  "config": {
+    "device_id": 3,
+    "n": 2160,
+    "m": 3840,
+    "pitch": 0.0036,
+    "wl": 0.00045,
+    "g3_imgs": 3,
+    "g3_zs": [
+      120.0,
+      150.0
+    ],
+    "output": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/data/unrolled_alphahead_verdict.json",
+    "fig": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/figures/fig_unrolledU.png"
+  },
+  "provenance": {
+    "arm": "experiments/unrolledU1_s42",
+    "scan": "experiments/nearscan_unrolledU1_blue/eval_results.json",
+    "speed": "data/unrolledU_speed.json",
+    "bank_envelope": "data/bank_envelope_big.json",
+    "joint_alloc_fallback": "data/joint_alloc_probe.json",
+    "relstep_oracle": "data/unrolled_relstep_preflight.json",
+    "m3": "experiments/nearscan_bank_m3_blue/eval_results.json",
+    "o3_attribution": [
+      "experiments/nearscan_unrolledO3_blue/eval_results.json",
+      "experiments/nearscan_unrolledO3_guard150_blue/eval_results.json"
+    ],
+    "prereg": "docs/05_experiment_log.md 五十三次预登记（A 段判据表逐字）"
+  },
+  "reference": {
+    "oracle_k8_db": {
+      "z100": 21.08,
+      "z110": 23.42,
+      "z120": 30.81,
+      "z150": 42.28
+    },
+    "oracle_k8_alpha": {
+      "z100": "0.1",
+      "z110": "0.1",
+      "z120": "0.05",
+      "z150": "0.01"
+    },
+    "bank_envelope_minimal": {
+      "z85": 27.95,
+      "z90": 32.55,
+      "z100": 28.33,
+      "z110": 28.49,
+      "z120": 28.64,
+      "z130": 28.6,
+      "z150": 32.17
+    },
+    "m3_at_anchors": {
+      "z85": 6.47,
+      "z90": 6.95,
+      "z100": 5.51,
+      "z110": 6.62,
+      "z120": 12.19,
+      "z130": 28.47,
+      "z150": 32.17
+    },
+    "best_valid": 0.00015301335077782385,
+    "gates_from_checkpoint": {
+      "G1_identity": true,
+      "G2_start_descent": true,
+      "G4_start_equivalence": true,
+      "note": "G4 照报不入⑥门（预登记⑥只列 G1′/G2′/G3）"
+    },
+    "speed_ladder_ms": {
+      "source": "data/speed_anchor_probe.json",
+      "bank_direct_ms": 53.4,
+      "2w_K20_ms": 274.4,
+      "adam_K200_ms": 2208.5
+    },
+    "bank_z90_fallback_used": false
+  },
+  "g3_detail": {
+    "arch_used": {
+      "K": 8,
+      "grad_mode": "through",
+      "step_norm": "unit_rms",
+      "alpha_init": 0.02,
+      "alpha_head": true
+    },
+    "z120": {
+      "rms_dphi_rad": 0.39037524660428363,
+      "rms_dphi_noflip_rad": 0.39037524660428363,
+      "branchcut_flips": 0
+    },
+    "z150": {
+      "rms_dphi_rad": 0.12671895076831183,
+      "rms_dphi_noflip_rad": 0.12657079100608826,
+      "branchcut_flips": 73
+    },
+    "rms_dphi_robust_max": 0.39037524660428363,
+    "max_abs_near_minus_m3_db": 22.839677329527827,
+    "pass": true,
+    "second_void_if_fail": true
+  },
+  "alpha_table": {
+    "alpha_head": true,
+    "K": 8,
+    "alpha_table": {
+      "z85": [
+        0.16821,
+        0.1476,
+        0.16069,
+        0.09907,
+        0.13438,
+        0.08675,
+        0.03203,
+        0.0113
+      ],
+      "z90": [
+        0.16831,
+        0.14772,
+        0.16072,
+        0.09942,
+        0.1342,
+        0.08728,
+        0.03182,
+        0.0111
+      ],
+      "z100": [
+        0.16848,
+        0.14793,
+        0.16076,
+        0.10008,
+        0.13378,
+        0.08828,
+        0.0314,
+        0.01069
+      ],
+      "z110": [
+        0.16861,
+        0.14809,
+        0.16075,
+        0.10066,
+        0.13329,
+        0.08921,
+        0.03097,
+        0.01031
+      ],
+      "z120": [
+        0.16872,
+        0.1482,
+        0.16071,
+        0.10118,
+        0.13274,
+        0.09009,
+        0.03053,
+        0.00994
+      ],
+      "z130": [
+        0.1688,
+        0.14826,
+        0.16063,
+        0.10162,
+        0.13211,
+        0.09089,
+        0.0301,
+        0.0096
+      ],
+      "z150": [
+        0.16887,
+        0.14825,
+        0.16037,
+        0.10234,
+        0.13066,
+        0.09233,
+        0.02922,
+        0.00896
+      ]
+    },
+    "alpha_first_step": {
+      "z85": 0.16821,
+      "z90": 0.16831,
+      "z100": 0.16848,
+      "z110": 0.16861,
+      "z120": 0.16872,
+      "z130": 0.1688,
+      "z150": 0.16887
+    },
+    "dyn_range_first_step_over_oracle_zs": 1.0,
+    "monotone_decreasing_with_z": false
+  },
+  "criteria": {
+    "c1_coverage_25db_7anchors": {
+      "per_z_psnr": {
+        "z85": 24.29,
+        "z90": 27.44,
+        "z100": 22.72,
+        "z110": 25.53,
+        "z120": 35.03,
+        "z130": 40.21,
+        "z150": 38.82
+      },
+      "n_pass": 5,
+      "level": "不成立",
+      "per_image_below25_fraction": {
+        "z85": 0.7,
+        "z90": 0.07,
+        "z100": 0.86,
+        "z110": 0.42,
+        "z120": 0.0,
+        "z130": 0.0,
+        "z150": 0.0
+      },
+      "note": "逐图占比照报不作门（C41 教训，预登记原文）"
+    },
+    "c2_vs_bank_minimal_envelope": {
+      "per_z_delta_db": {
+        "z85": -3.66,
+        "z90": -5.11,
+        "z100": -5.61,
+        "z110": -2.96,
+        "z120": 6.39,
+        "z130": 11.62,
+        "z150": 6.65
+      },
+      "level": "不成立",
+      "note": "bank 是卡的目标非交付门（防棘轮读法）；挡在门外的永远是 25 dB 规格"
+    },
+    "c3_speed_end_to_end": {
+      "burst_mean_ms": 91.2,
+      "sustained_mean_ms": 180.6,
+      "gating_regime_ms": 180.6,
+      "regime": "max(burst, sustained) — conservative",
+      "level": "成立",
+      "json_own_criterion": {
+        "threshold_ms": 500.0,
+        "gating_regime_ms": 180.6,
+        "regime": "max(burst, sustained) — conservative",
+        "pass": true
+      }
+    },
+    "c4_channel_beats_identity_oracle_k8": {
+      "per_z_margin_db": {
+        "z100": 1.64,
+        "z110": 2.11,
+        "z120": 4.23,
+        "z150": -3.46
+      },
+      "n_beat": 3,
+      "level": "部分",
+      "oracle_alphas": {
+        "z100": "0.1",
+        "z110": "0.1",
+        "z120": "0.05",
+        "z150": "0.01"
+      }
+    },
+    "c5_guard_z150_and_valid": {
+      "u_z150": 38.82,
+      "m3_z150": 32.17,
+      "guard_margin_db": 6.65,
+      "best_valid": 0.00015301335077782385,
+      "pass": true,
+      "level": "成立"
+    },
+    "c6_gates_G1G2G3": {
+      "G1_identity": true,
+      "G2_start_descent": true,
+      "G3_noninert": true,
+      "pass": true,
+      "level": "成立"
+    }
+  },
+  "u_minus_o3_attribution_db": {
+    "z100": 1.37,
+    "z110": 0.73,
+    "z120": -0.43,
+    "z130": -0.03,
+    "z150": -0.16
+  },
+  "verdict": {
+    "criteria_levels": {
+      "c1_coverage_25db_7anchors": "不成立",
+      "c2_vs_bank_minimal_envelope": "不成立",
+      "c3_speed_end_to_end": "成立",
+      "c4_channel_beats_identity_oracle_k8": "部分",
+      "c5_guard_z150_and_valid": "成立",
+      "c6_gates_G1G2G3": "成立"
+    },
+    "criteria_summary": "①不成立 ②不成立 ③成立 ④部分",
+    "conclusion": "④部分（败点：z150 -3.46）⇒ α 头没学出 ≥5× 动态范围；z150 仍败 -3.46 dB——C41 唯一败点未修（头没把带内步长压下去）。头学到的 k=0 步长：z100 0.168 → z150 0.169（动态范围 1.0×；B 段 oracle 表 0.1→0.01 = 10×）。①②③ 读数照报（不成立/不成立/成立）。"
+  }
+}

@@ -4,8 +4,8 @@
 # Judged per docs/05 81st pre-registered criteria (deep live-line /
 # coverage radius / Adam anchor).
 set -u
-ROOT=/mnt/sda/chengxirun/hologram_task/expanded_work/backprop_field_encoding
-PY=/home/chengxirun/.conda/envs/asm_hologram/bin/python
+ROOT=/mnt/sda/<USER>/hologram_task/expanded_work/backprop_field_encoding
+PY=/home/<USER>/.conda/envs/asm_hologram/bin/python
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 cd "$ROOT/code"
 GPU=3
@@ -30,7 +30,7 @@ done
 
 echo "[$(date)] F-81 regression gate r81 (frozen control re-measure)" | tee -a "$ROOT/logs/f81.log"
 $PY eval_isoq_r2.py --arch freq --kernel lib \
-  --model-path /mnt/sda/chengxirun/hologram_task/expanded_work/conditional_asm_exp/experiments/rev_m3_frequency_s42/colorcond_best.pth \
+  --model-path /mnt/sda/<USER>/hologram_task/expanded_work/conditional_asm_exp/experiments/rev_m3_frequency_s42/colorcond_best.pth \
   --tag regress_gate_r81 --device-id $GPU --record-em \
   > "$ROOT/logs/eval_r81_gate.log" 2>&1
 echo "[$(date)] gate rc=$? -> $ROOT/data/isoq_regress_gate_r81.json" | tee -a "$ROOT/logs/f81.log"

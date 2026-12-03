@@ -1,0 +1,67 @@
+{
+ "method": "best-of-K multi-init search vs single-run refinement (\u56db\u5341\u4e94\u6b21 \u00b7 \u5361A); adam_zscan.retrieve verbatim, seeds (j+1)*1000+i",
+ "wavelength": 0.00045,
+ "n": 2160,
+ "m": 3840,
+ "pitch": 0.0036,
+ "zs": [
+  100.0
+ ],
+ "num_samples": 1,
+ "iters": 40,
+ "lr": 0.05,
+ "k_pool": 2,
+ "k_choices": [
+  1,
+  2,
+  4,
+  8
+ ],
+ "tag": "smoke",
+ "equal_budget": {
+  "k": 4,
+  "steps": 200
+ },
+ "image_indices": [
+  801
+ ],
+ "runs_main_pool": {
+  "z100.0": {
+   "img801": [
+    18.882551899940367,
+    18.88486718501032
+   ]
+  }
+ },
+ "runs_equal_budget": {
+  "z100.0": {}
+ },
+ "summary": {
+  "main": {
+   "z100.0": {
+    "k1": {
+     "best_per_image": [
+      18.882551899940367
+     ],
+     "mean": 18.882551899940367,
+     "min": 18.882551899940367
+    },
+    "k2": {
+     "best_per_image": [
+      18.88486718501032
+     ],
+     "mean": 18.88486718501032,
+     "min": 18.88486718501032
+    }
+   }
+  }
+ },
+ "gains_wall_below": {
+  "z100.0": {
+   "gain_k1_mean": 0.0,
+   "gain_k2_mean": 0.002315285069954598
+  }
+ },
+ "gates": {},
+ "runtime_s": 1.9
+}

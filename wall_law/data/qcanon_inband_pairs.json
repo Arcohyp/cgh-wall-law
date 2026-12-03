@@ -1,0 +1,108 @@
+{
+  "design_z0": 150.0,
+  "window": [
+    145.0,
+    200.0
+  ],
+  "colours": {
+    "blue_450": {
+      "wavelength_nm": 450,
+      "direct_arm": "conditional_asm_exp/experiments/rev_m3_frequency_s42_eval_blue",
+      "wrapper_arm": "experiments/nearscan_qcanon_full_blue",
+      "design_point_direct": 32.169197646818226,
+      "design_point_wrapper": 32.169197586366536,
+      "direct": {
+        "n": 56,
+        "z_lo": 145.0,
+        "z_hi": 200.0,
+        "mean": 29.82657370170222,
+        "min": 27.4620474547793,
+        "max": 32.28096091278924,
+        "pv": 4.818913458009941,
+        "mean_abs_step": 1.2926547194084206
+      },
+      "wrapper": {
+        "n": 56,
+        "z_lo": 145.0,
+        "z_hi": 200.0,
+        "mean": 31.738914464006193,
+        "min": 31.31298280737511,
+        "max": 32.169197586366536,
+        "pv": 0.8562147789914256,
+        "mean_abs_step": 0.01812635652208385
+      },
+      "delta_mean": -1.9123407623039637,
+      "delta_min": -4.3051190985586345,
+      "delta_max": 0.723220280027153,
+      "delta_abs_mean": 1.978872250495462,
+      "wrapper_better_points": 51,
+      "direct_better_points": 5
+    },
+    "green_532": {
+      "wavelength_nm": 532,
+      "direct_arm": "conditional_asm_exp/experiments/rev_m3_frequency_s42_eval_green",
+      "wrapper_arm": "experiments/nearscan_qcanon_green_blueframe",
+      "design_point_direct": 30.28410872467389,
+      "design_point_wrapper": 30.28410868017052,
+      "direct": {
+        "n": 56,
+        "z_lo": 145.0,
+        "z_hi": 200.0,
+        "mean": 29.73061662168733,
+        "min": 27.995635487310643,
+        "max": 32.1184396338908,
+        "pv": 4.122804146580158,
+        "mean_abs_step": 1.2607957185759961
+      },
+      "wrapper": {
+        "n": 56,
+        "z_lo": 145.0,
+        "z_hi": 200.0,
+        "mean": 29.86746054989888,
+        "min": 29.42832213983882,
+        "max": 30.28410868017052,
+        "pv": 0.8557865403316995,
+        "mean_abs_step": 0.01673602613917437
+      },
+      "delta_mean": -0.13684392821156358,
+      "delta_min": -2.2535766074542494,
+      "delta_max": 2.1334603934497807,
+      "delta_abs_mean": 0.7375995474888086,
+      "wrapper_better_points": 36,
+      "direct_better_points": 20
+    },
+    "red_638": {
+      "wavelength_nm": 638,
+      "direct_arm": "conditional_asm_exp/experiments/rev_m3_frequency_s42_eval_red",
+      "wrapper_arm": "experiments/nearscan_qcanon_red_blueframe",
+      "design_point_direct": 28.90195451786099,
+      "design_point_wrapper": 28.9019545972094,
+      "direct": {
+        "n": 56,
+        "z_lo": 145.0,
+        "z_hi": 200.0,
+        "mean": 29.220763999713075,
+        "min": 27.572572979280825,
+        "max": 31.307162106306865,
+        "pv": 3.734589127026041,
+        "mean_abs_step": 0.8314494402815346
+      },
+      "wrapper": {
+        "n": 56,
+        "z_lo": 145.0,
+        "z_hi": 200.0,
+        "mean": 28.586356993606234,
+        "min": 28.1786275738225,
+        "max": 28.97647831890014,
+        "pv": 0.7978507450776391,
+        "mean_abs_step": 0.014688664282320215
+      },
+      "delta_mean": 0.6344070061068509,
+      "delta_min": -0.7535091236024591,
+      "delta_max": 2.4093375792449443,
+      "delta_abs_mean": 0.7545368832532271,
+      "wrapper_better_points": 10,
+      "direct_better_points": 46
+    }
+  }
+}
