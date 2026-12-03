@@ -151,7 +151,7 @@ python wall_law/analyze/bandwidth_robust_verdict.py
 # 3. 11 波长扫描合并
 python wall_law/analyze/lambdascan_merge_verdict.py
 # 4. README/博客数字重注入（家规 4）
-python make_readme_fig.py && python build_readme.py && python blog/build_blog.py
+python make_readme_fig.py && python build_readme.py && python blog/make_fig_qs.py && python blog/build_blog.py
 ```
 
 ## 仓库结构
