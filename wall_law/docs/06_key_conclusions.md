@@ -859,3 +859,23 @@ freq 单点 z=85 模型（rev_m3 warm start，best valid 0.000653）的 qcanon w
 **诚实边界**：(a) warmup 3/n=10 vs 官方 warmup 10/runs 50——std <0.9ms、组间差 3×，协议差不改判读方向；(b) z 仅 2 点（速度对 z 不敏感有 F-a 速度锚先例）；(c) F-a 的两次 ASM+条件器属架构差异非 harness 不公（两侧均完整 forward「幅度入相位出」）；(d) f81_deepband 参照登记不判桶（85,588 同架构，62.5ms 同量级）；(e) 官方 total_synthesis 35.7ms 含结构化传播（3D 任务形态）不可直接比，主③只对照 encoder_forward 口径；(f) GPU 0 有无关游戏进程占 2.2GB（算力 8%），计时无争抢。
 
 **锚点**：`code/bench_h2h_speed.py` → `data/bench_h2h_speed.json`（三模型 × 2 z × n=10，SGWN 含 net-only 拆解）；判读 = `code/verdict_f82.py` → `data/verdict_f82.json`；对照 = G4 `data/isoq_sgwn_h2h_lib.json`（质量维度）+ 七十三次 `speed_anchor_probe_packed.json`（packed 17ms 口径）；预登记/结果 = `docs/05`（八十二次）。
+
+
+## C56 · 83rd 跨口径锯齿审计卡（2026-12-04 落盘，`05` ·（八十三次））：**锯齿四重口径判真 + 周期化发现——f81 窄域网深区 4 条等间隔 9mm 共振沟（z=86/95/104/113，沟深 7–9 dB）在 em/int × 幅度/强度四重读数下全部复现（沟属物理场非口径）；SGWN 官方权重在我们最严口径下 41 点零沟真平滑（锯齿非跨范式共性）；82nd 粗网格的平滑叙事有采样盲区贡献（25mm 步长混叠全部 4 沟）；81st「单点沟」悬念正式升级为「周期共振沟，81st 网格漏采一半」**
+
+**一句话**：用户双向疑问「对面在我们标准下有锯齿吗？我们在对面口径下平滑吗？」83rd 双臂换尺互测给对称答案——**它没有（em 41 点 range 1.40 dB 零沟），我们不（对门口径下沟原位复现且更深，z=95 跌 7.24、z=113 跌 9.04，另新发现 z=86/104 两条 81st 漏采沟）**。四重口径判真把「口径假象」假说否决：沟在连续场（em float）与量化场（uint8）、幅度能量归一与强度系数归一下全部纹丝不动——**沟属于 f81_deepband 对 ASM 带限算符深度周期性的共振型失配**（4 沟等间隔 Δz=9mm ⟹ Δq=4050 nm·mm@450nm，与 81st 留档猜想相容）。SGWN 的 dataset-free 形态不激发该共振。墙位不受口径影响（F-a onset 113 vs 111，位移 2mm）。
+
+**判据卡**（`code/verdict_f83.py` 从三 JSON 重算 → `data/verdict_f83.json`）：
+
+| 判据 | 判决 |
+|---|---|
+| ① SGWN@我们口径（任一 z 沟 ≥4 dB → 有沟） | **truly_smooth——41 点 1mm 网格零沟，range 1.40 dB** |
+| ② f81 沟对门口径存活（跌 ≥3.0 → 真实现象） | **real_phenomenon——4 沟 7.24/8.86/8.63/9.04 dB，比 em 口径还深** |
+| ②-c F-a 墙位口径位移 >5 mm → mask 影响墙位 | **不成立——onset 113 vs 111，墙位稳定** |
+| ③ 粗网格盲区 | **coarse_grid_blinds_notches——4 沟全落 75/100/150 采样盲区** |
+
+**所以呢（三枚）**：(1) **误解对面的担忧正式放下**——其场在我们最严尺子下同样平滑，82nd 官方数字双口径诚实；我方主判据（em-PSNR）对它无冤枉。(2) **锯齿是我方窄域网专属、真实、周期化**——交付口径下深区读数须注记「9mm 周期共振沟，沟深 7–9 dB」；Adam K=200 逐图兜底不受影响（逐图独立重解不承袭共振）。(3) **采样网格密度本身是叙事变量**——82nd「它平滑」结论里 25mm 步长贡献了一部分假象空间；跨范式比较必须声明网格密度，如同声明 PSNR 口径。
+
+**诚实边界**：(a) 主A 10 图口径（其 harness 原生 n=10，82nd 先例）——range 1.40 dB vs 沟深 7 dB 功效充分；(b) 主B 只 450 单 λ；(c) 周期 9mm 系 4 沟等间隔观测归纳，机制验证留专项卡；(d) F-a em onset 111 取 77th/79th 先例非本卡重测；(e) 粗网格内插未做定量（重叠点仅 z=100）。
+
+**锚点**：`code/sgwn_em_finez.py` → `data/sgwn_em_finez_450.json`（主A：其图像处理+其 Optics+我方 em 读数，41 点双读数）；`code/fa_native_caliber.py` → `data/f81_native_finez_450.json` + `data/fa_native_finez_450.json`（主B：我方模型+图像+kernels+其 Trainer.evaluate 读数，双读数列）；判读 = `code/verdict_f83.py` → `data/verdict_f83.json`（四格判读表 + 4 沟自动检测）；对照 = 82nd `data/sgwn_zscan.json`（粗网格交叉）+ 81st `data/isoq_f81deepband_finez_450.json`（沟原址）；预登记/结果 = `docs/05`（八十三次）。
