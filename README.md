@@ -19,7 +19,8 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1
 | 速度不掉 | 20 步 Adam ≈ 167 ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
 
 > 完整故事线（9 节中文博客，82 个悬停溯源点，每个数字悬停可见数据出处）：
-> **[blog/index.html](blog/index.html)**（GitHub Pages 门面）
+> **在线阅读：https://arcohyp.github.io/cgh-wall-law/**（GitHub Pages）
+> 源文件：[blog/index.html](blog/index.html)（仓库内）
 
 ## 复算
 
