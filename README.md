@@ -24,7 +24,7 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1
 | 逐图 Adam 兜底全绿 | K=200 八点 28.4–28.9 dB，无病态点 | `blog/data/verdict_f81.json` |
 | 速度不掉 | 20 步 Adam ≈ 167 ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
 
-> 完整故事线（9 节中文博客，82 个悬停溯源点，每个数字悬停可见数据出处）：
+> 完整故事线（9 节中文博客，86 个悬停溯源点，每个数字悬停可见数据出处）：
 > **[在线阅读 · GitHub Pages](https://arcohyp.github.io/cgh-wall-law/)**（点开即看，无需 clone）
 > 源文件：[blog/index.html](blog/index.html)（仓库内）
 
@@ -49,7 +49,7 @@ python wall_law/analyze/bandwidth_robust_verdict.py
 # 3. 11 波长扫描合并
 python wall_law/analyze/lambdascan_merge_verdict.py
 # 4. README/博客数字重注入（家规 4）
-python make_readme_fig.py && python build_readme.py && python blog/build_blog.py
+python make_readme_fig.py && python build_readme.py && python blog/make_fig_qs.py && python blog/build_blog.py
 ```
 
 ## 仓库结构
