@@ -1,0 +1,2950 @@
+{
+ "tag": "delivery_cert_2w",
+ "members": [
+  "f2_freqenc",
+  "bank_exp90"
+ ],
+ "bank_exp90_is": "pointexp_z90_s42 (docs/12 2w delivery)",
+ "pipeline": "member forward + Adam K=20 lr=0.05, 100 img, canonical amplitude PSNR (source: delivery_cert_fine_*.json)",
+ "fine_blue": {
+  "source": "delivery_cert_fine_blue.json",
+  "z_list": [
+   85.0,
+   86.0,
+   87.0,
+   88.0,
+   89.0,
+   90.0,
+   91.0,
+   92.0,
+   93.0,
+   94.0,
+   95.0,
+   96.0,
+   97.0,
+   98.0,
+   99.0,
+   100.0,
+   101.0,
+   102.0,
+   103.0,
+   104.0,
+   105.0,
+   106.0,
+   107.0,
+   108.0,
+   109.0,
+   110.0,
+   111.0,
+   112.0,
+   113.0,
+   114.0,
+   115.0,
+   116.0,
+   117.0,
+   118.0,
+   119.0,
+   120.0,
+   121.0,
+   122.0,
+   123.0,
+   124.0,
+   125.0,
+   126.0,
+   127.0,
+   128.0,
+   129.0,
+   130.0,
+   135.0,
+   140.0,
+   145.0,
+   150.0
+  ],
+  "per_z": {
+   "z85": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.69,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 36.44,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.69,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 17.48,
+    "envelope3_mean": 40.69
+   },
+   "z86": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.83,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 39.75,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.83,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 16.24,
+    "envelope3_mean": 40.83
+   },
+   "z87": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.05,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 28.27,
+      "frac_ge25": 0.98
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.05,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 16.45,
+    "envelope3_mean": 41.05
+   },
+   "z88": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.02,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 25.74,
+      "frac_ge25": 0.55
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.02,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 21.13,
+    "envelope3_mean": 41.02
+   },
+   "z89": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.98,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 28.63,
+      "frac_ge25": 0.97
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.98,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 20.82,
+    "envelope3_mean": 40.98
+   },
+   "z90": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 33.71,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 42.76,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 42.76,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 19.0,
+    "envelope3_mean": 42.76
+   },
+   "z91": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.24,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 37.64,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.24,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 16.32,
+    "envelope3_mean": 41.24
+   },
+   "z92": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.32,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 20.11,
+      "frac_ge25": 0.11
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.32,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 16.86,
+    "envelope3_mean": 41.32
+   },
+   "z93": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.36,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 25.62,
+      "frac_ge25": 0.53
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.36,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 18.41,
+    "envelope3_mean": 41.36
+   },
+   "z94": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.97,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 37.52,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.97,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 17.24,
+    "envelope3_mean": 40.97
+   },
+   "z95": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.47,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 40.0,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.47,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 15.24,
+    "envelope3_mean": 41.47
+   },
+   "z96": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.56,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 27.8,
+      "frac_ge25": 0.98
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.56,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 16.57,
+    "envelope3_mean": 41.56
+   },
+   "z97": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.57,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 24.45,
+      "frac_ge25": 0.34
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.57,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 21.68,
+    "envelope3_mean": 41.57
+   },
+   "z98": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.42,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 28.99,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.42,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 18.46,
+    "envelope3_mean": 41.42
+   },
+   "z99": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 34.66,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 43.11,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 43.11,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 17.03,
+    "envelope3_mean": 43.11
+   },
+   "z100": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.35,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 37.17,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.35,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 16.44,
+    "envelope3_mean": 41.35
+   },
+   "z101": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.53,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 19.97,
+      "frac_ge25": 0.11
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.53,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 17.84,
+    "envelope3_mean": 41.53
+   },
+   "z102": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.41,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 25.37,
+      "frac_ge25": 0.48
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.41,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 17.08,
+    "envelope3_mean": 41.41
+   },
+   "z103": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.53,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 36.09,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.53,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 15.89,
+    "envelope3_mean": 41.53
+   },
+   "z104": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.16,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 40.33,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.16,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 14.83,
+    "envelope3_mean": 41.16
+   },
+   "z105": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.54,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 28.82,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.54,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 16.0,
+    "envelope3_mean": 41.54
+   },
+   "z106": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.54,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 27.41,
+      "frac_ge25": 0.83
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.54,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 19.38,
+    "envelope3_mean": 41.54
+   },
+   "z107": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.53,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 29.29,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.53,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 17.08,
+    "envelope3_mean": 41.53
+   },
+   "z108": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 32.94,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 42.94,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 42.94,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 18.63,
+    "envelope3_mean": 42.94
+   },
+   "z109": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.44,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 36.5,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.44,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 16.59,
+    "envelope3_mean": 41.44
+   },
+   "z110": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.42,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 20.19,
+      "frac_ge25": 0.11
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.42,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 17.7,
+    "envelope3_mean": 41.42
+   },
+   "z111": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.32,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 25.51,
+      "frac_ge25": 0.52
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.32,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 26.6,
+    "envelope3_mean": 41.32
+   },
+   "z112": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.43,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 36.83,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.43,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 26.34,
+    "envelope3_mean": 41.43
+   },
+   "z113": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.37,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 40.02,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.37,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 24.94,
+    "envelope3_mean": 41.37
+   },
+   "z114": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.47,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 28.31,
+      "frac_ge25": 0.98
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.47,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 24.7,
+    "envelope3_mean": 41.47
+   },
+   "z115": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.44,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 26.11,
+      "frac_ge25": 0.6
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.44,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 29.26,
+    "envelope3_mean": 41.44
+   },
+   "z116": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.25,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 28.75,
+      "frac_ge25": 0.97
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.25,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 31.28,
+    "envelope3_mean": 41.25
+   },
+   "z117": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 33.69,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 42.62,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 42.62,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 25.77,
+    "envelope3_mean": 42.62
+   },
+   "z118": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.25,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 37.46,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.25,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 28.44,
+    "envelope3_mean": 41.25
+   },
+   "z119": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.19,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 20.44,
+      "frac_ge25": 0.11
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.19,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 26.59,
+    "envelope3_mean": 41.19
+   },
+   "z120": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.1,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 25.27,
+      "frac_ge25": 0.42
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.1,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 25.2,
+    "envelope3_mean": 41.1
+   },
+   "z121": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.05,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 37.5,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.05,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 25.31,
+    "envelope3_mean": 41.05
+   },
+   "z122": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.07,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 39.61,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.07,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 30.52,
+    "envelope3_mean": 41.07
+   },
+   "z123": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.06,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 27.7,
+      "frac_ge25": 0.98
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.06,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 29.98,
+    "envelope3_mean": 41.06
+   },
+   "z124": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.97,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 24.84,
+      "frac_ge25": 0.38
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.97,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 26.33,
+    "envelope3_mean": 40.97
+   },
+   "z125": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.88,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 29.04,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.88,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 38.06,
+    "envelope3_mean": 40.88
+   },
+   "z126": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 34.87,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 41.94,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 41.94,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 38.89,
+    "envelope3_mean": 41.94
+   },
+   "z127": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.33,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 36.71,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.33,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 39.44,
+    "envelope3_mean": 40.33
+   },
+   "z128": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.73,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 20.6,
+      "frac_ge25": 0.12
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.73,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 41.35,
+    "envelope3_mean": 41.35
+   },
+   "z129": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.66,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 25.39,
+      "frac_ge25": 0.48
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.66,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 40.48,
+    "envelope3_mean": 40.66
+   },
+   "z130": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.48,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 35.79,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.48,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 40.88,
+    "envelope3_mean": 40.88
+   },
+   "z135": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.15,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 41.16,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 41.16,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.41,
+    "envelope3_mean": 41.16
+   },
+   "z140": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.89,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 38.7,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.89,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 40.45,
+    "envelope3_mean": 40.45
+   },
+   "z145": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.52,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 36.44,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.52,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 40.07,
+    "envelope3_mean": 40.07
+   },
+   "z150": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.22,
+      "frac_ge25": 0.99
+     },
+     "bank_exp90": {
+      "psnr_mean": 27.48,
+      "frac_ge25": 0.97
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.22,
+    "two_w_frac_ge25": 0.99,
+    "bank3_mean": 40.42,
+    "envelope3_mean": 40.42
+   }
+  },
+  "two_w_min": 39.22,
+  "two_w_min_z": 150.0,
+  "two_w_min_frac25": 0.99,
+  "f2_only_min": 32.94,
+  "f2_only_min_z": 108.0,
+  "e90_wins_z": [
+   90.0,
+   99.0,
+   108.0,
+   117.0,
+   126.0,
+   135.0
+  ],
+  "m3_wins_z": [
+   128.0,
+   130.0,
+   140.0,
+   145.0,
+   150.0
+  ],
+  "envelope3_min_source": 40.07,
+  "note": "two_w envelope = per-z max of the two member means (mean-level; per-image selection caliber not stored in source JSONs)"
+ },
+ "fine_green": {
+  "source": "delivery_cert_fine_green.json",
+  "z_list": [
+   85.0,
+   86.0,
+   87.0,
+   88.0,
+   89.0,
+   90.0,
+   91.0,
+   92.0,
+   93.0,
+   94.0,
+   95.0,
+   96.0,
+   97.0,
+   98.0,
+   99.0,
+   100.0,
+   101.0,
+   102.0,
+   103.0,
+   104.0,
+   105.0,
+   106.0,
+   107.0,
+   108.0,
+   109.0,
+   110.0,
+   111.0,
+   112.0,
+   113.0,
+   114.0,
+   115.0,
+   116.0,
+   117.0,
+   118.0,
+   119.0,
+   120.0,
+   121.0,
+   122.0,
+   123.0,
+   124.0,
+   125.0,
+   126.0,
+   127.0,
+   128.0,
+   129.0,
+   130.0,
+   135.0,
+   140.0,
+   145.0,
+   150.0
+  ],
+  "per_z": {
+   "z85": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.99,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 20.42,
+      "frac_ge25": 0.13
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.99,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 18.2,
+    "envelope3_mean": 41.99
+   },
+   "z86": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.84,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 39.96,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.84,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 14.97,
+    "envelope3_mean": 41.84
+   },
+   "z87": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.84,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 32.85,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.84,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 16.81,
+    "envelope3_mean": 41.84
+   },
+   "z88": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.98,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 28.06,
+      "frac_ge25": 0.93
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.98,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 19.13,
+    "envelope3_mean": 41.98
+   },
+   "z89": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.83,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 36.3,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.83,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 16.49,
+    "envelope3_mean": 41.83
+   },
+   "z90": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.09,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 42.0,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 42.0,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 18.26,
+    "envelope3_mean": 42.0
+   },
+   "z91": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.92,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 24.8,
+      "frac_ge25": 0.3
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.92,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 18.48,
+    "envelope3_mean": 41.92
+   },
+   "z92": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.69,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 28.36,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.69,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 17.58,
+    "envelope3_mean": 41.69
+   },
+   "z93": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.18,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 42.6,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 42.6,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 17.31,
+    "envelope3_mean": 42.6
+   },
+   "z94": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.64,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 27.34,
+      "frac_ge25": 0.87
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.64,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 26.73,
+    "envelope3_mean": 41.64
+   },
+   "z95": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.77,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 20.91,
+      "frac_ge25": 0.12
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.77,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 23.83,
+    "envelope3_mean": 41.77
+   },
+   "z96": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.75,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 40.1,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.75,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 25.67,
+    "envelope3_mean": 41.75
+   },
+   "z97": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.65,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 31.84,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.65,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 29.2,
+    "envelope3_mean": 41.65
+   },
+   "z98": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.8,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 28.58,
+      "frac_ge25": 0.93
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.8,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 29.3,
+    "envelope3_mean": 41.8
+   },
+   "z99": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.49,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 36.68,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.49,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 28.07,
+    "envelope3_mean": 41.49
+   },
+   "z100": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.17,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 41.1,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 41.1,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 24.51,
+    "envelope3_mean": 41.1
+   },
+   "z101": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.5,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 24.64,
+      "frac_ge25": 0.28
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.5,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 24.95,
+    "envelope3_mean": 41.5
+   },
+   "z102": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.55,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 28.84,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.55,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 28.92,
+    "envelope3_mean": 41.55
+   },
+   "z103": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.3,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 42.19,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 42.19,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 27.12,
+    "envelope3_mean": 42.19
+   },
+   "z104": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.31,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 27.19,
+      "frac_ge25": 0.85
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.31,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 32.01,
+    "envelope3_mean": 41.31
+   },
+   "z105": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.4,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 21.74,
+      "frac_ge25": 0.14
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.4,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 25.15,
+    "envelope3_mean": 41.4
+   },
+   "z106": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.28,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 39.74,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.28,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 38.0,
+    "envelope3_mean": 41.28
+   },
+   "z107": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.16,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 31.45,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.16,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 38.58,
+    "envelope3_mean": 41.16
+   },
+   "z108": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 41.1,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 28.56,
+      "frac_ge25": 0.93
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 41.1,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.84,
+    "envelope3_mean": 41.1
+   },
+   "z109": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.98,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 36.8,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.98,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.19,
+    "envelope3_mean": 40.98
+   },
+   "z110": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 37.39,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 40.06,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 40.06,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.49,
+    "envelope3_mean": 40.49
+   },
+   "z111": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.81,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 24.53,
+      "frac_ge25": 0.26
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.81,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.64,
+    "envelope3_mean": 40.81
+   },
+   "z112": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.77,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 29.21,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.77,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 41.32,
+    "envelope3_mean": 41.32
+   },
+   "z113": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.52,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 41.33,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 41.33,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.03,
+    "envelope3_mean": 41.33
+   },
+   "z114": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.41,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 26.96,
+      "frac_ge25": 0.83
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.41,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.73,
+    "envelope3_mean": 40.41
+   },
+   "z115": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.52,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 22.27,
+      "frac_ge25": 0.14
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.52,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 41.52,
+    "envelope3_mean": 41.52
+   },
+   "z116": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.36,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 39.07,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.36,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.66,
+    "envelope3_mean": 40.66
+   },
+   "z117": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.3,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 31.03,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.3,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.35,
+    "envelope3_mean": 40.35
+   },
+   "z118": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.24,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 28.09,
+      "frac_ge25": 0.91
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.24,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.89,
+    "envelope3_mean": 40.89
+   },
+   "z119": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.14,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 36.71,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.14,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.46,
+    "envelope3_mean": 40.46
+   },
+   "z120": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 33.84,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 38.87,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 38.87,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.45,
+    "envelope3_mean": 40.45
+   },
+   "z121": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.9,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 24.33,
+      "frac_ge25": 0.23
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.9,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.68,
+    "envelope3_mean": 39.9
+   },
+   "z122": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.85,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 29.48,
+      "frac_ge25": 0.99
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.85,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.57,
+    "envelope3_mean": 40.57
+   },
+   "z123": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.69,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 40.37,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 40.37,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.89,
+    "envelope3_mean": 40.37
+   },
+   "z124": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.62,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 26.71,
+      "frac_ge25": 0.75
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.62,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.24,
+    "envelope3_mean": 40.24
+   },
+   "z125": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.62,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 22.54,
+      "frac_ge25": 0.14
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.62,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.55,
+    "envelope3_mean": 40.55
+   },
+   "z126": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.42,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 38.41,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.42,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.06,
+    "envelope3_mean": 40.06
+   },
+   "z127": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.39,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 30.61,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.39,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.73,
+    "envelope3_mean": 39.73
+   },
+   "z128": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.33,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 27.57,
+      "frac_ge25": 0.85
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.33,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.08,
+    "envelope3_mean": 40.08
+   },
+   "z129": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.22,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 36.48,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.22,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.76,
+    "envelope3_mean": 39.76
+   },
+   "z130": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 37.74,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 37.79,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 37.79,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.74,
+    "envelope3_mean": 39.74
+   },
+   "z135": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 38.73,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 22.76,
+      "frac_ge25": 0.13
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 38.73,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.6,
+    "envelope3_mean": 39.6
+   },
+   "z140": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 38.35,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 36.77,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 38.35,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 38.87,
+    "envelope3_mean": 38.87
+   },
+   "z145": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 37.94,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 23.03,
+      "frac_ge25": 0.15
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 37.94,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 38.66,
+    "envelope3_mean": 38.66
+   },
+   "z150": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 37.48,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 35.76,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 37.48,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 38.05,
+    "envelope3_mean": 38.05
+   }
+  },
+  "two_w_min": 37.48,
+  "two_w_min_z": 150.0,
+  "two_w_min_frac25": 1.0,
+  "f2_only_min": 33.84,
+  "f2_only_min_z": 120.0,
+  "e90_wins_z": [
+   90.0,
+   93.0,
+   100.0,
+   103.0,
+   110.0,
+   113.0,
+   120.0,
+   123.0,
+   130.0
+  ],
+  "m3_wins_z": [
+   110.0,
+   112.0,
+   115.0,
+   116.0,
+   117.0,
+   118.0,
+   119.0,
+   120.0,
+   122.0,
+   124.0,
+   125.0,
+   126.0,
+   127.0,
+   128.0,
+   129.0,
+   130.0,
+   135.0,
+   140.0,
+   145.0,
+   150.0
+  ],
+  "envelope3_min_source": 38.05,
+  "note": "two_w envelope = per-z max of the two member means (mean-level; per-image selection caliber not stored in source JSONs)",
+  "anchor_crosscheck": {
+   "source": "delivery_cert_green.json",
+   "rows": [
+    {
+     "z": 85.0,
+     "fine_2w": 41.99,
+     "anchor_2w": 41.99,
+     "delta": 0.0
+    },
+    {
+     "z": 90.0,
+     "fine_2w": 42.0,
+     "anchor_2w": 42.0,
+     "delta": 0.0
+    },
+    {
+     "z": 100.0,
+     "fine_2w": 41.1,
+     "anchor_2w": 41.1,
+     "delta": 0.0
+    },
+    {
+     "z": 110.0,
+     "fine_2w": 40.06,
+     "anchor_2w": 40.06,
+     "delta": 0.0
+    },
+    {
+     "z": 120.0,
+     "fine_2w": 38.87,
+     "anchor_2w": 38.87,
+     "delta": 0.0
+    },
+    {
+     "z": 130.0,
+     "fine_2w": 37.79,
+     "anchor_2w": 37.79,
+     "delta": 0.0
+    },
+    {
+     "z": 150.0,
+     "fine_2w": 37.48,
+     "anchor_2w": 37.48,
+     "delta": 0.0
+    }
+   ],
+   "max_abs_delta": 0.0
+  }
+ },
+ "fine_red": {
+  "source": "delivery_cert_fine_red.json",
+  "z_list": [
+   85.0,
+   86.0,
+   87.0,
+   88.0,
+   89.0,
+   90.0,
+   91.0,
+   92.0,
+   93.0,
+   94.0,
+   95.0,
+   96.0,
+   97.0,
+   98.0,
+   99.0,
+   100.0,
+   101.0,
+   102.0,
+   103.0,
+   104.0,
+   105.0,
+   106.0,
+   107.0,
+   108.0,
+   109.0,
+   110.0,
+   111.0,
+   112.0,
+   113.0,
+   114.0,
+   115.0,
+   116.0,
+   117.0,
+   118.0,
+   119.0,
+   120.0,
+   121.0,
+   122.0,
+   123.0,
+   124.0,
+   125.0,
+   126.0,
+   127.0,
+   128.0,
+   129.0,
+   130.0,
+   135.0,
+   140.0,
+   145.0,
+   150.0
+  ],
+  "per_z": {
+   "z85": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.8,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 32.98,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.8,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 26.74,
+    "envelope3_mean": 40.8
+   },
+   "z86": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.84,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 35.09,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.84,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 29.68,
+    "envelope3_mean": 40.84
+   },
+   "z87": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.74,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 25.53,
+      "frac_ge25": 0.47
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.74,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 29.09,
+    "envelope3_mean": 40.74
+   },
+   "z88": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.71,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 40.94,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 40.94,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 37.76,
+    "envelope3_mean": 40.94
+   },
+   "z89": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.66,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 21.8,
+      "frac_ge25": 0.26
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.66,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 41.57,
+    "envelope3_mean": 41.57
+   },
+   "z90": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.5,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 32.17,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.5,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.7,
+    "envelope3_mean": 40.5
+   },
+   "z91": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.44,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 35.9,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.44,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.9,
+    "envelope3_mean": 40.44
+   },
+   "z92": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.36,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 25.26,
+      "frac_ge25": 0.42
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.36,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.26,
+    "envelope3_mean": 40.36
+   },
+   "z93": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.83,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 40.87,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 40.87,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.88,
+    "envelope3_mean": 40.87
+   },
+   "z94": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.22,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 22.64,
+      "frac_ge25": 0.23
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.22,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 41.82,
+    "envelope3_mean": 41.82
+   },
+   "z95": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 40.0,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 31.42,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 40.0,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.95,
+    "envelope3_mean": 40.95
+   },
+   "z96": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.98,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 36.48,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.98,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 41.02,
+    "envelope3_mean": 41.02
+   },
+   "z97": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.93,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 25.19,
+      "frac_ge25": 0.41
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.93,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.27,
+    "envelope3_mean": 40.27
+   },
+   "z98": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.73,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 40.37,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 40.37,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.45,
+    "envelope3_mean": 40.45
+   },
+   "z99": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.75,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 22.8,
+      "frac_ge25": 0.27
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.75,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 41.36,
+    "envelope3_mean": 41.36
+   },
+   "z100": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.66,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 31.22,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.66,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.46,
+    "envelope3_mean": 40.46
+   },
+   "z101": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.55,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 36.26,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.55,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.54,
+    "envelope3_mean": 40.54
+   },
+   "z102": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.43,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 24.93,
+      "frac_ge25": 0.35
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.43,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.1,
+    "envelope3_mean": 40.1
+   },
+   "z103": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 34.01,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 40.04,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 40.04,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.28,
+    "envelope3_mean": 40.28
+   },
+   "z104": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.3,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 23.43,
+      "frac_ge25": 0.29
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.3,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.79,
+    "envelope3_mean": 40.79
+   },
+   "z105": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.2,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 30.56,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.2,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.9,
+    "envelope3_mean": 39.9
+   },
+   "z106": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.02,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 36.53,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.02,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.26,
+    "envelope3_mean": 40.26
+   },
+   "z107": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 39.01,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 24.87,
+      "frac_ge25": 0.32
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 39.01,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.99,
+    "envelope3_mean": 39.99
+   },
+   "z108": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 37.99,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 39.51,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 39.51,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.87,
+    "envelope3_mean": 39.87
+   },
+   "z109": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 38.85,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 23.52,
+      "frac_ge25": 0.29
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 38.85,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 40.24,
+    "envelope3_mean": 40.24
+   },
+   "z110": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 38.72,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 30.38,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 38.72,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.78,
+    "envelope3_mean": 39.78
+   },
+   "z111": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 38.67,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 36.25,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 38.67,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.76,
+    "envelope3_mean": 39.76
+   },
+   "z112": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 38.55,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 24.71,
+      "frac_ge25": 0.34
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 38.55,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.51,
+    "envelope3_mean": 39.51
+   },
+   "z113": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 37.91,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 39.07,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 39.07,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.38,
+    "envelope3_mean": 39.38
+   },
+   "z114": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 38.41,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 24.08,
+      "frac_ge25": 0.33
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 38.41,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.7,
+    "envelope3_mean": 39.7
+   },
+   "z115": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 38.26,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 29.8,
+      "frac_ge25": 0.98
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 38.26,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.35,
+    "envelope3_mean": 39.35
+   },
+   "z116": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 38.19,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 36.3,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 38.19,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.26,
+    "envelope3_mean": 39.26
+   },
+   "z117": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 38.14,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 24.69,
+      "frac_ge25": 0.35
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 38.14,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.0,
+    "envelope3_mean": 39.0
+   },
+   "z118": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 37.13,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 38.59,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 38.59,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 38.97,
+    "envelope3_mean": 38.97
+   },
+   "z119": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 37.96,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 24.68,
+      "frac_ge25": 0.35
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 37.96,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 39.2,
+    "envelope3_mean": 39.2
+   },
+   "z120": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 37.87,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 29.24,
+      "frac_ge25": 0.98
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 37.87,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 38.88,
+    "envelope3_mean": 38.88
+   },
+   "z121": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 37.8,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 36.21,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 37.8,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 38.8,
+    "envelope3_mean": 38.8
+   },
+   "z122": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 37.71,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 24.89,
+      "frac_ge25": 0.38
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 37.71,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 38.52,
+    "envelope3_mean": 38.52
+   },
+   "z123": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 35.82,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 38.12,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 38.12,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 38.58,
+    "envelope3_mean": 38.58
+   },
+   "z124": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 37.56,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 25.32,
+      "frac_ge25": 0.41
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 37.56,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 38.7,
+    "envelope3_mean": 38.7
+   },
+   "z125": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 37.47,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 28.72,
+      "frac_ge25": 0.95
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 37.47,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 38.42,
+    "envelope3_mean": 38.42
+   },
+   "z126": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 37.37,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 36.11,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 37.37,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 38.37,
+    "envelope3_mean": 38.37
+   },
+   "z127": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 37.33,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 25.32,
+      "frac_ge25": 0.48
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 37.33,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 38.08,
+    "envelope3_mean": 38.08
+   },
+   "z128": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 35.45,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 37.64,
+      "frac_ge25": 1.0
+     }
+    },
+    "two_w_winner": "bank_exp90",
+    "two_w_mean": 37.64,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 38.09,
+    "envelope3_mean": 38.09
+   },
+   "z129": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 37.19,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 26.06,
+      "frac_ge25": 0.6
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 37.19,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 38.23,
+    "envelope3_mean": 38.23
+   },
+   "z130": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 37.08,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 28.23,
+      "frac_ge25": 0.91
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 37.08,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 38.0,
+    "envelope3_mean": 38.0
+   },
+   "z135": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 36.76,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 27.78,
+      "frac_ge25": 0.86
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 36.76,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 37.59,
+    "envelope3_mean": 37.59
+   },
+   "z140": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 36.37,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 27.32,
+      "frac_ge25": 0.79
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 36.37,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 37.2,
+    "envelope3_mean": 37.2
+   },
+   "z145": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 36.05,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 26.91,
+      "frac_ge25": 0.73
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 36.05,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 36.72,
+    "envelope3_mean": 36.72
+   },
+   "z150": {
+    "two_w": {
+     "f2_freqenc": {
+      "psnr_mean": 35.77,
+      "frac_ge25": 1.0
+     },
+     "bank_exp90": {
+      "psnr_mean": 27.1,
+      "frac_ge25": 0.76
+     }
+    },
+    "two_w_winner": "f2_freqenc",
+    "two_w_mean": 35.77,
+    "two_w_frac_ge25": 1.0,
+    "bank3_mean": 36.42,
+    "envelope3_mean": 36.42
+   }
+  },
+  "two_w_min": 35.77,
+  "two_w_min_z": 150.0,
+  "two_w_min_frac25": 1.0,
+  "f2_only_min": 34.01,
+  "f2_only_min_z": 103.0,
+  "e90_wins_z": [
+   88.0,
+   93.0,
+   98.0,
+   103.0,
+   108.0,
+   113.0,
+   118.0,
+   123.0,
+   128.0
+  ],
+  "m3_wins_z": [
+   89.0,
+   94.0,
+   95.0,
+   96.0,
+   97.0,
+   98.0,
+   99.0,
+   100.0,
+   101.0,
+   102.0,
+   103.0,
+   104.0,
+   105.0,
+   106.0,
+   107.0,
+   108.0,
+   109.0,
+   110.0,
+   111.0,
+   112.0,
+   113.0,
+   114.0,
+   115.0,
+   116.0,
+   117.0,
+   118.0,
+   119.0,
+   120.0,
+   121.0,
+   122.0,
+   123.0,
+   124.0,
+   125.0,
+   126.0,
+   127.0,
+   128.0,
+   129.0,
+   130.0,
+   135.0,
+   140.0,
+   145.0,
+   150.0
+  ],
+  "envelope3_min_source": 36.42,
+  "note": "two_w envelope = per-z max of the two member means (mean-level; per-image selection caliber not stored in source JSONs)",
+  "anchor_crosscheck": {
+   "source": "delivery_cert_red.json",
+   "rows": [
+    {
+     "z": 85.0,
+     "fine_2w": 40.8,
+     "anchor_2w": 40.8,
+     "delta": 0.0
+    },
+    {
+     "z": 90.0,
+     "fine_2w": 40.5,
+     "anchor_2w": 40.5,
+     "delta": 0.0
+    },
+    {
+     "z": 100.0,
+     "fine_2w": 39.66,
+     "anchor_2w": 39.66,
+     "delta": 0.0
+    },
+    {
+     "z": 110.0,
+     "fine_2w": 38.72,
+     "anchor_2w": 38.72,
+     "delta": 0.0
+    },
+    {
+     "z": 120.0,
+     "fine_2w": 37.87,
+     "anchor_2w": 37.87,
+     "delta": 0.0
+    },
+    {
+     "z": 130.0,
+     "fine_2w": 37.08,
+     "anchor_2w": 37.08,
+     "delta": 0.0
+    },
+    {
+     "z": 150.0,
+     "fine_2w": 35.77,
+     "anchor_2w": 35.77,
+     "delta": 0.0
+    }
+   ],
+   "max_abs_delta": 0.0
+  }
+ }
+}

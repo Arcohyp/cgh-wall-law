@@ -1,0 +1,1600 @@
+{
+  "prediction_from_code_reading": {
+    "where": "code/unrolled_model.py:111,124 (phi.detach() at every refine step)",
+    "a_backbone_zero_grad": "--unfreeze 名义解冻，backbone 实收零梯度 ⇒ 与 m3 warm start 逐位相同",
+    "b_only_last_step_trainable": "K 步里只有 w[K-1]/alpha[K-1] 在**梯度图**上，其余停在确定性初值（⇒ 不可训练；注意这不等于「不影响函数值」——扰动 w[0] 仍会沿 detach 后的数值轨迹改变输出，实测 max|Δφ| = 9.537e-07 rad（K=8，w[0] 实部 +0.001））"
+  },
+  "m3_baseline_provenance": {
+    "primary": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/experiments/nearscan_bank_m3_blue/eval_results.json",
+    "crosscheck": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/experiments/native_ref_m3_blue_cold/eval_results.json",
+    "mislabeled_DO_NOT_USE": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/experiments/nearscan_m3_blue/eval_results.json",
+    "mislabeled_precedent": "docs/05_experiment_log.md:1035（物理光路轮 · 偏离预登记①）",
+    "n_z_primary_x_crosscheck": 5,
+    "max_abs_primary_minus_crosscheck_db": 4.6312718993135604e-08,
+    "fresh_recompute_z120_db": 12.192334369514226,
+    "fresh_recompute_source": "analyze/unrolled_noop_probe.py（本轮，同 stage1_eval 口径现跑 100 图）",
+    "mislabel_evidence_z120": {
+      "nearscan_m3_blue_mislabeled": 16.824028681541293,
+      "nearscan_a3_rev_m3_blue": 17.116835231964554,
+      "diff_mislabeled_minus_a3_db": -0.2928065504232613,
+      "true_m3_primary": 12.192334389257521,
+      "true_m3_crosscheck": 12.192334342944802,
+      "reading": "错标臂与 a3 差 0.29 dB（同一家族），与真 m3 差 4.63 dB ⇒ 错标坐实"
+    }
+  },
+  "arms": {
+    "unrolled_k8": {
+      "K": 8,
+      "checkpoint": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/experiments/unrolled_k8_s42/colorcond_best.pth",
+      "log": {
+        "log": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/logs/train_unrolled_k8_s42.log",
+        "found": true,
+        "claimed_trainable_line": "trainable params: 4,104 (precond only; backbone frozen)",
+        "claimed_trainable_params": 4104,
+        "identity_check_line": "identity check (refine off) z=150.0 MSE=0.000382"
+      },
+      "backbone_vs_m3": {
+        "n_backbone_keys": 63,
+        "n_bitwise_identical": 63,
+        "n_backbone_params": 85588,
+        "n_backbone_params_moved": 0,
+        "max_abs_diff": 0.0,
+        "max_abs_diff_key": "",
+        "max_rel_l2_diff": 0.0,
+        "max_rel_l2_key": ""
+      },
+      "precond_steps": {
+        "per_step": [
+          {
+            "k": 0,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 1,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 2,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 3,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 4,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 5,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 6,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 7,
+            "is_last": true,
+            "alpha": 7.3329901695251465,
+            "max_dev_w_from_identity": 5.52275276184082,
+            "abs_dev_alpha_from_init": 7.322990169748664,
+            "at_init_bitwise": false
+          }
+        ],
+        "steps_off_init": [
+          7
+        ],
+        "n_steps_off_init": 1,
+        "prediction_only_last_trained": true,
+        "precond_params_total": 4104,
+        "precond_params_actually_moved": 513
+      },
+      "history": {
+        "epochs": 12,
+        "valid_first": 0.001678757796482252,
+        "valid_best": 0.001678750980688535,
+        "valid_last": 0.001678750980688535,
+        "valid_rel_drift_first_to_last": 4.0600220777794e-06,
+        "train_loss_first": -4.804118917087714,
+        "train_loss_last": -4.217645324567954
+      },
+      "alpha": [
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582,
+        7.3329901695251465
+      ],
+      "params_effectively_moved": 513,
+      "n_condmix_params": 0,
+      "n_backbone_params": 85588
+    },
+    "unrolledX_k16": {
+      "K": 16,
+      "checkpoint": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/experiments/unrolledX_k16_s42/colorcond_best.pth",
+      "log": {
+        "log": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/logs/train_unrolledX_k16_s42.log",
+        "found": true,
+        "claimed_trainable_line": "trainable params: 626,532 (joint backbone+precond; cond_precond=True)",
+        "claimed_trainable_params": 626532,
+        "identity_check_line": "identity check (refine off) z=150.0 MSE=0.000382"
+      },
+      "backbone_vs_m3": {
+        "n_backbone_keys": 63,
+        "n_bitwise_identical": 63,
+        "n_backbone_params": 85588,
+        "n_backbone_params_moved": 0,
+        "max_abs_diff": 0.0,
+        "max_abs_diff_key": "",
+        "max_rel_l2_diff": 0.0,
+        "max_rel_l2_key": ""
+      },
+      "precond_steps": {
+        "per_step": [
+          {
+            "k": 0,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 1,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 2,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 3,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 4,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 5,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 6,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 7,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 8,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 9,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 10,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 11,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 12,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 13,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 14,
+            "is_last": false,
+            "alpha": 0.009999999776482582,
+            "max_dev_w_from_identity": 0.0,
+            "abs_dev_alpha_from_init": 0.0,
+            "at_init_bitwise": true
+          },
+          {
+            "k": 15,
+            "is_last": true,
+            "alpha": 16.659759521484375,
+            "max_dev_w_from_identity": 14.175436973571777,
+            "abs_dev_alpha_from_init": 16.649759521707892,
+            "at_init_bitwise": false
+          }
+        ],
+        "steps_off_init": [
+          15
+        ],
+        "n_steps_off_init": 1,
+        "prediction_only_last_trained": true,
+        "precond_params_total": 8208,
+        "precond_params_actually_moved": 513
+      },
+      "history": {
+        "epochs": 24,
+        "valid_first": 0.0016787577986380913,
+        "valid_best": 0.0016786982498295537,
+        "valid_last": 0.0016786982498295537,
+        "valid_rel_drift_first_to_last": 3.547194752330565e-05,
+        "train_loss_first": -4.805431480805079,
+        "train_loss_last": -4.848225642045339
+      },
+      "alpha": [
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582,
+        0.009999999776482582,
+        16.659759521484375
+      ],
+      "params_effectively_moved": 533249,
+      "n_condmix_params": 532736,
+      "n_backbone_params": 85588
+    }
+  },
+  "nearscan_compare": {
+    "n_z": 41,
+    "z_range": [
+      100.0,
+      140.0
+    ],
+    "per_z": [
+      {
+        "z": 100.0,
+        "m3": 5.5082111238644185,
+        "k8": 5.508236280412762,
+        "k16": 5.5084180911957334,
+        "k16_minus_k8_db": 0.0001818107829718585,
+        "k8_minus_m3_db": 2.515654834311931e-05
+      },
+      {
+        "z": 101.0,
+        "m3": 6.697300101944617,
+        "k8": 6.697324527534039,
+        "k16": 6.69750773367459,
+        "k16_minus_k8_db": 0.0001832061405515617,
+        "k8_minus_m3_db": 2.4425589422172322e-05
+      },
+      {
+        "z": 102.0,
+        "m3": 6.171015601561494,
+        "k8": 6.171041071624537,
+        "k16": 6.171228823200823,
+        "k16_minus_k8_db": 0.00018775157628603267,
+        "k8_minus_m3_db": 2.5470063043542268e-05
+      },
+      {
+        "z": 103.0,
+        "m3": 5.9994629085815925,
+        "k8": 5.999481947868048,
+        "k16": 5.999621390711347,
+        "k16_minus_k8_db": 0.0001394428432988093,
+        "k8_minus_m3_db": 1.9039286455857507e-05
+      },
+      {
+        "z": 104.0,
+        "m3": 4.832579479583668,
+        "k8": 4.832605219366855,
+        "k16": 4.832791546630393,
+        "k16_minus_k8_db": 0.00018632726353740026,
+        "k8_minus_m3_db": 2.5739783187539444e-05
+      },
+      {
+        "z": 105.0,
+        "m3": 5.444232275108908,
+        "k8": 5.444253744861494,
+        "k16": 5.444411448579026,
+        "k16_minus_k8_db": 0.0001577037175319873,
+        "k8_minus_m3_db": 2.14697525864338e-05
+      },
+      {
+        "z": 106.0,
+        "m3": 6.856464473559353,
+        "k8": 6.856491069580509,
+        "k16": 6.856694369891103,
+        "k16_minus_k8_db": 0.00020330031059412335,
+        "k8_minus_m3_db": 2.6596021155178562e-05
+      },
+      {
+        "z": 107.0,
+        "m3": 5.622050518439396,
+        "k8": 5.622080490293915,
+        "k16": 5.622297436433866,
+        "k16_minus_k8_db": 0.00021694613995038026,
+        "k8_minus_m3_db": 2.997185451913964e-05
+      },
+      {
+        "z": 108.0,
+        "m3": 6.647782350640243,
+        "k8": 6.647809066327848,
+        "k16": 6.648004899395101,
+        "k16_minus_k8_db": 0.0001958330672531261,
+        "k8_minus_m3_db": 2.6715687604372818e-05
+      },
+      {
+        "z": 109.0,
+        "m3": 5.536919759801629,
+        "k8": 5.536936945600754,
+        "k16": 5.537065492214864,
+        "k16_minus_k8_db": 0.00012854661410965917,
+        "k8_minus_m3_db": 1.7185799125130075e-05
+      },
+      {
+        "z": 110.0,
+        "m3": 6.62177120026895,
+        "k8": 6.621793536386985,
+        "k16": 6.621960945022469,
+        "k16_minus_k8_db": 0.00016740863548392326,
+        "k8_minus_m3_db": 2.23361180351489e-05
+      },
+      {
+        "z": 111.0,
+        "m3": 13.919898722752286,
+        "k8": 13.919922566383697,
+        "k16": 13.920107105596118,
+        "k16_minus_k8_db": 0.00018453921242134186,
+        "k8_minus_m3_db": 2.3843631410613852e-05
+      },
+      {
+        "z": 112.0,
+        "m3": 14.16151171037197,
+        "k8": 14.16153740878058,
+        "k16": 14.16173250410409,
+        "k16_minus_k8_db": 0.00019509532351058567,
+        "k8_minus_m3_db": 2.5698408609997614e-05
+      },
+      {
+        "z": 113.0,
+        "m3": 11.094048200869434,
+        "k8": 11.09407400385232,
+        "k16": 11.094278645603618,
+        "k16_minus_k8_db": 0.0002046417512975296,
+        "k8_minus_m3_db": 2.580298288634708e-05
+      },
+      {
+        "z": 114.0,
+        "m3": 10.713102704837105,
+        "k8": 10.713126610236106,
+        "k16": 10.713315827027406,
+        "k16_minus_k8_db": 0.0001892167913002396,
+        "k8_minus_m3_db": 2.3905399000767602e-05
+      },
+      {
+        "z": 115.0,
+        "m3": 15.048820738291706,
+        "k8": 15.04884944234324,
+        "k16": 15.049075989218554,
+        "k16_minus_k8_db": 0.0002265468753144262,
+        "k8_minus_m3_db": 2.8704051533878783e-05
+      },
+      {
+        "z": 116.0,
+        "m3": 16.8606647794798,
+        "k8": 16.860690403752297,
+        "k16": 16.860887373356004,
+        "k16_minus_k8_db": 0.0001969696037065205,
+        "k8_minus_m3_db": 2.5624272495861078e-05
+      },
+      {
+        "z": 117.0,
+        "m3": 11.974914198013607,
+        "k8": 11.97493960819584,
+        "k16": 11.975141256193005,
+        "k16_minus_k8_db": 0.00020164799716582138,
+        "k8_minus_m3_db": 2.541018223212177e-05
+      },
+      {
+        "z": 118.0,
+        "m3": 14.560475127377558,
+        "k8": 14.560496429721274,
+        "k16": 14.56066436789623,
+        "k16_minus_k8_db": 0.0001679381749557507,
+        "k8_minus_m3_db": 2.1302343716556038e-05
+      },
+      {
+        "z": 119.0,
+        "m3": 14.164684754117147,
+        "k8": 14.164706831005097,
+        "k16": 14.164880140145483,
+        "k16_minus_k8_db": 0.00017330914038637957,
+        "k8_minus_m3_db": 2.2076887949751267e-05
+      },
+      {
+        "z": 120.0,
+        "m3": 12.192334389257521,
+        "k8": 12.192365079322679,
+        "k16": 12.192599659512705,
+        "k16_minus_k8_db": 0.0002345801900265343,
+        "k8_minus_m3_db": 3.069006515765693e-05
+      },
+      {
+        "z": 121.0,
+        "m3": 10.971261576327045,
+        "k8": 10.971287865323784,
+        "k16": 10.971492902042655,
+        "k16_minus_k8_db": 0.00020503671887084352,
+        "k8_minus_m3_db": 2.6288996739509685e-05
+      },
+      {
+        "z": 122.0,
+        "m3": 16.21593798388065,
+        "k8": 16.21596483008929,
+        "k16": 16.216169896987857,
+        "k16_minus_k8_db": 0.00020506689856603089,
+        "k8_minus_m3_db": 2.6846208641018166e-05
+      },
+      {
+        "z": 123.0,
+        "m3": 15.926700032308759,
+        "k8": 15.926725462412124,
+        "k16": 15.926919676259736,
+        "k16_minus_k8_db": 0.00019421384761209026,
+        "k8_minus_m3_db": 2.5430103365309265e-05
+      },
+      {
+        "z": 124.0,
+        "m3": 12.688294131184941,
+        "k8": 12.688322941158306,
+        "k16": 12.688556885154917,
+        "k16_minus_k8_db": 0.00023394399661036402,
+        "k8_minus_m3_db": 2.880997336518476e-05
+      },
+      {
+        "z": 125.0,
+        "m3": 24.286818416550123,
+        "k8": 24.28683680193837,
+        "k16": 24.286970145011956,
+        "k16_minus_k8_db": 0.00013334307358547903,
+        "k8_minus_m3_db": 1.8385388248276513e-05
+      },
+      {
+        "z": 126.0,
+        "m3": 25.19472607920985,
+        "k8": 25.194744945575803,
+        "k16": 25.19488231629816,
+        "k16_minus_k8_db": 0.00013737072235642245,
+        "k8_minus_m3_db": 1.8866365952163733e-05
+      },
+      {
+        "z": 127.0,
+        "m3": 26.110494634200336,
+        "k8": 26.110513215883564,
+        "k16": 26.11064675504739,
+        "k16_minus_k8_db": 0.00013353916382641273,
+        "k8_minus_m3_db": 1.8581683228546808e-05
+      },
+      {
+        "z": 128.0,
+        "m3": 29.353293145709486,
+        "k8": 29.35331158750224,
+        "k16": 29.353442005081074,
+        "k16_minus_k8_db": 0.00013041757883414107,
+        "k8_minus_m3_db": 1.84417927542313e-05
+      },
+      {
+        "z": 129.0,
+        "m3": 27.693570118570765,
+        "k8": 27.693586650716313,
+        "k16": 27.693710113847985,
+        "k16_minus_k8_db": 0.00012346313167199696,
+        "k8_minus_m3_db": 1.653214554764304e-05
+      },
+      {
+        "z": 130.0,
+        "m3": 28.46855751102833,
+        "k8": 28.4685754418799,
+        "k16": 28.46870976731503,
+        "k16_minus_k8_db": 0.0001343254351304779,
+        "k8_minus_m3_db": 1.7930851569758488e-05
+      },
+      {
+        "z": 131.0,
+        "m3": 27.936647972882906,
+        "k8": 27.936665963842092,
+        "k16": 27.936795723244785,
+        "k16_minus_k8_db": 0.00012975940269299713,
+        "k8_minus_m3_db": 1.799095918642024e-05
+      },
+      {
+        "z": 132.0,
+        "m3": 30.40279283382704,
+        "k8": 30.402812478193308,
+        "k16": 30.402952589672555,
+        "k16_minus_k8_db": 0.0001401114792471958,
+        "k8_minus_m3_db": 1.9644366268778413e-05
+      },
+      {
+        "z": 133.0,
+        "m3": 29.008322844869646,
+        "k8": 29.008340040785146,
+        "k16": 29.00847160119154,
+        "k16_minus_k8_db": 0.00013156040639472621,
+        "k8_minus_m3_db": 1.7195915500423098e-05
+      },
+      {
+        "z": 134.0,
+        "m3": 27.09757036982294,
+        "k8": 27.09758989370105,
+        "k16": 27.09773649174071,
+        "k16_minus_k8_db": 0.00014659803966310392,
+        "k8_minus_m3_db": 1.9523878108884674e-05
+      },
+      {
+        "z": 135.0,
+        "m3": 27.98093186989827,
+        "k8": 27.980949783633687,
+        "k16": 27.981080726237206,
+        "k16_minus_k8_db": 0.00013094260351920184,
+        "k8_minus_m3_db": 1.7913735415930887e-05
+      },
+      {
+        "z": 136.0,
+        "m3": 27.31773821645475,
+        "k8": 27.31775653461406,
+        "k16": 27.3178905999371,
+        "k16_minus_k8_db": 0.00013406532304216512,
+        "k8_minus_m3_db": 1.831815930941616e-05
+      },
+      {
+        "z": 137.0,
+        "m3": 31.05315962911808,
+        "k8": 31.0531767615951,
+        "k16": 31.05330570658763,
+        "k16_minus_k8_db": 0.0001289449925288011,
+        "k8_minus_m3_db": 1.7132477019288217e-05
+      },
+      {
+        "z": 138.0,
+        "m3": 28.981892446232813,
+        "k8": 28.98190820281492,
+        "k16": 28.982029010848382,
+        "k16_minus_k8_db": 0.00012080803346137259,
+        "k8_minus_m3_db": 1.5756582108394923e-05
+      },
+      {
+        "z": 139.0,
+        "m3": 29.312284279312497,
+        "k8": 29.31230112530254,
+        "k16": 29.31242963213313,
+        "k16_minus_k8_db": 0.00012850683059184576,
+        "k8_minus_m3_db": 1.6845990042924086e-05
+      },
+      {
+        "z": 140.0,
+        "m3": 29.130317050642653,
+        "k8": 29.130333950878317,
+        "k16": 29.130460172488366,
+        "k16_minus_k8_db": 0.0001262216100492708,
+        "k8_minus_m3_db": 1.690023566425225e-05
+      }
+    ],
+    "max_abs_k16_minus_k8_db": 0.0002345801900265343,
+    "mean_abs_k16_minus_k8_db": 0.00016758540097338854,
+    "max_abs_k8_minus_m3_db": 3.069006515765693e-05,
+    "max_abs_k16_minus_m3_db": 0.00026527025518419123,
+    "z120": {
+      "z": 120.0,
+      "m3": 12.192334389257521,
+      "k8": 12.192365079322679,
+      "k16": 12.192599659512705,
+      "k16_minus_k8_db": 0.0002345801900265343,
+      "k8_minus_m3_db": 3.069006515765693e-05
+    }
+  },
+  "escalation_inert_mechanism": {
+    "why": "只有 k=K-1 在图上 ⇒ 整个 K 步展开在网络意义上就等于一个径向滤波 alpha[K-1]*w_eff[K-1]。若两臂这个滤波相同，则 150× 参数 + 解冻 + 条件化不是「没起作用」，而是从不同方向收敛到了**同一个函数**——(alpha, w) 参数化是退化的（可观测量只有乘积 alpha·w，即尺度退化）。这也是卡O 的一道必设闸门：修复梯度后必须**打破该退化**（固定 alpha 只学 w，或对 w 归一），否则加了预算仍然只能重画同一个函数。",
+    "wavelength_nm": 450.0,
+    "n_z": 41,
+    "per_z": [
+      {
+        "z": 100.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.3155517578125,
+        "max_abs_filter_diff": 339.7236328125,
+        "rel_l2_filter_diff": 7.1662678718566895,
+        "k16_mix_scale_mean": 1.492946982383728,
+        "k16_mix_shift_absmean": 0.489867240190506
+      },
+      {
+        "z": 101.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.31797790527344,
+        "max_abs_filter_diff": 339.7236328125,
+        "rel_l2_filter_diff": 7.166440010070801,
+        "k16_mix_scale_mean": 1.4929914474487305,
+        "k16_mix_shift_absmean": 0.4899267852306366
+      },
+      {
+        "z": 102.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.32038879394531,
+        "max_abs_filter_diff": 339.7237548828125,
+        "rel_l2_filter_diff": 7.166608810424805,
+        "k16_mix_scale_mean": 1.4930351972579956,
+        "k16_mix_shift_absmean": 0.48998549580574036
+      },
+      {
+        "z": 103.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.32276153564453,
+        "max_abs_filter_diff": 339.72381591796875,
+        "rel_l2_filter_diff": 7.166774749755859,
+        "k16_mix_scale_mean": 1.493078351020813,
+        "k16_mix_shift_absmean": 0.4900434613227844
+      },
+      {
+        "z": 104.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.32510375976562,
+        "max_abs_filter_diff": 339.72381591796875,
+        "rel_l2_filter_diff": 7.166938304901123,
+        "k16_mix_scale_mean": 1.4931210279464722,
+        "k16_mix_shift_absmean": 0.4901007413864136
+      },
+      {
+        "z": 105.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.32742309570312,
+        "max_abs_filter_diff": 339.723876953125,
+        "rel_l2_filter_diff": 7.167099952697754,
+        "k16_mix_scale_mean": 1.4931631088256836,
+        "k16_mix_shift_absmean": 0.49015718698501587
+      },
+      {
+        "z": 106.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.32969665527344,
+        "max_abs_filter_diff": 339.72393798828125,
+        "rel_l2_filter_diff": 7.167261123657227,
+        "k16_mix_scale_mean": 1.4932045936584473,
+        "k16_mix_shift_absmean": 0.49021291732788086
+      },
+      {
+        "z": 107.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.33194732666016,
+        "max_abs_filter_diff": 339.7239990234375,
+        "rel_l2_filter_diff": 7.167418003082275,
+        "k16_mix_scale_mean": 1.4932456016540527,
+        "k16_mix_shift_absmean": 0.49026793241500854
+      },
+      {
+        "z": 108.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.33416748046875,
+        "max_abs_filter_diff": 339.7239990234375,
+        "rel_l2_filter_diff": 7.16757345199585,
+        "k16_mix_scale_mean": 1.493285894393921,
+        "k16_mix_shift_absmean": 0.4903222322463989
+      },
+      {
+        "z": 109.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.33635711669922,
+        "max_abs_filter_diff": 339.72406005859375,
+        "rel_l2_filter_diff": 7.167726516723633,
+        "k16_mix_scale_mean": 1.4933257102966309,
+        "k16_mix_shift_absmean": 0.4903758466243744
+      },
+      {
+        "z": 110.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.33851623535156,
+        "max_abs_filter_diff": 339.72412109375,
+        "rel_l2_filter_diff": 7.167877197265625,
+        "k16_mix_scale_mean": 1.493364930152893,
+        "k16_mix_shift_absmean": 0.4904288053512573
+      },
+      {
+        "z": 111.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.34065246582031,
+        "max_abs_filter_diff": 339.72412109375,
+        "rel_l2_filter_diff": 7.168027400970459,
+        "k16_mix_scale_mean": 1.4934037923812866,
+        "k16_mix_shift_absmean": 0.49048101902008057
+      },
+      {
+        "z": 112.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.3427505493164,
+        "max_abs_filter_diff": 339.72418212890625,
+        "rel_l2_filter_diff": 7.168175220489502,
+        "k16_mix_scale_mean": 1.4934420585632324,
+        "k16_mix_shift_absmean": 0.49053260684013367
+      },
+      {
+        "z": 113.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.3448257446289,
+        "max_abs_filter_diff": 339.7242431640625,
+        "rel_l2_filter_diff": 7.168319225311279,
+        "k16_mix_scale_mean": 1.49347984790802,
+        "k16_mix_shift_absmean": 0.49058353900909424
+      },
+      {
+        "z": 114.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.34688568115234,
+        "max_abs_filter_diff": 339.7242431640625,
+        "rel_l2_filter_diff": 7.168461799621582,
+        "k16_mix_scale_mean": 1.4935171604156494,
+        "k16_mix_shift_absmean": 0.4906338155269623
+      },
+      {
+        "z": 115.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.34890747070312,
+        "max_abs_filter_diff": 339.72430419921875,
+        "rel_l2_filter_diff": 7.168604373931885,
+        "k16_mix_scale_mean": 1.4935541152954102,
+        "k16_mix_shift_absmean": 0.4906834065914154
+      },
+      {
+        "z": 116.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.35089874267578,
+        "max_abs_filter_diff": 339.72430419921875,
+        "rel_l2_filter_diff": 7.168744087219238,
+        "k16_mix_scale_mean": 1.4935903549194336,
+        "k16_mix_shift_absmean": 0.49073243141174316
+      },
+      {
+        "z": 117.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.35286712646484,
+        "max_abs_filter_diff": 339.724365234375,
+        "rel_l2_filter_diff": 7.168883800506592,
+        "k16_mix_scale_mean": 1.4936261177062988,
+        "k16_mix_shift_absmean": 0.4907808005809784
+      },
+      {
+        "z": 118.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.35481262207031,
+        "max_abs_filter_diff": 339.724365234375,
+        "rel_l2_filter_diff": 7.169016361236572,
+        "k16_mix_scale_mean": 1.4936615228652954,
+        "k16_mix_shift_absmean": 0.49082860350608826
+      },
+      {
+        "z": 119.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.35673522949219,
+        "max_abs_filter_diff": 339.724365234375,
+        "rel_l2_filter_diff": 7.169151306152344,
+        "k16_mix_scale_mean": 1.4936964511871338,
+        "k16_mix_shift_absmean": 0.490875780582428
+      },
+      {
+        "z": 120.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.35862731933594,
+        "max_abs_filter_diff": 339.72442626953125,
+        "rel_l2_filter_diff": 7.169283390045166,
+        "k16_mix_scale_mean": 1.4937310218811035,
+        "k16_mix_shift_absmean": 0.49092233180999756
+      },
+      {
+        "z": 121.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.36050415039062,
+        "max_abs_filter_diff": 339.7244873046875,
+        "rel_l2_filter_diff": 7.1694135665893555,
+        "k16_mix_scale_mean": 1.493764877319336,
+        "k16_mix_shift_absmean": 0.49096834659576416
+      },
+      {
+        "z": 122.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.36235046386719,
+        "max_abs_filter_diff": 339.7244873046875,
+        "rel_l2_filter_diff": 7.169543743133545,
+        "k16_mix_scale_mean": 1.4937984943389893,
+        "k16_mix_shift_absmean": 0.491013765335083
+      },
+      {
+        "z": 123.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.36416625976562,
+        "max_abs_filter_diff": 339.72454833984375,
+        "rel_l2_filter_diff": 7.169671058654785,
+        "k16_mix_scale_mean": 1.4938316345214844,
+        "k16_mix_shift_absmean": 0.4910586178302765
+      },
+      {
+        "z": 124.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.365966796875,
+        "max_abs_filter_diff": 339.724609375,
+        "rel_l2_filter_diff": 7.169795513153076,
+        "k16_mix_scale_mean": 1.4938644170761108,
+        "k16_mix_shift_absmean": 0.4911029040813446
+      },
+      {
+        "z": 125.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.36775207519531,
+        "max_abs_filter_diff": 339.724609375,
+        "rel_l2_filter_diff": 7.169919967651367,
+        "k16_mix_scale_mean": 1.493896722793579,
+        "k16_mix_shift_absmean": 0.49114662408828735
+      },
+      {
+        "z": 126.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.3695068359375,
+        "max_abs_filter_diff": 339.72467041015625,
+        "rel_l2_filter_diff": 7.170040607452393,
+        "k16_mix_scale_mean": 1.4939286708831787,
+        "k16_mix_shift_absmean": 0.4911898374557495
+      },
+      {
+        "z": 127.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.37123107910156,
+        "max_abs_filter_diff": 339.72467041015625,
+        "rel_l2_filter_diff": 7.170163631439209,
+        "k16_mix_scale_mean": 1.4939601421356201,
+        "k16_mix_shift_absmean": 0.4912325441837311
+      },
+      {
+        "z": 128.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.37294006347656,
+        "max_abs_filter_diff": 339.7247314453125,
+        "rel_l2_filter_diff": 7.170283317565918,
+        "k16_mix_scale_mean": 1.4939913749694824,
+        "k16_mix_shift_absmean": 0.4912746846675873
+      },
+      {
+        "z": 129.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.3746337890625,
+        "max_abs_filter_diff": 339.7247314453125,
+        "rel_l2_filter_diff": 7.1703996658325195,
+        "k16_mix_scale_mean": 1.4940221309661865,
+        "k16_mix_shift_absmean": 0.4913163185119629
+      },
+      {
+        "z": 130.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.37629699707031,
+        "max_abs_filter_diff": 339.72479248046875,
+        "rel_l2_filter_diff": 7.170517444610596,
+        "k16_mix_scale_mean": 1.4940524101257324,
+        "k16_mix_shift_absmean": 0.4913574159145355
+      },
+      {
+        "z": 131.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.37794494628906,
+        "max_abs_filter_diff": 339.72479248046875,
+        "rel_l2_filter_diff": 7.170630931854248,
+        "k16_mix_scale_mean": 1.4940822124481201,
+        "k16_mix_shift_absmean": 0.49139803647994995
+      },
+      {
+        "z": 132.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.37957000732422,
+        "max_abs_filter_diff": 339.72479248046875,
+        "rel_l2_filter_diff": 7.170743465423584,
+        "k16_mix_scale_mean": 1.4941120147705078,
+        "k16_mix_shift_absmean": 0.4914381504058838
+      },
+      {
+        "z": 133.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.38117980957031,
+        "max_abs_filter_diff": 339.724853515625,
+        "rel_l2_filter_diff": 7.1708550453186035,
+        "k16_mix_scale_mean": 1.4941411018371582,
+        "k16_mix_shift_absmean": 0.49147775769233704
+      },
+      {
+        "z": 134.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.38276672363281,
+        "max_abs_filter_diff": 339.724853515625,
+        "rel_l2_filter_diff": 7.170966625213623,
+        "k16_mix_scale_mean": 1.4941699504852295,
+        "k16_mix_shift_absmean": 0.49151694774627686
+      },
+      {
+        "z": 135.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.38433074951172,
+        "max_abs_filter_diff": 339.72491455078125,
+        "rel_l2_filter_diff": 7.17107629776001,
+        "k16_mix_scale_mean": 1.4941984415054321,
+        "k16_mix_shift_absmean": 0.4915556013584137
+      },
+      {
+        "z": 136.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.38587951660156,
+        "max_abs_filter_diff": 339.72491455078125,
+        "rel_l2_filter_diff": 7.171181678771973,
+        "k16_mix_scale_mean": 1.4942264556884766,
+        "k16_mix_shift_absmean": 0.4915938079357147
+      },
+      {
+        "z": 137.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.38741302490234,
+        "max_abs_filter_diff": 339.72491455078125,
+        "rel_l2_filter_diff": 7.171289443969727,
+        "k16_mix_scale_mean": 1.4942543506622314,
+        "k16_mix_shift_absmean": 0.49163153767585754
+      },
+      {
+        "z": 138.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.38890838623047,
+        "max_abs_filter_diff": 339.7249755859375,
+        "rel_l2_filter_diff": 7.171393871307373,
+        "k16_mix_scale_mean": 1.4942816495895386,
+        "k16_mix_shift_absmean": 0.49166882038116455
+      },
+      {
+        "z": 139.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.39041137695312,
+        "max_abs_filter_diff": 339.7249755859375,
+        "rel_l2_filter_diff": 7.171497821807861,
+        "k16_mix_scale_mean": 1.4943088293075562,
+        "k16_mix_shift_absmean": 0.49170568585395813
+      },
+      {
+        "z": 140.0,
+        "alpha_k8": 7.3329901695251465,
+        "alpha_k16": 16.659759521484375,
+        "alpha_ratio_k16_over_k8": 2.271891702612659,
+        "eff_absmean_k8": 9.485893249511719,
+        "eff_absmean_k16": 72.39187622070312,
+        "max_abs_filter_diff": 339.72503662109375,
+        "rel_l2_filter_diff": 7.171600341796875,
+        "k16_mix_scale_mean": 1.494335412979126,
+        "k16_mix_shift_absmean": 0.4917421042919159
+      }
+    ],
+    "max_rel_l2_filter_diff_over_z": 7.171600341796875,
+    "mean_rel_l2_filter_diff_over_z": 7.169161877981046,
+    "alpha_ratio_range": [
+      2.271891702612659,
+      2.271891702612659
+    ],
+    "identity_init_reference_absmean": 0.01
+  },
+  "noop_mechanism": {
+    "source": "data/unrolled_noop_probe.json（本轮，逐行复刻 stage1_eval/eval_arch_zscan 口径，100 图 × z=120，m3 / arm_on / arm_off 三前向）",
+    "harness_fidelity_gates": {
+      "gate1_reproduces_nearscan": {
+        "m3_gap_db": 1.974329499887517e-08,
+        "k8_gap_db": 1.7980106292725395e-09,
+        "k16_gap_db": 1.4713421592205123e-09,
+        "m3_reference_used": "nearscan_bank_m3_blue（真 m3）",
+        "m3_gap_vs_MISLABELED_arm_db": -4.631694312027067,
+        "mislabel_evidence": "现跑 m3 与错标臂差 -4.63 dB、与真 m3 冷条扫描差 2.0e-08 dB ⇒ 那 4.63 dB 是**基线错标**，不是复刻误差",
+        "pass": true
+      },
+      "gate2_arm_off_equals_m3": {
+        "k8_off_minus_m3_db": 3.91542851474469e-08,
+        "k16_off_minus_m3_db": 5.507770239887577e-09,
+        "pass": true
+      }
+    },
+    "per_arm": {
+      "unrolled_k8": {
+        "z": 120.0,
+        "alpha_last": 7.3329901695251465,
+        "alpha_init": 0.01,
+        "alpha_runaway_factor": 733.2990169525146,
+        "dphi_rms_rad": 4.4989886887378817e-05,
+        "dphi_rms_in_2pi_units": 7.160362887271584e-06,
+        "dphi_rms_noflip_rad": 1.3843402075508493e-06,
+        "dphi_rms_noflip_in_2pi_units": 2.20324586952578e-07,
+        "dphi_rms_median_rad": 1.3500630871021713e-06,
+        "branchcut_flips": {
+          "branchcut_flip_pixels_total": 2,
+          "branchcut_flip_pixels_max_in_one_img": 1,
+          "imgs_with_any_flip": 2
+        },
+        "dphi_absmax_rad": 6.283185958862305,
+        "psnr_on_minus_off_db": 3.066885615687909e-05,
+        "psnr_on_minus_m3_db": 3.0708010442026534e-05,
+        "psnr_off_minus_m3_db": 3.91542851474469e-08,
+        "alpha_needed_for_1rad_step": 162991.9672365813,
+        "alpha_needed_for_1rad_step_robust": 5297101.1963154245,
+        "shortfall_factor_vs_runaway": 22227.217474523895,
+        "shortfall_factor_vs_runaway_robust": 722365.7844693991,
+        "adam_drift_per_step_observed": 0.0010170819679896038,
+        "steps_needed_to_reach_that_alpha": 160247295.0814105,
+        "epochs_needed_at_600_steps": 267078.82513568416,
+        "epochs_needed_at_600_steps_robust": 8680214.623861073,
+        "epochs_actually_run": 12
+      },
+      "unrolledX_k16": {
+        "z": 120.0,
+        "alpha_last": 16.659759521484375,
+        "alpha_init": 0.01,
+        "alpha_runaway_factor": 1665.9759521484375,
+        "dphi_rms_rad": 5.5064199113985526e-05,
+        "dphi_rms_in_2pi_units": 8.763739476387161e-06,
+        "dphi_rms_noflip_rad": 1.1649296302493895e-05,
+        "dphi_rms_noflip_in_2pi_units": 1.8540430900840426e-06,
+        "dphi_rms_median_rad": 1.1399702088965569e-05,
+        "branchcut_flips": {
+          "branchcut_flip_pixels_total": 2,
+          "branchcut_flip_pixels_max_in_one_img": 1,
+          "imgs_with_any_flip": 2
+        },
+        "dphi_absmax_rad": 6.283182144165039,
+        "psnr_on_minus_off_db": 0.00026528596205110944,
+        "psnr_on_minus_m3_db": 0.0002652914698213493,
+        "psnr_off_minus_m3_db": 5.507770239887577e-09,
+        "alpha_needed_for_1rad_step": 302551.5632579687,
+        "alpha_needed_for_1rad_step_robust": 1430108.6596894127,
+        "shortfall_factor_vs_runaway": 18160.62007784681,
+        "shortfall_factor_vs_runaway_robust": 85842.095010144,
+        "adam_drift_per_step_observed": 0.0011562333001030815,
+        "steps_needed_to_reach_that_alpha": 261655587.5630596,
+        "epochs_needed_at_600_steps": 436092.64593843266,
+        "epochs_needed_at_600_steps_robust": 2061423.6472322014,
+        "epochs_actually_run": 24
+      }
+    },
+    "saturation_hypothesis": {
+      "source": "data/unrolled_saturation_probe.json（2026-10-07 21:40 修订版重跑：已换成 nearscan 目标口径 + 真 m3 闸门）",
+      "saturated": false,
+      "mean_dphi_rms_rad": {
+        "unrolled_k8": 1.4789602952684315e-06,
+        "unrolledX_k16": 1.2136551333696843e-05
+      },
+      "mean_frac_pixels_abs_dphi_gt_2pi": {
+        "unrolled_k8": 0.0,
+        "unrolledX_k16": 0.0
+      },
+      "mean_frac_pixels_abs_dphi_gt_pi": {
+        "unrolled_k8": 0.0,
+        "unrolledX_k16": 0.0
+      },
+      "mean_wrapped_over_raw_rms": {
+        "unrolled_k8": 1.058839386083521,
+        "unrolledX_k16": 1.0007039819526176
+      },
+      "pipeline_gate": [
+        {
+          "z": 100.0,
+          "probe_refine_off_k8": 5.709985793102427,
+          "m3_scan_100img": 5.5082111238644185,
+          "gap_db": 0.20177466923800846
+        },
+        {
+          "z": 120.0,
+          "probe_refine_off_k8": 12.003328637924923,
+          "m3_scan_100img": 12.192334389257521,
+          "gap_db": -0.18900575133259778
+        },
+        {
+          "z": 140.0,
+          "probe_refine_off_k8": 29.617315343296998,
+          "m3_scan_100img": 29.130317050642653,
+          "gap_db": 0.486998292654345
+        }
+      ],
+      "pipeline_gate_max_abs_gap_db": 0.486998292654345,
+      "pipeline_gate_pass": true,
+      "status": "否掉：|Δφ| ~1e-6–1e-5 rad，0% 像素越过 π（更别说 2π），卷绕比 ≈1 ⇒ 不存在饱和地板",
+      "caveat": "上一版该探针用 RGBHolographyDataset 目标（PIL 通道序 + 无 srgb_to_lin），绝对 PSNR 与 nearscan 不同源、其口径闸门必然失败；已重跑为 nearscan 口径，闸门按真 m3（nearscan_bank_m3_blue，z120=12.1923）通过。「无卷绕」这一判据与目标口径无关，两版都成立"
+    },
+    "dphi_measurement_caveat": {
+      "issue": "两个探针的全像素 rms|Δφ| 差 30.4×（noop 100 图 4.499e-05 vs saturation 3 图 1.479e-06 rad），不是矛盾",
+      "cause": "backbone 输出 = atan2(im,re)（ccnn_cgh_cond_minexp.py:141）⇒ 相位带 ±π 分支割。refine_off / refine_on 是两次独立前向，cuFFT 舍入差会把割线附近的像素翻到另一侧，产生 |Δφ| ≈ 2π 的**假更新**",
+      "fingerprint": "noop 探针 dphi_absmax = 6.2831860 (k8) / 6.2831821 (k16) rad，两者都 ≈2π=6.2831853，而全像素 rms 只有 4.50e-05 ⇒ 极少数像素贡献了几乎全部能量（翻侧像素总数 2 / 2，见 100 图 × 8.3M 像素）",
+      "fix": "noop 探针已加 robust 读数（剔除 |Δφ|>π 的像素）：rms_noflip 与 saturation 探针同量级（1.384e-06 vs 1.479e-06）；本审计的 alpha/epoch 外推一律用 robust 值",
+      "effect_on_verdict": "无——两个读数都 ≪ 2π，no-op 判决与口径无关；但用全像素均值会把「还差多少倍」低估约 30 倍（偏乐观），故必须换"
+    },
+    "scale_degeneracy_hypothesis": {
+      "status": "否掉：两臂最后一步有效滤波 rel L2 差 7.17（不是同一个函数），却给出 2.35e-04 dB 的相同输出",
+      "resolution": "因为两臂**都等于零函数**：任何量级在 1e-5 rad 以下的更新都被 4K 重建的浮点噪声淹没，所以「不同的算符 ⇒ 相同的 PSNR」不需要尺度退化来解释"
+    },
+    "reading": "内层 loss = mean over 2160×3840 像素 ⇒ |∂L/∂φ| = O(1/N)；谱梯度步 Δφ = alpha·P(g) 于是只有 1.4e-06–1.2e-05 rad 量级（robust 读数），比 2π 小 6 个数量级。训练把 alpha 推到 733×/1666× 初值，仍差 7.2e+05×/8.6e+04×；而 Adam 的每步位移 ~lr 与梯度尺度无关，所以要走到能用的步长需要 8.7e+06–2.1e+06 个 epoch（按 12 ep 实跑量的 8.6e+04 倍）。⇒ 展开臂的评测输出**逐位等于冻结 m3**，判据④的「惰性」比原表述更强：不是「150× 预算只改变 2.3e-04 dB」，而是「整个 K 步展开在部署时等于没接」。"
+  },
+  "baseline_m3": {
+    "epochs": 12,
+    "valid_first": 0.002201813725858099,
+    "valid_best": 0.00098416101946323,
+    "valid_last": 0.0013417571857442252,
+    "valid_rel_drift_first_to_last": 0.3906127616579778,
+    "train_loss_first": -4.794400645097097,
+    "train_loss_last": -4.256765099267165
+  },
+  "start_equivalence_prereg": {
+    "prereg_text": "docs/05（二十七次）：epoch 0 的 valid loss 应与冻结 m3 同配方基线同水平（±20% 内）",
+    "epoch0_valid_unrolledX": 0.0016787577986380913,
+    "ratio_vs_m3_best": 1.7057755442841056,
+    "ratio_vs_m3_epoch0": 0.762443152625838,
+    "within_20pct_of_m3_best": false,
+    "within_20pct_of_m3_epoch0": false,
+    "COMPARISON_VALID": false,
+    "note": "**撤回**：m3 与展X 的 valid 不是同一个量（见 recipe_mismatch），故 +70.6% / −23.8% 两个读数都不能用来判 VOID。正确的起步等价读数见 data/unrolled_startequiv_probe.json：同配方下 refine_on@init / refine_off = 1.000000 ⇒ 起步等价其实**成立**，这条预登记自检是**写法缺陷**（拿两个配方互比），不是臂的缺陷。"
+  },
+  "recipe_mismatch": {
+    "source": "data/unrolled_startequiv_probe.json (analyze/unrolled_startequiv_probe.py)",
+    "m3_valid_recipe": "conditional_asm_exp/train_colorcond.py:197-198,308 — run_m3_seeds.sh 不传 --rgb-channels ⇒ HolographyDataset（loadimage channel=2；cv2 **BGR** 序 ⇒ 实际是**红**通道，见 channel_semantics）且 target_wl = target_amp（不切通道）",
+    "channel_semantics": {
+      "method": "不 resize 的逐位平面比对（cv2.imread 的 BGR 三平面 vs PIL RGB 三平面）",
+      "code_refs": {
+        "cv2_path": "conditional_asm_exp/release/conditional_asm_cgh/utils/tools.py:59-61,73-74",
+        "pil_path": "conditional_asm_exp/train_colorcond.py:57-63 (rgb_channel_of), 66+ (RGBHolographyDataset)"
+      },
+      "per_image": [
+        {
+          "img": "0801",
+          "found": true,
+          "shape": [
+            1356,
+            2040,
+            3
+          ],
+          "same_shape": true,
+          "exact_plane_matches": [
+            "cv2_ch0==PIL_B",
+            "cv2_ch1==PIL_G",
+            "cv2_ch2==PIL_R"
+          ],
+          "cv2_ch2_is": "R"
+        },
+        {
+          "img": "0802",
+          "found": true,
+          "shape": [
+            1356,
+            2040,
+            3
+          ],
+          "same_shape": true,
+          "exact_plane_matches": [
+            "cv2_ch0==PIL_B",
+            "cv2_ch1==PIL_G",
+            "cv2_ch2==PIL_R"
+          ],
+          "cv2_ch2_is": "R"
+        },
+        {
+          "img": "0803",
+          "found": true,
+          "shape": [
+            1536,
+            2040,
+            3
+          ],
+          "same_shape": true,
+          "exact_plane_matches": [
+            "cv2_ch0==PIL_B",
+            "cv2_ch1==PIL_G",
+            "cv2_ch2==PIL_R"
+          ],
+          "cv2_ch2_is": "R"
+        }
+      ],
+      "cv2_ch2_physical_channel": [
+        "R"
+      ],
+      "conclusion": "cv2 ch0=B、ch1=G、ch2=**R**；PIL index 0=R、1=G、2=**B** ⇒ `loadimage(channel=2)` = **红**通道，`RGBHolographyDataset[i][2:3]` = **蓝**通道。两者不是同一个量，startequiv 探针的身份预登记被实测否掉是**正确的**结果",
+      "consequence_for_recipe_gap": "m3 的 valid = 「**红**通道目标 × 3 个波长 × 3 个 z」（且 `:308` 不切通道）；展X 的 valid = 「逐波长各自通道目标（PIL RGB）× 3 z」。⇒ 配方差有**两个**独立来源：① 通道选择（三档全用红 vs 逐波长各自通道）；② 加载/gamma 管线（cv2 resize + srgb_to_lin vs PIL resize + 逐通道 gamma）。证据：638 nm 这一档两边物理上同为红通道，B/A 仍有 1.8165 ⇒ 那是纯管线差"
+    },
+    "identity_prereg_of_startequiv_was_REFUTED": {
+      "prereg": "HolographyDataset[i] (loadimage channel=2 + sqrt) 应逐位等于 RGBHolographyDataset[i][2:3]（蓝通道）",
+      "measured": {
+        "prereg": "HolographyDataset[i] (loadimage channel=2 + sqrt) 应逐位等于 RGBHolographyDataset[i][2:3]（蓝通道）",
+        "bitwise_identical_on_blue_channel": false,
+        "max_abs_diff_blue": 0.9910855293273926
+      },
+      "status": "否掉（这是**正确**的结果）：预登记假设两边 index 2 都是蓝通道，实测 cv2 ch2 = 红、PIL index 2 = 蓝 ⇒ 不是同一个物理通道",
+      "why_it_matters": "它把「两个 valid 不可比」的理由从一条（不切通道）加强成两条（通道选择 + 加载/gamma 管线），并使 638 nm 档的 B/A=1.8165（两边物理上同为红通道）成为纯管线差的独立证据"
+    },
+    "unrolled_valid_recipe": "code/train_unrolled.py:111,189 — 无条件 RGBHolographyDataset + rgb_channel_of(wl) 逐波长切通道",
+    "A_m3_recipe_refine_off": 0.0009841610177385586,
+    "B_unrolled_recipe_refine_off": 0.0016787578505938184,
+    "C_unrolled_recipe_refine_on_init": 0.0016787577890446065,
+    "per_wavelength_B_over_A": {
+      "0.00045": 1.5440535114101779,
+      "0.000532": 1.721308299117321,
+      "0.000638": 1.8164694436655682
+    },
+    "harness_gate_A_vs_m3_history_valid_best": {
+      "probe": 0.0009841610177385586,
+      "history": 0.00098416101946323,
+      "rel_gap": 1.7524280781771624e-09
+    },
+    "harness_gate_C_vs_unrolledX_epoch0": {
+      "probe": 0.0016787577890446065,
+      "history": 0.0016787577986380913,
+      "rel_gap": 5.714633086717081e-09
+    },
+    "pure_recipe_gap_B_over_A": 1.7057756000652515,
+    "pure_start_gap_C_over_B": 0.9999999633364562,
+    "targets_differ_bitwise_on_blue": {
+      "prereg": "HolographyDataset[i] (loadimage channel=2 + sqrt) 应逐位等于 RGBHolographyDataset[i][2:3]（蓝通道）",
+      "bitwise_identical_on_blue_channel": false,
+      "max_abs_diff_blue": 0.9910855293273926
+    },
+    "decomposition_of_the_70pct": "70.6 个百分点来自配方（同权重、同 refine_off，只换数据集/切通道），-0.0 个百分点来自 K 步恒等预条件 ⇒ 后者是**精确零**"
+  },
+  "causal_confirmation": {
+    "source": "data/unrolled_gradflow_probe.json (analyze/unrolled_gradflow_probe.py)",
+    "gate_replica_faithful": {
+      "prereg": "复刻(mode=detach) 与 UnrolledRefineModel 的相位差必须 ①≤16× 「同类两实例」的 float32/cuFFT 噪声地板，且 ②在重建幅度上等价于 ≥120 dB 的一致（逐位比较对跨实例 cuFFT plan 过严，K 步链上 roundoff 会累积）",
+      "bitwise_identical": false,
+      "phase_max_abs_diff_replica_rad": 1.1920928955078125e-06,
+      "phase_max_abs_diff_same_class_noise_floor_rad": 1.430511474609375e-06,
+      "ratio_replica_over_noise_floor": 0.8333333333333334,
+      "recon_agreement_replica_db": 157.27922335531548,
+      "recon_agreement_noise_floor_db": 157.25778494271526,
+      "tolerance": {
+        "ratio": 16.0,
+        "recon_db": 120.0
+      },
+      "pass": true,
+      "note": "max|dφ| ~1e-6 rad = 相位量级 π 上的数个 float32 ULP，经 K 步 FFT 链累积；对重建幅度的影响见 recon_agreement_*_db"
+    },
+    "backbone_params_total": 85588,
+    "backbone_nonzero_grad_params": {
+      "8": 0,
+      "16": 0
+    },
+    "backbone_nonzero_grad_params_if_fixed": {
+      "8": 25463,
+      "16": 25463
+    },
+    "backbone_grad_l2": {
+      "detach": 0.0,
+      "through": 0.021114265405931105
+    },
+    "precond_steps_with_nonzero_w_grad": {
+      "detach": {
+        "8": 1,
+        "16": 1
+      },
+      "through": {
+        "8": 8,
+        "16": 16
+      }
+    },
+    "peak_mem_gib_full_bptt_4k": {
+      "K8_detach": 2.740744113922119,
+      "K8_through": 7.459140777587891,
+      "K16_detach": 2.7515764236450195,
+      "K16_through": 12.470001697540283
+    },
+    "precond_perturbation_under_detach": {
+      "why": "detach 模式下只有 w[K-1] 有梯度，但 w[0] 仍在前向的数值轨迹上（phi.detach() 只切梯度、不切数值）。审计里引用这条时必须有一个可复算的读数，不能手抄。",
+      "eps": 0.001,
+      "per_K": {
+        "8": {
+          "K": 8,
+          "mode": "detach",
+          "eps_on_w0_real": 0.001,
+          "dphi_max_abs_rad": 9.5367431640625e-07,
+          "dphi_rms_rad": 4.296346389764949e-08,
+          "dphi_nonzero_frac": 0.18497781455516815,
+          "loss_mse_before": 0.0003820206911768764,
+          "loss_mse_after": 0.0003820206911768764,
+          "loss_rel_change": 0.0,
+          "recon_agreement_db": 141.79426116429215
+        },
+        "16": {
+          "K": 16,
+          "mode": "detach",
+          "eps_on_w0_real": 0.001,
+          "dphi_max_abs_rad": 9.5367431640625e-07,
+          "dphi_rms_rad": 4.305476863919466e-08,
+          "dphi_nonzero_frac": 0.18498878180980682,
+          "loss_mse_before": 0.0003820206329692155,
+          "loss_mse_after": 0.00038202066207304597,
+          "loss_rel_change": 7.618392292198256e-08,
+          "recon_agreement_db": 141.43160613154436
+        }
+      }
+    },
+    "reading": "现状代码下 backbone 实收梯度**精确为零**（0/85,588，|g|=0.000e+00）、预条件只有 1/K 步有梯度；把两处 phi.detach() 去掉 + create_graph=True 后变成 25463/85,588 与 K/K ⇒ 判据①②由「后果」升级为「因果」，且 4K 全 BPTT 只需 7.5/12.5 GiB（卡O 不需要截断 BPTT）"
+  },
+  "verdict": {
+    "backbone_bitwise_identical_to_warmstart": true,
+    "only_last_step_off_init": true,
+    "escalation_inert_max_db": 0.0002345801900265343,
+    "arm_vs_TRUE_m3_max_db": 3.069006515765693e-05,
+    "arm_vs_MISLABELED_m3_max_db_RETRACTED": {
+      "value": 6.387730291451856,
+      "status": "作废：基线 nearscan_m3_blue 是错标臂（实为 a3 家族），上一版据此写的「两臂比 m3 差 4.63 dB ⇒ 未训练好的扰动在恶化输出」不成立",
+      "corrected_reading": "两臂与**真** m3 的差 ≤3.07e-05 dB ⇒ 展开臂在部署时**逐位等于冻结 m3**，既没变好也没变坏"
+    },
+    "valid_rel_drift": {
+      "unrolled_k8": 4.0600220777794e-06,
+      "unrolledX_k16": 3.547194752330565e-05
+    },
+    "m3_valid_rel_swing_RETRACTED_not_same_recipe": {
+      "value_if_computed_anyway": 0.5530225795646363,
+      "retracted_because": "m3 的 valid 走 HolographyDataset（cv2 BGR ch2 = **红**通道、不切通道），展X 走 RGBHolographyDataset（逐波长切通道）⇒ 不是「同配方同 valid」，这个 55% 摆动不能用来衬托两臂的 4e-05 漂移"
+    },
+    "start_equivalence_prereg_FAILED_RETRACTED": {
+      "original_claim": "两种读法都出界 ⇒ 当时就该判 VOID",
+      "status": "撤回",
+      "corrected_reading": "同配方下 refine_on@init / refine_off = 1.000000 ⇒ 起步等价成立；出界的 +70.6% 全部来自配方差（B/A = 1.706）",
+      "source": "data/unrolled_startequiv_probe.json"
+    },
+    "claimed_vs_effective_params": {
+      "unrolled_k8": {
+        "claimed_in_log": 4104,
+        "log_line": "trainable params: 4,104 (precond only; backbone frozen)",
+        "backbone_params": 85588,
+        "backbone_moved": 0,
+        "precond_total": 4104,
+        "precond_moved": 513,
+        "condmix_params": 0,
+        "effectively_moved": 513
+      },
+      "unrolledX_k16": {
+        "claimed_in_log": 626532,
+        "log_line": "trainable params: 626,532 (joint backbone+precond; cond_precond=True)",
+        "backbone_params": 85588,
+        "backbone_moved": 0,
+        "precond_total": 8208,
+        "precond_moved": 513,
+        "condmix_params": 532736,
+        "effectively_moved": 533249
+      }
+    },
+    "alpha_last_step": {
+      "unrolled_k8": 7.3329901695251465,
+      "unrolledX_k16": 16.659759521484375
+    },
+    "audit_gates": {
+      "g1_backbone_bitwise_identical_to_warmstart": {
+        "n_bitwise_identical": 126,
+        "n_backbone_keys": 126,
+        "max_abs_diff": 0.0,
+        "pass": true
+      },
+      "g2_only_last_precond_step_off_init": {
+        "pass": true
+      },
+      "g3_deploy_output_equals_frozen_m3": {
+        "max_abs_k8_minus_m3_db": 3.069006515765693e-05,
+        "max_abs_k16_minus_m3_db": 0.00026527025518419123,
+        "threshold_db": 0.001,
+        "pass": true
+      },
+      "g4_escalation_150x_budget_inert": {
+        "max_abs_k16_minus_k8_db": 0.0002345801900265343,
+        "threshold_db": 0.001,
+        "pass": true
+      }
+    },
+    "void_verdict_pass": true,
+    "conclusion": "两臂实现层 VOID（判据①–③ 只用臂内数据、自足；④⑤ 是本轮加强/新增的跨臂核对；⑥ 是撤回的原判据）：① backbone 126/126 键（171,176 个参数）逐位等于 m3 warm start，max|d|=0.0e+00 ⇒ `--unfreeze` 收到零梯度、「解冻」从未发生；**因果已实测**：现状代码下 backbone 非零梯度参数 K8 = 0/85,588、K16 = 0/85,588，|g|₂=0.0e+00；去掉两处 phi.detach() 后变成 K8 = 25463/85,588、K16 = 25463/85,588、|g|₂=2.11e-02；② 预条件是确定性初值（w=1+0j、alpha=0.01），实测只有**最后一步**离开初值（alpha[K-1] 跑到 7.333 / 16.660），即 4,104 个预条件参数里只有 513 个动过（K=16 臂同：513/8,208）⇒ K 步展开**退化成冻结 m3 本身**（前 K-1 步不可训练；最后一步虽然 alpha 跑到 733×/1666× 初值，但因内层是 mean MSE、位移仅 1.4e-06 rad 量级，数值上同样是惰性的，见⑤）——「步长失控」只描述参数值，不描述输出效应；**因果已实测**：有 w 梯度的步数 detach 下 K8 = 1/8 步、K16 = 1/16 步（只有最后一步），through 下 K8 = 8/8、K16 = 16/16（全步）；③ 臂内 valid 相对漂移 ≤3.55e-05（12 ep 4.06e-06 / 24 ep 3.55e-05）⇒ 训练过程本身没有学到东西（此判据只用臂内数据，不需要 m3 对照）；④ 日志声称可训练参数 4,104→626,532（150×）+ 解冻 + 条件化预条件，实测 nearscan 输出只变 2.35e-04 dB ⇒ 「加预算重抽」这个对比没有发生。**本轮把④加强并纠错**：与**真** m3（`nearscan_bank_m3_blue`，同权同口径）比，41 个 z 上 k8 差 ≤3.07e-05 dB、k16 差 ≤2.65e-04 dB，而 refine_off 与 m3 只差 3.9e-08 / 5.5e-09 dB（逐位）⇒ **展开臂在部署时就是冻结 m3**，既没变好也没变坏。上一版写的「比 m3 差 4.63 dB、是未训练好的扰动在恶化输出」**作废**：那个基线 `nearscan_m3_blue` 是 2026-09-24 的**错标臂**（实为 a3 家族，与 `nearscan_a3_rev_m3_blue` 差 0.29 dB，docs/05:1035 早已记录该错标，本轮审计没查到就用了）。⑤ **惰性的真机制（本轮新增）**：内层 loss 是 2160×3840 像素上的 mean MSE ⇒ |∂L/∂φ| = O(1/N) ≈ 1e-8，谱梯度步 rms|Δφ| 只有 1.38e-06 rad（k8）/ 1.16e-05 rad（k16），即 2.2e-07×2π——比一个周期小 6–7 个数量级，**既不是 (alpha,w) 尺度退化**（两臂有效滤波 rel L2 差 7.17）**也不是 2π 饱和**（0% 像素越过 π、卷绕比 ≈1，`unrolled_saturation_probe.json` 修订版重跑后闸门已过、仍判否）。注：全像素 rms 读 4.50e-05 / 5.51e-05 rad，被 backbone `atan2` 分支割的翻侧像素抬高（absmax ≈ 2π 是指纹，2 / 2 张图中招），外推一律用 robust 值。要让 rms|Δφ| 到 1 rad 需 alpha ≈ 5.30e+06，比已经失控的 7.33 还差 7.2e+05×；按实测 Adam 漂移 1.02e-03/step 要 8.68e+06 个 epoch（实跑 12）⇒ **这个参数化在任何现实预算下都到不了能用的步长**。⇒ 卡O 的第二道闸门不是「alpha 有界化」（那会把它钉死在 no-op 上），而是**步长重标定**：内层改 sum loss、或 g 归一、或 alpha 走 exp 参数化。⑥ **原判据⑤撤回**：预登记的「起步等价 ±20%」比较跨了两个不同源的 valid 配方（m3 = HolographyDataset，cv2 BGR ch2 = 红通道、三档共用且不切通道；展X = RGBHolographyDataset，PIL RGB 序逐波长切通道），实测纯配方差 B/A = 1.706、纯起步差 C/B = 1.000000 ⇒ 起步等价其实**精确成立**，出界的 70.6% 全是配方差；该自检是**预登记写法缺陷**，不是臂的缺陷。结论不变但依据收窄：C12「展开臂」/ C14「展X 臂」的**范式级判决不成立**，「摊还优化器 / 解冻 backbone」这一支实际从未被检验。附带定价（卡O）：4K 全 BPTT 峰值显存 K8=7.46 GiB / K16=12.47 GiB ⇒ 修复后重训**不需要**截断 BPTT。"
+  }
+}

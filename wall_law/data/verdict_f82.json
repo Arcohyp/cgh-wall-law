@@ -1,0 +1,47 @@
+{
+  "tag": "verdict_f82",
+  "card": "82nd",
+  "date": "2026-12-03",
+  "main1": {
+    "ratios_fa_over_sgwn": {
+      "z100": 3.1322915987544064,
+      "z150": 3.2012226711549747
+    },
+    "min_ratio": 3.1322915987544064,
+    "bucket": "sgwn_faster"
+  },
+  "main2": {
+    "params_fa": 85588,
+    "params_sgwn": 1968,
+    "ratio": 0.022993877646399027,
+    "bucket": "small_model_confirmed"
+  },
+  "main3": {
+    "official_encoder_ms": 17.035,
+    "our_net_only_mean_ms": 15.502071380615234,
+    "rel_dev": 0.08998700436658442,
+    "bucket": "official_speed_reproducible"
+  },
+  "f81_reference": {
+    "f81_forward_ms": {
+      "z100": {
+        "mean_ms": 62.77199172973633,
+        "std_ms": 0.8372308611869812,
+        "min_ms": 61.62071228027344,
+        "max_ms": 64.46409606933594,
+        "n": 10,
+        "warmup": 3
+      },
+      "z150": {
+        "mean_ms": 62.47608184814453,
+        "std_ms": 0.9039335250854492,
+        "min_ms": 60.932395935058594,
+        "max_ms": 63.80605697631836,
+        "n": 10,
+        "warmup": 3
+      }
+    },
+    "f81_params": 85588
+  },
+  "source": "bench_h2h_speed.json"
+}

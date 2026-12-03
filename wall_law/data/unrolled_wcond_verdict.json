@@ -1,0 +1,474 @@
+{
+  "config": {
+    "device_id": 0,
+    "n": 2160,
+    "m": 3840,
+    "pitch": 0.0036,
+    "wl": 0.00045,
+    "g3_imgs": 3,
+    "g3_zs": [
+      120.0,
+      150.0
+    ],
+    "output": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/data/unrolled_wcond_verdict.json",
+    "fig": "/mnt/sda/<USER>/hologram_task/expanded_work/qcond_wall_avoidance/figures/fig_unrolledP.png"
+  },
+  "provenance": {
+    "arms": {
+      "P0": "experiments/unrolledP0_s42",
+      "P1": "experiments/unrolledP1_s42"
+    },
+    "scans": {
+      "P0": "experiments/nearscan_unrolledP0_blue/eval_results.json",
+      "P1": "experiments/nearscan_unrolledP1_blue/eval_results.json"
+    },
+    "speeds": {
+      "P0": "data/unrolledP0_speed.json",
+      "P1": "data/unrolledP1_speed.json"
+    },
+    "lattice_refs": [
+      "experiments/nearscan_unrolledO3_blue/eval_results.json",
+      "experiments/nearscan_unrolledO3_guard150_blue/eval_results.json",
+      "experiments/nearscan_unrolledU1_blue/eval_results.json"
+    ],
+    "bank_envelope": "data/bank_envelope_big.json",
+    "joint_alloc_fallback": "data/joint_alloc_probe.json",
+    "relstep_oracle": "data/unrolled_relstep_preflight.json",
+    "m3": "experiments/nearscan_bank_m3_blue/eval_results.json",
+    "prereg": "docs/05_experiment_log.md 五十四次预登记（判据表逐字）"
+  },
+  "reference": {
+    "oracle_k8_db": {
+      "z100": 21.08,
+      "z110": 23.42,
+      "z120": 30.81,
+      "z150": 42.28
+    },
+    "bank_envelope_minimal": {
+      "z85": 27.95,
+      "z90": 32.55,
+      "z100": 28.33,
+      "z110": 28.49,
+      "z120": 28.64,
+      "z130": 28.6,
+      "z150": 32.17
+    },
+    "m3_at_anchors": {
+      "z85": 6.47,
+      "z90": 6.95,
+      "z100": 5.51,
+      "z110": 6.62,
+      "z120": 12.19,
+      "z130": 28.47,
+      "z150": 32.17
+    },
+    "lattice_z150": {
+      "O3": 38.98,
+      "U1": 38.82
+    }
+  },
+  "arms": {
+    "P0": {
+      "per_z_psnr": {
+        "z85": 24.97,
+        "z90": 28.43,
+        "z100": 23.4,
+        "z110": 26.4,
+        "z120": 35.99,
+        "z130": 40.11,
+        "z150": 39.71
+      },
+      "c1": {
+        "n_pass": 5,
+        "level": "不成立",
+        "per_image_below25_fraction": {
+          "z85": 0.52,
+          "z90": 0.07,
+          "z100": 0.82,
+          "z110": 0.29,
+          "z120": 0.0,
+          "z130": 0.0,
+          "z150": 0.0
+        }
+      },
+      "c2": {
+        "per_z_delta_db": {
+          "z85": -2.98,
+          "z90": -4.12,
+          "z100": -4.93,
+          "z110": -2.09,
+          "z120": 7.35,
+          "z130": 11.51,
+          "z150": 7.54
+        },
+        "level": "不成立"
+      },
+      "c3": {
+        "gating_regime_ms": 155.3,
+        "level": "成立",
+        "burst_mean_ms": 73.8,
+        "sustained_mean_ms": 155.3
+      },
+      "c4": {
+        "per_z_margin_db": {
+          "z100": 2.33,
+          "z110": 2.98,
+          "z120": 5.18,
+          "z150": -2.57
+        },
+        "n_beat": 3,
+        "level": "部分"
+      },
+      "c5": {
+        "guard_margin_db": 7.54,
+        "best_valid": 0.00013249970555383092,
+        "pass": true,
+        "level": "成立"
+      },
+      "g1p": true,
+      "g2p": true,
+      "best_valid": 0.00013249970555383092,
+      "d_bank": {
+        "85.0": -2.9810970180836094,
+        "90.0": -4.118226534078506,
+        "100.0": -4.929542058854288,
+        "110.0": -2.0867160768754047,
+        "120.0": 7.346991141951033,
+        "130.0": 11.511376755471709,
+        "150.0": 7.542316681178065
+      },
+      "m_or": {
+        "100.0": 2.3255059405218397,
+        "110.0": 2.982072603603889,
+        "120.0": 5.1845914431933195,
+        "150.0": -2.5706856610349575
+      },
+      "gate_ms": 155.3,
+      "g3": {
+        "arch_used": {
+          "K": 8,
+          "grad_mode": "through",
+          "step_norm": "unit_rms",
+          "alpha_init": 0.02,
+          "alpha_head": false
+        },
+        "z120": {
+          "rms_dphi_rad": 0.4037289619445801,
+          "rms_dphi_noflip_rad": 0.4037289619445801,
+          "branchcut_flips": 0
+        },
+        "z150": {
+          "rms_dphi_rad": 0.21835496028264365,
+          "rms_dphi_noflip_rad": 0.21817768613497415,
+          "branchcut_flips": 87
+        },
+        "rms_dphi_robust_max": 0.4037289619445801,
+        "max_abs_near_minus_m3_db": 23.797657053935797,
+        "pass": true,
+        "second_void_if_fail": true
+      },
+      "g3p": true,
+      "c6_pass": true,
+      "c6": {
+        "G1_identity": true,
+        "G2_start_descent": true,
+        "G3_noninert": true,
+        "pass": true,
+        "level": "成立"
+      },
+      "alpha_table": {
+        "alpha_head": false,
+        "note": "checkpoint has no alpha_head; table is void"
+      },
+      "mix_usage": {
+        "cond_precond": true,
+        "usage_l1_distance_from_identity": {
+          "z85": 0.278,
+          "z90": 0.2681,
+          "z100": 0.2553,
+          "z110": 0.2585,
+          "z120": 0.2733,
+          "z130": 0.2972,
+          "z150": 0.3534
+        },
+        "cross_z_spread_max_minus_min": 0.0981
+      }
+    },
+    "P1": {
+      "per_z_psnr": {
+        "z85": 23.56,
+        "z90": 27.0,
+        "z100": 21.96,
+        "z110": 25.09,
+        "z120": 35.75,
+        "z130": 40.74,
+        "z150": 39.42
+      },
+      "c1": {
+        "n_pass": 5,
+        "level": "不成立",
+        "per_image_below25_fraction": {
+          "z85": 0.8,
+          "z90": 0.16,
+          "z100": 0.92,
+          "z110": 0.53,
+          "z120": 0.0,
+          "z130": 0.0,
+          "z150": 0.0
+        }
+      },
+      "c2": {
+        "per_z_delta_db": {
+          "z85": -4.39,
+          "z90": -5.55,
+          "z100": -6.37,
+          "z110": -3.4,
+          "z120": 7.11,
+          "z130": 12.14,
+          "z150": 7.25
+        },
+        "level": "不成立"
+      },
+      "c3": {
+        "gating_regime_ms": 156.6,
+        "level": "成立",
+        "burst_mean_ms": 73.2,
+        "sustained_mean_ms": 156.6
+      },
+      "c4": {
+        "per_z_margin_db": {
+          "z100": 0.88,
+          "z110": 1.67,
+          "z120": 4.95,
+          "z150": -2.86
+        },
+        "n_beat": 3,
+        "level": "部分"
+      },
+      "c5": {
+        "guard_margin_db": 7.25,
+        "best_valid": 0.00014323163626007347,
+        "pass": true,
+        "level": "成立"
+      },
+      "g1p": true,
+      "g2p": true,
+      "best_valid": 0.00014323163626007347,
+      "d_bank": {
+        "85.0": -4.391581723746594,
+        "90.0": -5.551134380536151,
+        "100.0": -6.372266871908231,
+        "110.0": -3.3995567654760137,
+        "120.0": 7.110816689655902,
+        "130.0": 12.140369883915106,
+        "150.0": 7.249292546085684
+      },
+      "m_or": {
+        "100.0": 0.8827811274678972,
+        "110.0": 1.6692319150032802,
+        "120.0": 4.948416990898188,
+        "150.0": -2.8637097961273383
+      },
+      "gate_ms": 156.6,
+      "g3": {
+        "arch_used": {
+          "K": 8,
+          "grad_mode": "through",
+          "step_norm": "unit_rms",
+          "alpha_init": 0.02,
+          "alpha_head": true
+        },
+        "z120": {
+          "rms_dphi_rad": 0.39029546578725177,
+          "rms_dphi_noflip_rad": 0.39029546578725177,
+          "branchcut_flips": 0
+        },
+        "z150": {
+          "rms_dphi_rad": 0.16423829396565756,
+          "rms_dphi_noflip_rad": 0.16419892013072968,
+          "branchcut_flips": 24
+        },
+        "rms_dphi_robust_max": 0.39029546578725177,
+        "max_abs_near_minus_m3_db": 23.561482601640666,
+        "pass": true,
+        "second_void_if_fail": true
+      },
+      "g3p": true,
+      "c6_pass": true,
+      "c6": {
+        "G1_identity": true,
+        "G2_start_descent": true,
+        "G3_noninert": true,
+        "pass": true,
+        "level": "成立"
+      },
+      "alpha_table": {
+        "alpha_head": true,
+        "K": 8,
+        "alpha_table": {
+          "z85": [
+            0.16499,
+            0.1648,
+            0.151,
+            0.08092,
+            0.11741,
+            0.08733,
+            0.01966,
+            0.01061
+          ],
+          "z90": [
+            0.1653,
+            0.1651,
+            0.15137,
+            0.08111,
+            0.11777,
+            0.08774,
+            0.01954,
+            0.01047
+          ],
+          "z100": [
+            0.16587,
+            0.16565,
+            0.15204,
+            0.08145,
+            0.11845,
+            0.0885,
+            0.01929,
+            0.01019
+          ],
+          "z110": [
+            0.16638,
+            0.16615,
+            0.15265,
+            0.08173,
+            0.11905,
+            0.0892,
+            0.01906,
+            0.00993
+          ],
+          "z120": [
+            0.16686,
+            0.16661,
+            0.1532,
+            0.08195,
+            0.11958,
+            0.08982,
+            0.01882,
+            0.00967
+          ],
+          "z130": [
+            0.16728,
+            0.16702,
+            0.1537,
+            0.08212,
+            0.12004,
+            0.09039,
+            0.01859,
+            0.00944
+          ],
+          "z150": [
+            0.16802,
+            0.16774,
+            0.15454,
+            0.0823,
+            0.12077,
+            0.09133,
+            0.01815,
+            0.00899
+          ]
+        },
+        "alpha_first_step": {
+          "z85": 0.16499,
+          "z90": 0.1653,
+          "z100": 0.16587,
+          "z110": 0.16638,
+          "z120": 0.16686,
+          "z130": 0.16728,
+          "z150": 0.16802
+        },
+        "dyn_range_first_step_over_oracle_zs": 1.01,
+        "monotone_decreasing_with_z": false
+      },
+      "mix_usage": {
+        "cond_precond": true,
+        "usage_l1_distance_from_identity": {
+          "z85": 0.1615,
+          "z90": 0.1428,
+          "z100": 0.1107,
+          "z110": 0.1005,
+          "z120": 0.1218,
+          "z130": 0.158,
+          "z150": 0.2386
+        },
+        "cross_z_spread_max_minus_min": 0.1381
+      }
+    }
+  },
+  "c7_lattice_z150": {
+    "P1_minus_U1": 0.6,
+    "P0_minus_O3": 0.74,
+    "P1_minus_P0": -0.29,
+    "level": "部分",
+    "thresholds": {
+      "ok": 1.0,
+      "partial": 0.3
+    },
+    "aux_full_lattice_at_oracle_zs": {
+      "z100": {
+        "P1_minus_U1": -0.76,
+        "P0_minus_O3": 2.05,
+        "P1_minus_P0": -1.44
+      },
+      "z110": {
+        "P1_minus_U1": -0.44,
+        "P0_minus_O3": 1.6,
+        "P1_minus_P0": -1.31
+      },
+      "z120": {
+        "P1_minus_U1": 0.72,
+        "P0_minus_O3": 0.53,
+        "P1_minus_P0": -0.24
+      },
+      "z150": {
+        "P1_minus_U1": 0.6,
+        "P0_minus_O3": 0.74,
+        "P1_minus_P0": -0.29
+      }
+    }
+  },
+  "c8_mix_z_usage": {
+    "spreads": {
+      "P0": 0.0981,
+      "P1": 0.1381
+    },
+    "levels": {
+      "P0": "部分",
+      "P1": "成立"
+    },
+    "thresholds": {
+      "ok": 0.1,
+      "partial": 0.02
+    }
+  },
+  "verdict": {
+    "per_arm_levels": {
+      "P0": {
+        "①": "不成立",
+        "②": "不成立",
+        "③": "成立",
+        "④": "部分",
+        "⑤": "成立",
+        "⑥": "成立"
+      },
+      "P1": {
+        "①": "不成立",
+        "②": "不成立",
+        "③": "成立",
+        "④": "部分",
+        "⑤": "成立",
+        "⑥": "成立"
+      }
+    },
+    "conclusion": "⑦部分：P1−U1 @z150 = +0.60 dB（+0.3~+1.0 档）⇒ w 条件化方向正确但幅度不够——「w 共犯」成立、但不是主犯：给定已训 α 头，w 条件化只收回 z150 对 oracle 缺口 (-2.86) 的一部分。辅助格 P0−O3 +0.74 / P1−P0 -0.29；两臂 ④ 为 部分/部分。α 头动态范围 1.0×；condmix 跨 z 调制度散布 0.138；①不成立 ②不成立 ③成立 ④部分 ⑤成立 ⑥成立。"
+  }
+}

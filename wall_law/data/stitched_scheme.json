@@ -1,0 +1,102 @@
+{
+ "colours": {
+  "blue": {
+   "wavelength_nm": 450,
+   "native_range_mm": [
+    60.0,
+    205.0
+   ],
+   "wrapper_edge_mm": 104.0,
+   "switch_mm": 125.0,
+   "seam_native_minus_wrapper_db": -6.07870224654118,
+   "overlap_mm": [
+    125.0,
+    200.0
+   ],
+   "overlap_wrapper_better_points": 71,
+   "overlap_points": 76,
+   "overlap_native_minus_wrapper_mean_db": -2.3606483004806833,
+   "switch_band_mm": [
+    125.0,
+    200.0
+   ],
+   "stitched_mean_db": 29.452682189381473,
+   "pure_wrapper_mean_db": 31.813330489862157,
+   "pure_native_mean_db": 29.452682189381473,
+   "stitched_minus_wrapper_db": -2.3606483004806833,
+   "full_span_mm": [
+    104.0,
+    200.0
+   ],
+   "wrapper_all_the_way_mean_db": 31.68195417988539,
+   "stitched_over_full_span_mean_db": 29.832374068168566,
+   "mid_seam_check": "145mm seam-check mid=28.537 vs upstream=28.537 (d=-0.000)"
+  },
+  "green": {
+   "wavelength_nm": 532,
+   "native_range_mm": [
+    60.0,
+    205.0
+   ],
+   "wrapper_edge_mm": 74.0,
+   "switch_mm": 106.0,
+   "seam_native_minus_wrapper_db": -4.967577222407364,
+   "overlap_mm": [
+    106.0,
+    205.0
+   ],
+   "overlap_wrapper_better_points": 74,
+   "overlap_points": 100,
+   "overlap_native_minus_wrapper_mean_db": -0.7978797211634827,
+   "switch_band_mm": [
+    106.0,
+    205.0
+   ],
+   "stitched_mean_db": 29.29186698511033,
+   "pure_wrapper_mean_db": 30.089746706273814,
+   "pure_native_mean_db": 29.29186698511033,
+   "stitched_minus_wrapper_db": -0.7978797211634827,
+   "full_span_mm": [
+    74.0,
+    205.0
+   ],
+   "wrapper_all_the_way_mean_db": 30.044754376406487,
+   "stitched_over_full_span_mean_db": 29.440300042191726,
+   "mid_seam_check": "145mm seam-check mid=32.046 vs upstream=32.046 (d=+0.000)"
+  },
+  "red": {
+   "wavelength_nm": 638,
+   "native_range_mm": [
+    60.0,
+    205.0
+   ],
+   "wrapper_edge_mm": 52.0,
+   "switch_mm": 89.0,
+   "seam_native_minus_wrapper_db": -2.015886827547373,
+   "overlap_mm": [
+    89.0,
+    205.0
+   ],
+   "overlap_wrapper_better_points": 47,
+   "overlap_points": 117,
+   "overlap_native_minus_wrapper_mean_db": 0.13398229301996167,
+   "switch_band_mm": [
+    89.0,
+    205.0
+   ],
+   "stitched_mean_db": 29.057088414983486,
+   "pure_wrapper_mean_db": 28.923106121963524,
+   "pure_native_mean_db": 29.057088414983486,
+   "stitched_minus_wrapper_db": 0.13398229301996167,
+   "full_span_mm": [
+    52.0,
+    205.0
+   ],
+   "wrapper_all_the_way_mean_db": 28.91560700516969,
+   "stitched_over_full_span_mean_db": 29.01739874726927,
+   "mid_seam_check": "145mm seam-check mid=28.853 vs upstream=28.853 (d=+0.000)"
+  }
+ },
+ "threshold_db": 25.0,
+ "note": "native = frozen m3 weight read directly at (z, lambda); wrapper = the same weight through the sqrt-q wrapper at its design point; switch = first z whose native PSNR >= threshold (native branch at/above, wrapper strictly below); seam = native - wrapper at the switch; band/overlap stats computed on the shared 1 mm grid"
+}

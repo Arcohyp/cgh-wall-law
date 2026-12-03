@@ -1,0 +1,179 @@
+{
+ "method": "EDOF multi-plane feasibility probe (\u56db\u5341\u56db\u6b21): joint-LS closed form vs analytic vs phase-only Adam (cf/rand init)",
+ "wavelength": 0.00045,
+ "n": 2160,
+ "m": 3840,
+ "pitch": 0.0036,
+ "planes": [
+  85.0,
+  145.0
+ ],
+ "num_samples": 1,
+ "iters": 40,
+ "lr": 0.05,
+ "arms": [
+  "closed_form",
+  "analytic",
+  "phase_cf",
+  "phase_rand"
+ ],
+ "tag": "smoke",
+ "image_indices": [
+  801
+ ],
+ "seed_convention": "phase_rand init: cpu generator seed 1000+i",
+ "loss_convention": "phase arms: MEAN over planes of per-plane mean((|A_z slm| - t)^2)",
+ "gates": {
+  "a_singleplane_cf_vs_analytic": {
+   "per_plane": [
+    {
+     "z": 85.0,
+     "cf_psnr": 50.474433503361766,
+     "analytic_psnr": 50.474433503361766
+    },
+    {
+     "z": 145.0,
+     "cf_psnr": 44.48230023322846,
+     "analytic_psnr": 44.48230023322846
+    }
+   ],
+   "worst_absdiff_db": 0.0,
+   "pass": true
+  },
+  "c_normal_eq_residual": {
+   "relative_residual": 5.279321446010873e-07,
+   "pass": true
+  },
+  "b_clam_m3": {
+   "checked": [],
+   "note": "skipped: gate b needs num_samples == 6 (clam\u53e3\u5f84)"
+  }
+ },
+ "results": {
+  "closed_form": {
+   "z85.0": {
+    "z": 85.0,
+    "psnr_mean": 12.238482735732006,
+    "psnr_std": 0.0
+   },
+   "z145.0": {
+    "z": 145.0,
+    "psnr_mean": 12.235848318607875,
+    "psnr_std": 0.0
+   }
+  },
+  "analytic": {
+   "z85.0": {
+    "z": 85.0,
+    "psnr_mean": 50.474433503361766,
+    "psnr_std": 0.0
+   },
+   "z145.0": {
+    "z": 145.0,
+    "psnr_mean": 44.48230023322846,
+    "psnr_std": 0.0
+   }
+  },
+  "phase_cf": {
+   "z85.0": {
+    "z": 85.0,
+    "psnr_mean": 7.179016012750773,
+    "psnr_std": 0.0
+   },
+   "z145.0": {
+    "z": 145.0,
+    "psnr_mean": 10.509193460097308,
+    "psnr_std": 0.0
+   }
+  },
+  "phase_rand": {
+   "z85.0": {
+    "z": 85.0,
+    "psnr_mean": 13.630229164298855,
+    "psnr_std": 0.0
+   },
+   "z145.0": {
+    "z": 145.0,
+    "psnr_mean": 14.975816563429314,
+    "psnr_std": 0.0
+   }
+  }
+ },
+ "per_image": {
+  "closed_form": {
+   "img801": {
+    "z85.0": 12.238482735732006,
+    "z145.0": 12.235848318607875
+   }
+  },
+  "analytic": {
+   "img801": {
+    "z85.0": 50.474433503361766,
+    "z145.0": 44.48230023322846
+   }
+  },
+  "phase_cf": {
+   "img801": {
+    "z85.0": 7.179016012750773,
+    "z145.0": 10.509193460097308
+   }
+  },
+  "phase_rand": {
+   "img801": {
+    "z85.0": 13.630229164298855,
+    "z145.0": 14.975816563429314
+   }
+  }
+ },
+ "summary": {
+  "closed_form": {
+   "min_over_planes_per_image": [
+    12.235848318607875
+   ],
+   "min_over_planes_mean": 12.235848318607875,
+   "min_over_planes_argmin_planes": [
+    "z145.0"
+   ],
+   "worst_plane_by_mean": "z145.0",
+   "per_plane_mean_min": 12.235848318607875,
+   "per_plane_mean_max": 12.238482735732006
+  },
+  "analytic": {
+   "min_over_planes_per_image": [
+    44.48230023322846
+   ],
+   "min_over_planes_mean": 44.48230023322846,
+   "min_over_planes_argmin_planes": [
+    "z145.0"
+   ],
+   "worst_plane_by_mean": "z145.0",
+   "per_plane_mean_min": 44.48230023322846,
+   "per_plane_mean_max": 50.474433503361766
+  },
+  "phase_cf": {
+   "min_over_planes_per_image": [
+    7.179016012750773
+   ],
+   "min_over_planes_mean": 7.179016012750773,
+   "min_over_planes_argmin_planes": [
+    "z85.0"
+   ],
+   "worst_plane_by_mean": "z85.0",
+   "per_plane_mean_min": 7.179016012750773,
+   "per_plane_mean_max": 10.509193460097308
+  },
+  "phase_rand": {
+   "min_over_planes_per_image": [
+    13.630229164298855
+   ],
+   "min_over_planes_mean": 13.630229164298855,
+   "min_over_planes_argmin_planes": [
+    "z85.0"
+   ],
+   "worst_plane_by_mean": "z85.0",
+   "per_plane_mean_min": 13.630229164298855,
+   "per_plane_mean_max": 14.975816563429314
+  }
+ },
+ "runtime_s": 3.2
+}

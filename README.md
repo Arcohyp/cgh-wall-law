@@ -56,8 +56,8 @@ python make_readme_fig.py && python build_readme.py && python blog/make_fig_qs.p
 
 ```
 blog/            中文技术博客（GitHub Pages 门面）+ 29 个判决 JSON + 单命令重建脚本
-wall_law/        墙定律线：data（59 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论）
-backprop_field/  反传场线：code（10 训练评测脚本，含 run_f79/f80/f81 预登记卡）+ data + f79/f80 config
+wall_law/        墙定律线：data（140 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论 + 07 代号表 + 09 结论金字塔 + 10 卡池 + 13 交付）
+backprop_field/  反传场线：code（20 训练评测脚本，含 run_f79/f80/f81 预登记卡）+ data（27 JSON）+ experiments
 ```
 
 ## 预登记纪律

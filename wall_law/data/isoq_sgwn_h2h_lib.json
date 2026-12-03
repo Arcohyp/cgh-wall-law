@@ -2,7 +2,7 @@
   "tag": "sgwn_h2h_lib",
   "arch": "sgwn",
   "kernel": "lib",
-  "model_path": "/mnt/sdb/<USER>/sgwn_repo/checkpoints/sgwn_encoder_dataset_free",
+  "model_path": "/mnt/sdb/<USER>/hologram_task/sgwn_repo/checkpoints/sgwn_encoder_dataset_free",
   "params": 1968,
   "num_samples": 60,
   "n": 2160,

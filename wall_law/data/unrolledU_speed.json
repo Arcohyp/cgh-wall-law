@@ -1,0 +1,87 @@
+{
+ "tag": "unrolledU_speed",
+ "gpu": {
+  "name": "NVIDIA RTX A6000",
+  "total_mb": 48539.4,
+  "free_mb_at_start": 47029.4,
+  "device": "cuda:2"
+ },
+ "weight": "experiments/unrolledU1_s42/colorcond_best.pth",
+ "arch": {
+  "encoder": "unrolled",
+  "n_freqs": 16,
+  "cond_dim": 64,
+  "base_res": 128,
+  "radial_len": 128,
+  "K": 8,
+  "nbins": 256,
+  "cond_precond": false,
+  "grad_mode": "through",
+  "step_norm": "unit_rms",
+  "alpha_init": 0.02,
+  "alpha_head": true
+ },
+ "grid": {
+  "n": 2160,
+  "m": 3840,
+  "pitch_mm": 0.0036,
+  "wavelength_nm": 450
+ },
+ "protocol": {
+  "num_samples": 10,
+  "warmup": 1,
+  "timed": "cuda-synchronized per-image wall ms, deployment forward only (no PSNR eval); kernel precomp per-z one-time, excluded",
+  "image_ids": "801+i (warmup 811)",
+  "two_regimes": "burst = per-image with ~1s data-load gap (speed_anchor per-image protocol); sustained = 6 back-to-back reps, median of last 5 (GPU clock state shifts K-step cost ~2x; criterion uses the max of the two)"
+ },
+ "per_z": {
+  "z100": {
+   "kernel_precomp_ms": 363.8,
+   "deployment_burst_ms": {
+    "mean_ms": 89.6,
+    "std_ms": 3.0,
+    "n": 10
+   },
+   "deployment_sustained_ms": 180.2,
+   "backbone_only_burst_ms": {
+    "mean_ms": 102.6,
+    "std_ms": 2.9,
+    "n": 10
+   },
+   "backbone_only_sustained_ms": 60.9,
+   "unrolled_K_steps_net_sustained_ms": 119.3,
+   "per_step_sustained_ms": 14.91
+  },
+  "z150": {
+   "kernel_precomp_ms": 288.6,
+   "deployment_burst_ms": {
+    "mean_ms": 92.9,
+    "std_ms": 1.3,
+    "n": 10
+   },
+   "deployment_sustained_ms": 181.0,
+   "backbone_only_burst_ms": {
+    "mean_ms": 100.4,
+    "std_ms": 1.7,
+    "n": 10
+   },
+   "backbone_only_sustained_ms": 60.8,
+   "unrolled_K_steps_net_sustained_ms": 120.1,
+   "per_step_sustained_ms": 15.01
+  }
+ },
+ "ladder_cross_ref": {
+  "source": "data/speed_anchor_probe.json",
+  "bank_direct_ms": 53.4,
+  "2w_K20_ms": 274.4,
+  "adam_K200_ms": 2208.5
+ },
+ "deployment_burst_mean_ms": 91.2,
+ "deployment_sustained_mean_ms": 180.6,
+ "criterion3_speed_le_0p5s": {
+  "threshold_ms": 500.0,
+  "gating_regime_ms": 180.6,
+  "regime": "max(burst, sustained) — conservative",
+  "pass": true
+ }
+}

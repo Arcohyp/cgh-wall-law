@@ -1,0 +1,53 @@
+{
+  "geometry": {
+    "q_star_nm_mm": 122879.99999999999,
+    "z_crit_blue_mm": 273.0666666666666,
+    "wall_pred_mm": 309.9306666666666,
+    "z_nyq_blue_mm": 153.5392379816964
+  },
+  "criterion1_gate": {
+    "band_min_psnr": 35.77537622718933,
+    "band_n": 20,
+    "operator_onset_z": 155.0,
+    "pass": true,
+    "void": false
+  },
+  "criterion2_subwall": {
+    "band": "[280,310)",
+    "n": 30,
+    "max_psnr": 24.110666830608622,
+    "mean_psnr": 22.526489927936424,
+    "points_ge25": 0,
+    "whole_scan_max_psnr": 24.48078565155062,
+    "whole_scan_max_z": 354.0,
+    "pass_no_ge25_in_band": true
+  },
+  "criterion3_onset_platform": {
+    "onset_ge20_sustained": 276.0,
+    "onset_ge25_sustained": null,
+    "pred_window": [
+      290,
+      330
+    ],
+    "pred_platform_min": 28.0,
+    "platform_310_340": {
+      "min": 22.208901050713138,
+      "mean": 23.382740839621576,
+      "max": 24.346083458370114
+    },
+    "observed_onset_over_pred_ratio": 0.8905217511013218,
+    "onset_over_zcrit_ratio": 1.0107421875000002,
+    "collapse_band_z_lt_zcrit_max": 6.038163718622666,
+    "pass": false
+  },
+  "criterion4_training_guard": {
+    "stage_markers_BCD": true,
+    "checkpoint_exists": true
+  },
+  "wall_zcrit_ratios": {
+    "np18_p1.8": 1.0488245931283906,
+    "m1920_p3.6": 1.1211573236889694,
+    "f2_p3.6": 1.1347197106690778,
+    "fhd8_p8_observed": 1.0107421875000002
+  }
+}

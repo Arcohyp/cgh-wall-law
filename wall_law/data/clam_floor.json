@@ -1,0 +1,346 @@
+{
+  "question": "is the ~0.58*z_crit operator floor the UNIT-MODULUS constraint or the DISCRETE band-limited propagation?",
+  "threshold_db": 25.0,
+  "wavelength_mm": 0.00045,
+  "float32_ceiling_db": 144.49439791871097,
+  "geometry": {
+    "m3": {
+      "n": 2160,
+      "m": 3840,
+      "pitch_mm": 0.0036,
+      "z_crit_mm": 110.592,
+      "z_nyq_rows_mm": 62.10081265709859,
+      "z_nyq_cols_mm": 110.39021873240408,
+      "z_nyq_rows_over_zcrit": 0.5615307857448874,
+      "z_nyq_cols_over_zcrit": 0.9981754442672534,
+      "n_over_m": 0.5625,
+      "z_nyq_rows_over_0p5625_zcrit": 0.9982769524353554
+    },
+    "m1920": {
+      "n": 1080,
+      "m": 1920,
+      "pitch_mm": 0.0036,
+      "z_crit_mm": 55.296,
+      "z_nyq_rows_mm": 31.05762543505576,
+      "z_nyq_cols_mm": 55.20232628337388,
+      "z_nyq_rows_over_zcrit": 0.56166133960966,
+      "z_nyq_cols_over_zcrit": 0.9983059585390242,
+      "n_over_m": 0.5625,
+      "z_nyq_rows_over_0p5625_zcrit": 0.9985090481949511
+    },
+    "sq2160": {
+      "n": 2160,
+      "m": 2160,
+      "pitch_mm": 0.0036,
+      "z_crit_mm": 62.208000000000006,
+      "z_nyq_rows_mm": 62.10081265709859,
+      "z_nyq_cols_mm": 62.10081265709859,
+      "z_nyq_rows_over_zcrit": 0.9982769524353553,
+      "z_nyq_cols_over_zcrit": 0.9982769524353553,
+      "n_over_m": 1.0,
+      "z_nyq_rows_over_0p5625_zcrit": 1.7747145821072983
+    },
+    "p18": {
+      "n": 2160,
+      "m": 3840,
+      "pitch_mm": 0.0018,
+      "z_crit_mm": 27.648,
+      "z_nyq_rows_mm": 15.433650938517545,
+      "z_nyq_rows_over_zcrit": 0.5582194349868904,
+      "n_over_m": 0.5625,
+      "measured_cliff_mm": 16.0
+    }
+  },
+  "formula": "z_nyq(num,d,lam) = (d*num/2)*sqrt((1/(lam*f_top))^2-1), f_top = 1/(2d) - 1/(4*d*num);  the axis whose extent is smaller crosses first -> z_floor_op/z_crit ~ (min(n,m)/m)*sqrt(1-(lam/(2d))^2)  [0.5625 for 16:9, 0.998 for square]",
+  "verdicts": {
+    "c1_gate": {
+      "shared_z_mm": [
+        30.0,
+        40.0,
+        50.0,
+        60.0,
+        70.0
+      ],
+      "clam_gate_phase": [
+        6.636932428937373,
+        40.34654509164391,
+        41.88759342960592,
+        40.73199449420973,
+        34.85016310854552
+      ],
+      "m1920_gate_adam": [
+        6.636932428937373,
+        40.34654509164391,
+        41.88759342960592,
+        40.73199449420973,
+        34.85016310854552
+      ],
+      "delta_db": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "worst_abs_delta_db": 0.0,
+      "verdict": "\u6210\u7acb (<=0.01 dB)",
+      "reading": "code/clam_zscan.py imports adam_zscan.retrieve UNCHANGED and runs the same 5-point subset of data/m1920_gate_adam.json (same seeds/iters/samples), so this is a mechanical identity check on the phase branch."
+    },
+    "c2_main_m3_inactive": {
+      "segment_z_mm": [
+        26.0,
+        60.0
+      ],
+      "n": 18,
+      "z_nyq_rows_mm": 62.10081265709859,
+      "segment_fully_below_z_nyq": true,
+      "phase_min": 6.618517678507583,
+      "phase_max": 6.6340970171195615,
+      "phase_mean": 6.630684984980227,
+      "phase_plateau_spread_db": 0.015579338611978244,
+      "complex_min": 139.85902690851958,
+      "complex_mean": 139.8625350906753,
+      "analytic_min": 135.7338405535984,
+      "verdict": "\u6210\u7acb (complex >=25 \u4e14 phase <15)  => \u5730\u677f\u662f\u5355\u4f4d\u6a21\u7ea6\u675f",
+      "reading": "m3 rows-axis mask is inactive for z < 62.10 mm, so the ASM operator is unitary on this whole segment."
+    },
+    "c3_complex_vs_analytic": {
+      "per_z_gap_db": {
+        "26.0": 3.851652447764536,
+        "28.0": 3.958822592637091,
+        "30.0": 3.902343490248711,
+        "32.0": 3.9505476726264135,
+        "34.0": 3.89303512696452,
+        "36.0": 3.9628116715443014,
+        "38.0": 3.9824599572265527,
+        "40.0": 3.6831185644952313,
+        "42.0": 3.7963275928568123,
+        "44.0": 3.6677369395243318,
+        "46.0": 4.129384718597009,
+        "48.0": 3.9990475450657357,
+        "50.0": 3.859097604871181,
+        "52.0": 3.811348417074811,
+        "54.0": 3.8027100687202733,
+        "56.0": 3.8834741708492118,
+        "58.0": 3.78667028369631,
+        "60.0": 3.9118600716267053
+      },
+      "worst_abs_gap_db": 4.129384718597009,
+      "float32_ceiling_db": 144.49439791871097,
+      "headroom_of_worse_line_db": 8.760557365112561,
+      "verdict": "\u6210\u7acb (\u4e24\u8005\u90fd\u5728 float32 \u5929\u82b1\u677f 144.5 dB \u7684 8.8 dB \u5185 => Adam \u4e0e\u96f6\u4f18\u5316\u89e3\u7b49\u4ef7)",
+      "reading": "pre-registered bins assumed C < A (optimiser-limited). Observed C is ABOVE A by ~3.88 dB; both sit at the float32 precision ceiling, so the sign of the gap is numerical noise.  Recorded as a PRE-REGISTRATION DEVIATION (docs/05, \u56db\u5341\u4e09\u6b21)."
+    },
+    "c2b_cliff_vs_znyq_m3": {
+      "z_nyq_rows_mm": 62.10081265709859,
+      "z_grid_step_mm": 2.0,
+      "phase_cliff_first_ge30_mm": 64.0,
+      "phase_bracket_mm": [
+        62.0,
+        64.0
+      ],
+      "analytic_flat_mean_below_mm": 135.98424625138713,
+      "analytic_cliff_first_lt_m20db_mm": 64.0,
+      "complex_flat_mean_below_db": 139.8625350906753,
+      "complex_cliff_first_drop5db_mm": 64.0,
+      "complex_min_db_above_crossing": 51.10219287450331,
+      "verdict": "\u6210\u7acb (phase/analytic/complex \u4e09\u6761\u7ebf\u5728\u540c\u4e00\u6b65 z_nyq \u4e0a\u540c\u65f6\u65ad)",
+      "reading": "the phase line is 6.6 dB flat BELOW z_nyq and jumps to 33+ above it; the zero-optimisation analytic line is exact BELOW (float32 ceiling) and drops ~75 dB ABOVE; the complex line drops off the ceiling but stays well above 25 dB -- so the break is the mask activation, not a floor in any one constraint."
+    },
+    "c4_m1920_inactive": {
+      "segment_z_mm": [
+        13.0,
+        29.0
+      ],
+      "n": 9,
+      "z_nyq_rows_mm": 31.05762543505576,
+      "segment_fully_below_z_nyq": true,
+      "phase_min": 6.626646472140795,
+      "phase_max": 6.636901252036035,
+      "complex_min": 138.7035598700595,
+      "complex_mean": 138.71520491131352,
+      "analytic_min": 136.1421718255061,
+      "verdict": "\u6210\u7acb (\u540c m3 \u590d\u73b0)",
+      "reading": "second device geometry; rows mask boundary 31.06 mm."
+    },
+    "c5_square_grid": {
+      "grid": "n=2160 m=2160 pitch=3.6um (n/m = 1; m3 has n/m = 0.5625)",
+      "z_nyq_rows_mm": 62.10081265709859,
+      "z_crit_mm": 62.208,
+      "pred_H_A_rows_mm": 62.10081265709859,
+      "pred_H_B_empirical_0p58_mm": 36.140625,
+      "pred_H_B_aspect_0p5625_mm": 34.992,
+      "pred_H_NF_fresnel_mm": 20.56640625,
+      "measured_cliff_mm": 66.0,
+      "cliff_bracket_mm": [
+        62.0,
+        66.0
+      ],
+      "grid_step_mm": 4.0,
+      "flat_segment": {
+        "26.0": 6.631592128316573,
+        "30.0": 6.633815521148237,
+        "34.0": 6.634809860343332,
+        "38.0": 6.6352933866910675,
+        "42.0": 6.635571549528668,
+        "46.0": 6.635733766875861,
+        "50.0": 6.6358460662812035,
+        "54.0": 6.635906124692674,
+        "58.0": 6.635942280340341,
+        "62.0": 6.635954155677119
+      },
+      "bin_hit": "H_A rows-axis crossing [58,66]",
+      "m3_fine_cliff_mm": 64.0,
+      "m3_cliff_bracket_mm": [
+        62.0,
+        64.0
+      ],
+      "displacement_ratio_vs_m3": 1.03125,
+      "sq_bracket_contains_znyq": true,
+      "m3_bracket_contains_znyq": true,
+      "verdict": "\u6210\u7acb\u00b7\u6307\u540d H_A rows-axis crossing [58,66]",
+      "reading": "ONLY m changes (n=2160 and pitch=3.6um pinned), so H_A (rows-axis Nyquist, m-independent) predicts the cliff does NOT move from m3, while the old 0.58*z_crit constant law predicts it drops to ~36 mm.  On a square grid z_nyq(2160)=62.101 and z_crit(2160)=62.208 nearly coincide -- which is exactly H_A.  Both coarse readings bracket the SAME true crossing 62.101 mm (m3 on a 2 mm grid reads 64, sq on a 4 mm grid reads 66), so the residual 3% in the displacement ratio is grid resolution, not motion."
+    },
+    "c5b_flat_segment_selfcheck": {
+      "sq_flat_mean_db": 6.635046483989507,
+      "m3_flat_mean_db": 6.630867438769165,
+      "abs_delta_db": 0.004179045220341848,
+      "n_sq": 10,
+      "verdict": "\u6210\u7acb (<=0.05 dB)",
+      "reading": "the phase-only plateau value below the crossing must be target-statistics dependent (the target is resized to 2160x2160 here vs 2160x3840 on m3); this is a SELF-CHECK only, not an across-target absolute comparison.  Segment = z < z_nyq per the pre-registration (\"z<62\"); the far tail (z>=98) dips back under 30 dB as the band-limit mask narrows and is NOT part of the flat segment."
+    }
+  },
+  "reformulation_of_0p58": {
+    "rows": [
+      {
+        "config": "m3 p3.6 (n2160 m3840)",
+        "source": "adam_zscan_blue.json (15 samples, step 5 mm)",
+        "z_crit_mm": 110.592,
+        "z_nyq_rows_mm": 62.10081265709859,
+        "measured_cliff_mm": 65.0,
+        "z_grid_step_mm": 5.0,
+        "cliff_bracket_mm": [
+          60.0,
+          65.0
+        ],
+        "ratio_measured": 0.5877459490740741,
+        "n": 2160,
+        "m": 3840,
+        "pitch_mm": 0.0036,
+        "derived_ratio_znyq_over_zcrit": 0.5615307857448874,
+        "formula_ratio": 0.5614002922032882
+      },
+      {
+        "config": "m3 p3.6 (n2160 m3840)",
+        "source": "clam_m3.json (6 samples, step 2 mm)",
+        "z_crit_mm": 110.592,
+        "z_nyq_rows_mm": 62.10081265709859,
+        "measured_cliff_mm": 64.0,
+        "z_grid_step_mm": 2.0,
+        "cliff_bracket_mm": [
+          62.0,
+          64.0
+        ],
+        "ratio_measured": 0.5787037037037037,
+        "n": 2160,
+        "m": 3840,
+        "pitch_mm": 0.0036,
+        "derived_ratio_znyq_over_zcrit": 0.5615307857448874,
+        "formula_ratio": 0.5614002922032882
+      },
+      {
+        "config": "m1920 p3.6 (n1080 m1920)",
+        "source": "m1920_gate_adam.json (6 samples, step 1 mm)",
+        "z_crit_mm": 55.296,
+        "z_nyq_rows_mm": 31.05762543505576,
+        "measured_cliff_mm": 32.0,
+        "z_grid_step_mm": 1.0,
+        "cliff_bracket_mm": [
+          31.0,
+          32.0
+        ],
+        "ratio_measured": 0.5787037037037037,
+        "n": 1080,
+        "m": 1920,
+        "pitch_mm": 0.0036,
+        "derived_ratio_znyq_over_zcrit": 0.56166133960966,
+        "formula_ratio": 0.5614002922032882
+      },
+      {
+        "config": "p1.8 (n2160 m3840)",
+        "source": "np18_gate_adam.json (6 samples, step 2 mm)",
+        "z_crit_mm": 27.648,
+        "z_nyq_rows_mm": 15.433650938517545,
+        "measured_cliff_mm": 16.0,
+        "z_grid_step_mm": 2.0,
+        "cliff_bracket_mm": [
+          14.0,
+          16.0
+        ],
+        "ratio_measured": 0.5787037037037037,
+        "n": 2160,
+        "m": 3840,
+        "pitch_mm": 0.0036,
+        "derived_ratio_znyq_over_zcrit": 0.5582194349868904,
+        "formula_ratio": 0.5614002922032882
+      },
+      {
+        "config": "sq2160 (n2160 m2160, n/m=1)",
+        "source": "sq2160_gate_adam.json (6 samples, step 4 mm)",
+        "z_crit_mm": 62.208,
+        "z_nyq_rows_mm": 62.10081265709859,
+        "measured_cliff_mm": 66.0,
+        "z_grid_step_mm": 4.0,
+        "cliff_bracket_mm": [
+          62.0,
+          66.0
+        ],
+        "ratio_measured": 1.060956790123457
+      }
+    ],
+    "n_over_m_16to9": 0.5625,
+    "ratios_16to9": [
+      0.5877459490740741,
+      0.5787037037037037,
+      0.5787037037037037,
+      0.5787037037037037
+    ],
+    "mean_ratio_16to9": 0.5809642650462963,
+    "closed_form": "z_floor_op / z_crit = (min(n,m)/m) * sqrt(1 - (lam/(2*pitch))^2)   (1/(2*num) level)",
+    "closed_form_values": {
+      "16:9 (n=2160,m=3840)": 0.5614002922032882,
+      "16:9 (n=1080,m=1920)": 0.5614002922032882,
+      "square (n=m=2160)": 0.998044963916957
+    },
+    "reading": "each config is 16:9, so the rows-axis mask activation (z_nyq_rows = z_nyq(n), which depends on (n,pitch) ONLY) and 0.5625*z_crit are the same number there; every reported \"0.58 z_crit\" is that number read off a coarse z grid (the true cliff is bracketed between the last flat grid point and the first jumped one).  The 0.58 is (min(n,m)/m), not a fitted law: 0.5625 on these 16:9 grids, 0.998 on a square grid -- which is what the square-grid gate separates."
+  },
+  "constant_output_bound": {
+    "constant_output_db_mean": 11.93407939091567,
+    "constant_output_db_std": 0.6959739104782154,
+    "n_images": 6,
+    "reading": "best possible CONSTANT amplitude; a unit-modulus SLM cannot even reach this (its output is not constant), so a phase-only plateau BELOW it is constraint-limited rather than optimizer-limited-in-the-trivial-sense."
+  },
+  "cpu_cross_check_analytic": {
+    "m1920_z13": {
+      "mean_db": 136.91516647477897,
+      "std_db": 1.3523605098126907,
+      "n_images": 6
+    },
+    "m1920_z30": {
+      "mean_db": 137.7718148381223,
+      "std_db": 1.4324298244456397,
+      "n_images": 6
+    },
+    "m3_z26": {
+      "mean_db": 137.14850356858793,
+      "std_db": 1.4166029665169857,
+      "n_images": 6
+    },
+    "m3_z60": {
+      "mean_db": 136.73607821589525,
+      "std_db": 1.2887732545541006,
+      "n_images": 6
+    },
+    "reading": "CPU (MKL) recomputation of the same closed-form analytic line the GPU run measures; the ~1-2 dB offset is FFT backend round-off.  Both sit at the float32 floor, so the complex-minus-analytic gap is a numerical, not an optimisation, gap."
+  }
+}
