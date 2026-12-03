@@ -62,6 +62,9 @@ def curve(d, name):
 out = []
 out.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="墙一图流：λ=450nm z 扫描，三条曲线对比">')
 out.append(f"<style>text{{font-family:'PingFang SC','Microsoft YaHei',sans-serif}}</style>")
+# 底色板：图自带白底+细边框（自包含），GitHub 深色主题下形成卡片、浅色主题下有轮廓，
+# 文字颜色无需随主题切换 —— 这是 <img> 引用 SVG 的标准做法（img 内无法响应页面主题）。
+out.append(f'<rect x="0" y="0" width="{W}" height="{H}" rx="10" fill="#ffffff" stroke="#d8dee9" stroke-width="1"/>')
 
 # 网格与刻度（Y: 10/20/25/30 dB）
 for yv in (10, 15, 20, 25, 30, 35):
