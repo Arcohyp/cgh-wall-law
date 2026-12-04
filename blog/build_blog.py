@@ -47,11 +47,11 @@ def deep_c1(name, zmax=110, wl=450):
 fa_deep   = deep_c1('isoq_fa_fusion_lib.json')
 qext_deep = deep_c1('isoq_fa_qext_lib.json')
 
-# 81st：深区混合交付（窄域通才 + 逐图 Adam 兜底）
+# 81st：深区混合交付（深区专训网络 + 逐图 Adam 兜底）
 f81v = load('verdict_f81.json')
 f81_deep = {float(z): v for z, v in f81v['mainA']['deep_em_450'].items()}
 f81_adam = {float(z): v for z, v in f81v['mainC']['adam_k200_6img'].items()}
-f81_radius = f81v['mainB']['z95_specialist_rows']   # 专才覆盖半径（dz 行）
+f81_radius = f81v['mainB']['z95_specialist_rows']   # 单点网络覆盖半径（dz 行）
 f81_gain = {z: f81_deep[z] - fa_deep.get(z, 0) for z in (90, 100, 110)}
 
 # 83rd：跨口径锯齿审计（双向换尺互测）
@@ -151,9 +151,9 @@ p0i = load('p0i_eval_direct.json')
 niche = [
     ('零优化邻域近似', p0i['anchors']['naive_adjoint'], C_MUT),
     ('现有条件网络直读', p0i['anchors']['current_nets_deep'], '#94a3b8'),
-    ('全带通才（覆盖扩展后）', statistics.mean(list(qext_deep.values())), C_QX),
+    ('全范围网络（覆盖扩展后）', statistics.mean(list(qext_deep.values())), C_QX),
     ('单点 Adam 20 步微调', p0i['anchors']['adam_targets_mean'], '#0891b2'),
-    ('单点专才网络', p0i['best_val_em_psnr'], C_FA),
+    ('单点网络', p0i['best_val_em_psnr'], C_FA),
 ]
 
 # 带内 100 图口径地板（交付配方表）
@@ -443,11 +443,11 @@ def fig_f81():
         p.append('<line x1="%.1f" y1="14" x2="%.1f" y2="%d" class="grid"/>' % (x, x, h - 28))
         p.append('<text x="%.1f" y="%d" class="tick" text-anchor="middle">%d</text>' % (x, h - 12, t))
     rows = [
-        ('全带通才直读', statistics.mean([fa_deep.get(z, 0) for z in (90, 100, 110)]), C_MUT),
-        ('覆盖扩展通才', statistics.mean(list(qext_deep.values())), C_QX),
-        ('窄域通才（f81）', statistics.mean([f81_deep[z] for z in (90, 100, 110)]), C_FA),
-        ('z=95 单点专才', f81_radius['dz+0'], '#0891b2'),
-        ('专才 ±4mm 外推', statistics.mean([f81_radius['dz-4'], f81_radius['dz+4']]), '#94a3b8'),
+        ('全范围网络直读', statistics.mean([fa_deep.get(z, 0) for z in (90, 100, 110)]), C_MUT),
+        ('覆盖扩展网络', statistics.mean(list(qext_deep.values())), C_QX),
+        ('深区专训网络（f81）', statistics.mean([f81_deep[z] for z in (90, 100, 110)]), C_FA),
+        ('z=95 单点网络', f81_radius['dz+0'], '#0891b2'),
+        ('单点网络 ±4mm 外推', statistics.mean([f81_radius['dz-4'], f81_radius['dz+4']]), '#94a3b8'),
         ('Adam K=200 兜底', min(f81_adam.values()), C_OK),
     ]
     for i, (lab, val, col) in enumerate(rows):
@@ -586,13 +586,13 @@ BODY = """
 <p>最初的证据指向传播算子本身：q 达到 q<sub>N</sub> 附近时，ASM 的频域采样相位混叠，算子条件数恶化。输入端做任何编码（包括反传场编码）都治不了——病根在算子，不在输入。这一版解释了“为什么所有网络都撞墙”，但解释不了下一节的现象。</p>
 <h3>第二版：覆盖决定</h3>
 <p>第二个假说更乐观：也许墙只是<b>训练分布没铺到</b>。网络没见过的 (z, λ) 组合当然不会——那就把训练分布铺进墙内侧。如果墙是“没学过”，铺过去它就该消失。</p>
-<h3>第三版：前馈通才的容量边界</h3>
+<h3>第三版：前馈网络的容量边界</h3>
 <p>覆盖扩展实验（下一节）把第二版证伪了一半。铺过去之后，深区读数确实上升——但墙几乎没动，而且深区读数停在 19–20 dB，够不到可用线。把同一深区上三家放在一起，一比就清楚了：</p>
 <div class="figbox">
 %(fig_niche)s
-<div class="cap"><b>图 3 · 深区生态位（z≈95–110 mm，λ=450 nm）。</b>零优化基线 %(niche0)s dB；现有全带条件网络直读 %(niche1)s dB；覆盖扩展后的通才 %(niche2)s dB；单点 Adam 20 步微调 %(niche3)s dB；z=95 处的单点专才 %(niche4)s dB。单点训过的活了，全带训的半死——这是“通才容量边界”最直接的读法。</div>
+<div class="cap"><b>图 3 · 深区生态位（z≈95–110 mm，λ=450 nm）。</b>零优化基线 %(niche0)s dB；现有网络直读（全范围训练） %(niche1)s dB；覆盖扩展后的网络 %(niche2)s dB；单点 Adam 20 步微调 %(niche3)s dB；z=95 处的单点网络 %(niche4)s dB。只在单点训过的网络活了，全范围训的半死——这是“网络容量边界”最直接的读法。</div>
 </div>
-<p>所以第三版结论：<b>q≈q<sub>N</sub> 处的这面墙，是前馈网络在全带条件下容量耗尽的位置</b>。它不是算子独占的（算子地板另算），也不是覆盖能买的（下一节）。专才网络可以在墙上凿一个孔（κ&gt;1 的家族甚至把墙推得更远），但一个权重通吃全带的通才，撞在 q<sub>N</sub> 附近。</p>
+<p>所以第三版结论：<b>q≈q<sub>N</sub> 处的这面墙，是前馈网络吃下整个工作范围时容量耗尽的位置</b>。它不是算子独占的（算子地板另算），也不是覆盖能买的（下一节）。只在单个位置训练的网络可以在墙上凿一个孔（κ&gt;1 的家族甚至把墙推得更远），但想用一个权重吃下全范围的网络，撞在 q<sub>N</sub> 附近。</p>
 </section>
 
 <section id="s5">
@@ -620,7 +620,7 @@ BODY = """
 <p>我们不怀疑发布方数字的真实性（冻结口径下确实能读出来）；我们只是认为，衡量泛化应该用诚实口径。而这个口径下，大家撞的是同一面墙——这反而是墙定律普适性的最强外部证据。</p>
 
 <h3>药方喂不进他们的框架</h3>
-<p>顺着这个结果往下问：既然大家都撞墙，我们给自己网络找到的深区思路（把训练分布收窄到深区——下一节的窄域通才），能不能直接喂给发布方、把它救出墙？我们把这套微调原样移植进发布方的训练框架——它的随机数据、它的结构传播、它的物理损失、它的优化器，唯一改动是训练 z 窗从 5 mm 挪到 80–120 mm 深窗，微调 20 个 epoch。</p>
+<p>顺着这个结果往下问：既然大家都撞墙，我们给自己网络找到的深区思路（把训练分布收窄到深区——下一节的深区专训网络），能不能直接喂给发布方、把它救出墙？我们把这套微调原样移植进发布方的训练框架——它的随机数据、它的结构传播、它的物理损失、它的优化器，唯一改动是训练 z 窗从 5 mm 挪到 80–120 mm 深窗，微调 20 个 epoch。</p>
 <p>结果不留悬念：<b>环内度量确实在优化（17.6 → 25.3 dB，网络没有训崩），带内也无遗忘（−%(f84_drop)s dB），但深区悬崖停在 %(f84_onset)s mm 纹丝不动</b>（基线 111 mm，0.0 mm 位移）；而且它原口径的深区读数不升反降（38 → <span class="prov" data-tip="data/verdict_f84.json — B_native_deep_max_int">35.5</span> dB，净伤害 ~3 dB）。训练分布挪窗治不了这堵墙——墙是传播算符口径的墙，不是任务分布的墙；治它必须换诚实光路。这给第 04 节的身份辩论补上了最后一块拼图。一个意外收益：墙外段的读数顺带 +2~+4 dB（%(f84_out_min)s–%(f84_out_max)s dB）。</p>
 <p><b>这个结果读起来像坏消息，其实是个定心丸。</b>它说明墙不挑网也不挑训练框架——在别人的框架里，同样的处方照样只买墙内侧、不搬墙。如果我们自己的深区收益只是自家训练框架的巧合，别人的复现成本就高；现在证明这个收益跟训练框架无关，凡是带限传播算符+单权重直读的架构，这套三层配方都管用——<b>这正是墙定律普适性的第五向证据，也回答了引子的问题：谁对？都撞墙，但只有三层配方能交付深区</b>。</p>
 </section>
@@ -634,18 +634,18 @@ BODY = """
 %(fig_speed)s
 <div class="cap"><b>图 6 · 交付速度点。</b>双权重+20 步精修 %(k20)s ms/图（4K），较原生实现 %(k20x)s 倍；直读模式 %(bank)s ms；200 步长精修变体 %(k200)s ms。100 图口径下，双权重配方的带内地板 %(two_floor)s dB，99–100%% 的单图读数高于 25 dB。</div>
 </div>
-<h3>墙内侧深区：窄域通才 + 逐图精修</h3>
-<p>深区不是等死。把训练分布收窄到墙内侧（q ≤ 54,000），一个<b>窄域通才</b>就能把深区整段买回：z=90/100/110 mm 读数 %(deep_f81)s dB——比基线直读高 %(deep_f81_gain_min)s~%(deep_f81_gain_max)s dB，全部越过 25 dB 可用线。悬崖三 λ 落点 %(onset_f81)s，与全带版逐位相同——深区买回不是把墙挪了，是<b>把训练域从墙的两侧拆开</b>。</p>
-<p>但代价结构在这里定了型：<b>专才没有覆盖半径。</b>z=95 处训一个单点专才，它自己读 %(spec_center)s dB，偏 ±4 mm 就掉到 %(spec_off)s dB；±5 mm 只剩 %(spec_edge)s dB。覆盖半径小于一个网格步（5 mm）——想用专才库铺深区，库成本按网格点数爆炸。所以配方不用专才库：</p>
+<h3>墙内侧深区：深区专训网络 + 逐图精修</h3>
+<p>深区不是等死。把训练分布收窄到墙内侧（q ≤ 54,000），一个<b>深区专训网络</b>就能把深区整段买回：z=90/100/110 mm 读数 %(deep_f81)s dB——比基线直读高 %(deep_f81_gain_min)s~%(deep_f81_gain_max)s dB，全部越过 25 dB 可用线。悬崖三 λ 落点 %(onset_f81)s，与全范围版逐位相同——深区买回不是把墙挪了，是<b>把训练域从墙的两侧拆开</b>。</p>
+<p>但代价结构在这里定了型：<b>单点网络没有覆盖半径。</b>z=95 处单独训一个网络，它自己读 %(spec_center)s dB，偏 ±4 mm 就掉到 %(spec_off)s dB；±5 mm 只剩 %(spec_edge)s dB。覆盖半径小于一个网格步（5 mm）——想用一库单点网络铺深区，库成本按网格点数爆炸。所以配方不用单点网络库：</p>
 <div class="figbox">
 %(fig_f81)s
-<div class="cap"><b>图 6b · 深区交付的三层读数（z=90–110 mm，λ=450 nm，6 图口径）。</b>基线直读（全带通才，上左角）/%(deep_f81)s dB（窄域通才）；单点专才只保住圆心；逐图 Adam K=200 八点 %(adam_floor)s–%(adam_ceil)s dB 兜底。带内用双权重，墙内侧深区用窄域通才直读、逐图精修提纯——三层配方，两个权重库。</div>
+<div class="cap"><b>图 6b · 深区交付的三层读数（z=90–110 mm，λ=450 nm，6 图口径）。</b>基线直读（全范围网络，上左角）/%(deep_f81)s dB（深区专训网络）；单点网络只保住圆心；逐图 Adam K=200 八点 %(adam_floor)s–%(adam_ceil)s dB 兜底。带内用双权重，墙内侧深区用深区专训网络直读、逐图精修提纯——三层配方，两个权重库。</div>
 </div>
-<blockquote>三层交付配方（定型）：带内 → 双权重配方（%(fa_band)s dB 档）；墙内侧深区 → 窄域通才直读（27.3–27.8 dB）；两个都不够的逐图场景 → 每图 Adam K=200 精修（%(adam_floor)s–%(adam_ceil)s dB 兜底，无病态点）。</blockquote>
-<p>Adam K=200 在全部八个 z 点（78–110 mm）上无病态点：算子在任何位置都健康，<b>真正撑不住的是「一个权重吃下全带」这个想法</b>。</p>
+<blockquote>三层交付配方（定型）：带内 → 双权重配方（%(fa_band)s dB 档）；墙内侧深区 → 深区专训网络直读（27.3–27.8 dB）；两个都不够的逐图场景 → 每图 Adam K=200 精修（%(adam_floor)s–%(adam_ceil)s dB 兜底，无病态点）。</blockquote>
+<p>Adam K=200 在全部八个 z 点（78–110 mm）上无病态点：算子在任何位置都健康，<b>真正撑不住的是「一个权重吃下全范围」这个想法</b>。</p>
 
 <h3>深区读数的最后一道质检</h3>
-<p>窄域通才的深区读数并非处处平坦。λ=450 nm 逐毫米细扫，发现 <b>%(f83_zs)s mm 四条等间隔 %(f83_period)d mm 的沟</b>（沟深 %(f83_min_drop).1f–%(f83_max_drop).1f dB，邻点读数全部 27+）。会不会又是尺子的假象？我们做了双向换尺审计：把发布方权重放进我们最严口径（诚实 mask + 幅度能量归一）——<b>41 点零沟，range 仅 %(f83_range).2f dB</b>，它真的平滑，我们的读数没有冤枉它；反过来把我们的窄域网放进发布方原生口径——<b>四条沟原位复现且更深</b>。结论：沟是窄域网对带限传播算符深度周期纹理的真实共振，不是测量口径的问题；25 mm 步长的粗网格会把四条沟全部采瞎——这也是文献从未报告此现象的原因。沟点的交付不用新招：配方第 3 层逐图精修本来就兜住了（28.4–28.9 dB）。</p>
+<p>深区专训网络的深区读数并非处处平坦。λ=450 nm 逐毫米细扫，发现 <b>%(f83_zs)s mm 四条等间隔 %(f83_period)d mm 的沟</b>（沟深 %(f83_min_drop).1f–%(f83_max_drop).1f dB，邻点读数全部 27+）。会不会又是尺子的假象？我们做了双向换尺审计：把发布方权重放进我们最严口径（诚实 mask + 幅度能量归一）——<b>41 点零沟，range 仅 %(f83_range).2f dB</b>，它真的平滑，我们的读数没有冤枉它；反过来把我们的深区专训网络放进发布方原生口径——<b>四条沟原位复现且更深</b>。结论：沟是深区专训网络对带限传播算符深度周期纹理的真实共振，不是测量口径的问题；25 mm 步长的粗网格会把四条沟全部采瞎——这也是文献从未报告此现象的原因。沟点的交付不用新招：配方第 3 层逐图精修本来就兜住了（28.4–28.9 dB）。</p>
 <h3>光源带宽：知道 σ 就能全档兜底</h3>
 <p>精修把能量推向带缘，天然怕宽谱光源。旧结论把它写成硬约束（“必须 σ≲0.2 nm”）；我们的新结论更好用：<b>把 σ 写进损失里训，只要部署时知道 σ，0.1–1 nm 全档都能兜住</b>：</p>
 <div class="figbox">
@@ -670,7 +670,7 @@ BODY = """
 <ul>
 <li><b>κ 是不是真的家族常数。</b>目前 55 个锚点的留一验证是仿真内的证据；换一个平台上实拍标定 κ，如果读数落在家族带之外，墙位预测就只是本平台的经验律。</li>
 <li><b>墙外覆盖。</b>三层配方把深区买回了可用线，但全是带内/墙内侧的账；墙更远处（本工作带外）没有交付读数。</li>
-<li><b>窄域网的沟。</b>四条沟我们判为真实共振并交由精修兜底；如果后续实拍里沟变宽、变密，第三层配方的成本假设就要重算。</li>
+<li><b>深区专训网络的沟。</b>四条沟我们判为真实共振并交由精修兜底；如果后续实拍里沟变宽、变密，第三层配方的成本假设就要重算。</li>
 </ul>
 </section>
 
@@ -686,10 +686,10 @@ BODY = """
 <tr><td>覆盖扩展深区读数</td><td class="num">20.22/18.55/19.27</td><td><code>isoq_fa_qext_lib.json</code> C1 组</td><td>450 nm，z=90/100/110</td></tr>
 <tr class="hl"><td>带内合并（判据主读数）</td><td class="num">%(fa_band)s → %(qext_band)s → %(budget_band)s</td><td><code>isoq_fa_fusion_lib.json</code><br><code>isoq_fa_qext_lib.json</code><br><code>isoq_fa_budget_lib.json</code></td><td>18 成员 BAND 矩形滤出，预登记判据</td></tr>
 <tr><td>五倍预算分离实验</td><td class="num">%(budget_gain)s dB（带内增量）</td><td><code>verdict_f80.json</code><br><code>isoq_fa_budget_finez_450.json</code></td><td>100k 步 vs 20k 步，同配方</td></tr>
-<tr><td>深区混合交付三层读数</td><td class="num">%(deep_f81)s / %(adam_range)s</td><td><code>verdict_f81.json</code><br><code>isoq_f81deepband_finez_450.json</code></td><td>z=90/100/110 @450，窄域通才 + Adam K=200</td></tr>
+<tr><td>深区混合交付三层读数</td><td class="num">%(deep_f81)s / %(adam_range)s</td><td><code>verdict_f81.json</code><br><code>isoq_f81deepband_finez_450.json</code></td><td>z=90/100/110 @450，深区专训网络 + Adam K=200</td></tr>
 <tr><td>深区锯齿判真（跨口径审计）</td><td class="num">%(f83_zs)s mm · %(f83_min_drop).1f–%(f83_max_drop).1f dB</td><td><code>verdict_f83.json</code><br><code>sgwn_em_finez_450.json</code><br><code>f81_native_finez_450.json</code></td><td>4 沟等间隔 9 mm，双向换尺 41+41 点</td></tr>
-<tr><td>药方跨框架复验（第五向闭合）</td><td class="num">onset %(f84_onset)s 不动 · 遗忘 %(f84_drop)s dB</td><td><code>verdict_f84.json</code><br><code>sgwn_finetuned_eval_ft_epoch20.json</code><br><code>sgwn_finetune_train_log.json</code></td><td>其框架窄域微调 20ep，z 窗 80–120</td></tr>
-<tr><td>专才覆盖半径（z=95 专才，±5mm 网格）</td><td class="num">%(spec_center)s / %(spec_off)s / %(spec_edge)s</td><td><code>f81_pt95_crossval.json</code></td><td>dz=0 / ±4 / ±5，60 图口径</td></tr>
+<tr><td>药方跨框架复验（第五向闭合）</td><td class="num">onset %(f84_onset)s 不动 · 遗忘 %(f84_drop)s dB</td><td><code>verdict_f84.json</code><br><code>sgwn_finetuned_eval_ft_epoch20.json</code><br><code>sgwn_finetune_train_log.json</code></td><td>其框架内深区窗微调 20ep，z 窗 80–120</td></tr>
+<tr><td>单点网络覆盖半径（z=95 单点训练，±5mm 网格）</td><td class="num">%(spec_center)s / %(spec_off)s / %(spec_edge)s</td><td><code>f81_pt95_crossval.json</code></td><td>dz=0 / ±4 / ±5，60 图口径</td></tr>
 <tr><td>带内代价分解对照</td><td class="num">%(fresh)s / %(clip)s</td><td><code>isoq_fa_fresh_lib.json</code><br><code>isoq_fa_clip_lib.json</code></td><td>同 BAND 口径</td></tr>
 <tr><td>深区生态位五点</td><td class="num">5.0/12.5/19.3/29.1/31.3</td><td><code>p0i_eval_direct.json</code><br><code>isoq_fa_qext_lib.json</code></td><td>z≈95–110，450 nm</td></tr>
 <tr><td>发布方口径差</td><td class="num">%(frozen)s vs %(honest)s</td><td><code>p0g_kernel_attribution.json</code></td><td>z=110，450 nm，同一图</td></tr>
@@ -738,8 +738,8 @@ BODY = """
     budget_tail='%dk' % ((100000 - budget_best_step) // 1000),
     # 81st 深区混合交付
     deep_f81=prov('%s/%s/%s' % (f1(f81_deep[90.0]), f1(f81_deep[100.0]), f1(f81_deep[110.0])), 'data/verdict_f81.json', 'z=90/100/110, 450nm'),
-    deep_f81_gain_min=prov('+%.1f' % min(f81_gain.values()), 'f81_deep − fa_deep', '窄域通才 vs 基线'),
-    deep_f81_gain_max=prov('+%.1f' % max(f81_gain.values()), 'f81_deep − fa_deep', '窄域通才 vs 基线'),
+    deep_f81_gain_min=prov('+%.1f' % min(f81_gain.values()), 'f81_deep − fa_deep', '深区专训网络 vs 基线'),
+    deep_f81_gain_max=prov('+%.1f' % max(f81_gain.values()), 'f81_deep − fa_deep', '深区专训网络 vs 基线'),
     onset_f81=prov('110/94/None' if f81v['aux']['onset_638'] is None else '%s/%s/%s' % (f81v['aux']['onset_450'], f81v['aux']['onset_520'], f81v['aux']['onset_638']), 'data/verdict_f81.json', '三 λ onset（finez 扫描）'),
     spec_center=prov(f1(f81_radius['dz+0']), 'backprop_field/data/f81_pt95_crossval.json', 'dz=0（z=95 本点）'),
     spec_off=prov('%s/%s' % (f1(f81_radius['dz-4']), f1(f81_radius['dz+4'])), 'backprop_field/data/f81_pt95_crossval.json', 'dz=±4'),

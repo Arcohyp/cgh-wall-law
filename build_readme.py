@@ -63,7 +63,7 @@ deep_gain = {z: (qx_deep[z] - fa_deep[z]) if z in fa_deep and z in qx_deep else 
 budget_best_step = load('blog', 'data', 'verdict_f80.json')['aux']['best_ckpt_step']
 budget_gain = budget_band - qext_band
 
-# ---- 81st 深区混合交付（窄域通才 + 逐图 Adam 兜底）----
+# ---- 81st 深区混合交付（深区专训网络 + 逐图 Adam 兜底）----
 f81_v = load('blog', 'data', 'verdict_f81.json')
 f81_deep = {float(z): v for z, v in f81_v['mainA']['deep_em_450'].items()}
 f81_adam = {float(z): v for z, v in f81_v['mainC']['adam_k200_6img'].items()}
@@ -140,7 +140,7 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ {kappa_lo:.0f}–{kappa_hi:.0
 <p align="center">
   <img src="blog/assets/wall_one_fig.svg" width="660" alt="墙一图流：λ=450nm z 扫描，F-a 基线塌 12dB，79th 买回 20dB，81st 窄域守住 27.6dB">
 </p>
-<p align="center"><sub><b>墙一图流</b>（λ=450 nm z 扫描，em-PSNR，60 图口径）：全带通才在墙内侧塌到 12 dB → 79th q 扩展把深区买回一半（20.2）→ 81st 窄域通才守住 27.6。
+<p align="center"><sub><b>墙一图流</b>（λ=450 nm z 扫描，em-PSNR，60 图口径）：全范围网络在墙内侧塌到 12 dB → 79th q 扩展把深区买回一半（20.2）→ 81st 深区专训网络守住 27.6。
 紫线 z=95 单点沟已被 83rd 判真：4 条等间隔 9 mm 周期沟，跨口径全复现，非测量假象（博客第 7 节悬念段）。图由 <code>make_readme_fig.py</code> 从 3 个判决 JSON 程序化生成。</sub></p>
 
 ## 90 秒看完
@@ -151,7 +151,7 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ {kappa_lo:.0f}–{kappa_hi:.0
 | 同一任务带内 vs 覆盖扩展 | {fa_band:.3f} → {qext_band:.3f} dB（Δ{delta:+.3f}） | `blog/data/isoq_fa_fusion_lib.json` + `isoq_fa_qext_lib.json` |
 | 5× 预算也买不动墙（容量边界坐实） | {qext_band:.3f} → {budget_band:.3f} dB（{budget_gain:+.3f}），深区/onset 分毫未动，best ckpt @{budget_best_step // 1000}k | `blog/data/isoq_fa_budget_lib.json` + `verdict_f80.json` |
 | 深区不是死区 | z=90 买回 {deep_gain[90]:+.2f} dB（{fa_deep.get(90, 0):.1f} → {qx_deep.get(90, 0):.1f}） | `blog/data/isoq_fa_qext_finez_450.json` |
-| 深区交付：窄域通才买回深区 | z=90/100/110 = {f81_deep[90]:.1f}/{f81_deep[100]:.1f}/{f81_deep[110]:.1f}（{f81_min_gain:+.1f}~{max(f81_deep_gain.values()):+.1f} dB），专才半径 < 4 mm | `blog/data/verdict_f81.json` |
+| 深区交付：深区专训网络买回深区 | z=90/100/110 = {f81_deep[90]:.1f}/{f81_deep[100]:.1f}/{f81_deep[110]:.1f}（{f81_min_gain:+.1f}~{max(f81_deep_gain.values()):+.1f} dB），单点网络覆盖半径 < 4 mm | `blog/data/verdict_f81.json` |
 | 逐图 Adam 兜底全绿 | K=200 八点 {f81_adam_floor:.1f}–{max(f81_adam.values()):.1f} dB，无病态点 | `blog/data/verdict_f81.json` |
 | 锯齿判真（跨口径审计） | 它的模型我方口径 {len(f83_notches)} 沟全零（range {f83_range:.1f} dB）；我方窄域网 4 条等间隔 9 mm 沟（{f83_min_drop:.1f}–{f83_max_drop:.1f} dB）四重口径全复现 | `wall_law/data/verdict_f83.json` |
 | 药方跨框架不奏效 | 窄域微调喂进它的训练框架：em-onset {f84_onset:.0f} 纹丝不动（基线 111）、深区 {f84_deep:.1f} dB、带内遗忘 {f84_drop:.2f} dB；其原口径深区反掉 ~3 dB | `wall_law/data/verdict_f84.json` |
