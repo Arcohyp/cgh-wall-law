@@ -1,0 +1,24 @@
+{
+ "card": "84th",
+ "eval_json": "../data/sgwn_finetuned_eval_ft_epoch20.json",
+ "criteria": {
+  "onset_threshold": 25.0,
+  "deep_z_max": 110.0,
+  "deep_em_cure": 15.0,
+  "deep_em_void": 20.0,
+  "native_revive": 20.0,
+  "forget_drop_db": 3.0,
+  "forget_void_db": 5.0
+ },
+ "A_deep_em_mean": 11.879,
+ "VOID": true,
+ "A_em_onset_z": 111.0,
+ "A_verdict": "VOID_training_not_converged",
+ "B_native_deep_max_int": 35.527,
+ "B_verdict": "revived_under_native_too",
+ "C_baseline_inband_em": 34.745,
+ "C_finetuned_inband_em": 34.364,
+ "C_drop_db": 0.381,
+ "C_verdict": "VOID",
+ "overall": "VOID"
+}
