@@ -78,6 +78,16 @@ f83_notches = f83_v['B_f81_notches_int_ge2db']
 f83_min_drop = min(d for _, d in f83_notches)
 f83_max_drop = max(d for _, d in f83_notches)
 
+# ---- 84th 墙跨框架复验（给 SGWN 开药方）----
+f84_v = load('wall_law', 'data', 'verdict_f84.json')
+f84_onset = f84_v['A_em_onset_z']
+f84_deep = f84_v['A_deep_em_mean']
+f84_native = f84_v['B_native_deep_max_int']
+f84_drop = f84_v['C_drop_db']
+f84_eval = load('backprop_field', 'data', 'sgwn_finetuned_eval_ft_epoch20.json')
+f84_out_min = min(r['psnr_em_mean'] for r in f84_eval['em_rows'] if r['z'] >= 111)
+f84_out_max = max(r['psnr_em_mean'] for r in f84_eval['em_rows'] if r['z'] >= 111)
+
 # ---- 速度 ----
 spd = load('wall_law', 'data', 'speed_anchor_probe_packed.json')
 def _find_ms(obj, key):
@@ -144,6 +154,7 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ {kappa_lo:.0f}–{kappa_hi:.0
 | 深区交付：窄域通才买回深区 | z=90/100/110 = {f81_deep[90]:.1f}/{f81_deep[100]:.1f}/{f81_deep[110]:.1f}（{f81_min_gain:+.1f}~{max(f81_deep_gain.values()):+.1f} dB），专才半径 < 4 mm | `blog/data/verdict_f81.json` |
 | 逐图 Adam 兜底全绿 | K=200 八点 {f81_adam_floor:.1f}–{max(f81_adam.values()):.1f} dB，无病态点 | `blog/data/verdict_f81.json` |
 | 锯齿判真（跨口径审计） | 它的模型我方口径 {len(f83_notches)} 沟全零（range {f83_range:.1f} dB）；我方窄域网 4 条等间隔 9 mm 沟（{f83_min_drop:.1f}–{f83_max_drop:.1f} dB）四重口径全复现 | `wall_law/data/verdict_f83.json` |
+| 药方跨框架不奏效 | 窄域微调喂进它的训练框架：em-onset {f84_onset:.0f} 纹丝不动（基线 111）、深区 {f84_deep:.1f} dB、带内遗忘 {f84_drop:.2f} dB；其原口径深区反掉 ~3 dB | `wall_law/data/verdict_f84.json` |
 | 速度不掉 | 20 步 Adam ≈ {k20:.0f} ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
 
 > 完整故事线（9 节中文博客，{n_prov} 个悬停溯源点，每个数字悬停可见数据出处）：
@@ -179,7 +190,7 @@ python make_readme_fig.py && python build_readme.py && python blog/make_fig_qs.p
 ```
 blog/            中文技术博客（GitHub Pages 门面）+ {n_json} 个判决 JSON + 单命令重建脚本
 wall_law/        墙定律线：data（{wl_json} 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论 + 07 代号表 + 09 结论金字塔 + 10 卡池 + 13 交付）
-backprop_field/  反传场线：code（{bp_code} 训练评测脚本，含 run_f79/f80/f81 预登记卡 + f82/f83 审计卡）+ data（{bp_json} JSON）+ experiments
+backprop_field/  反传场线：code（{bp_code} 训练评测脚本，含 run_f79/f80/f81 预登记卡 + f82/f83/f84 审计卡）+ data（{bp_json} JSON）+ experiments
 ```
 
 ## 预登记纪律

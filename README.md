@@ -23,9 +23,10 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1
 | 深区交付：窄域通才买回深区 | z=90/100/110 = 27.6/27.7/27.8（+14.9~+15.9 dB），专才半径 < 4 mm | `blog/data/verdict_f81.json` |
 | 逐图 Adam 兜底全绿 | K=200 八点 28.4–28.9 dB，无病态点 | `blog/data/verdict_f81.json` |
 | 锯齿判真（跨口径审计） | 它的模型我方口径 4 沟全零（range 1.4 dB）；我方窄域网 4 条等间隔 9 mm 沟（7.2–9.0 dB）四重口径全复现 | `wall_law/data/verdict_f83.json` |
+| 药方跨框架不奏效 | 窄域微调喂进它的训练框架：em-onset 111 纹丝不动（基线 111）、深区 11.9 dB、带内遗忘 0.38 dB；其原口径深区反掉 ~3 dB | `wall_law/data/verdict_f84.json` |
 | 速度不掉 | 20 步 Adam ≈ 167 ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
 
-> 完整故事线（9 节中文博客，88 个悬停溯源点，每个数字悬停可见数据出处）：
+> 完整故事线（9 节中文博客，94 个悬停溯源点，每个数字悬停可见数据出处）：
 > **[在线阅读 · GitHub Pages](https://arcohyp.github.io/cgh-wall-law/)**（点开即看，无需 clone）
 > 源文件：[blog/index.html](blog/index.html)（仓库内）
 
@@ -56,9 +57,9 @@ python make_readme_fig.py && python build_readme.py && python blog/make_fig_qs.p
 ## 仓库结构
 
 ```
-blog/            中文技术博客（GitHub Pages 门面）+ 30 个判决 JSON + 单命令重建脚本
-wall_law/        墙定律线：data（141 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论 + 07 代号表 + 09 结论金字塔 + 10 卡池 + 13 交付）
-backprop_field/  反传场线：code（23 训练评测脚本，含 run_f79/f80/f81 预登记卡 + f82/f83 审计卡）+ data（30 JSON）+ experiments
+blog/            中文技术博客（GitHub Pages 门面）+ 33 个判决 JSON + 单命令重建脚本
+wall_law/        墙定律线：data（142 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论 + 07 代号表 + 09 结论金字塔 + 10 卡池 + 13 交付）
+backprop_field/  反传场线：code（26 训练评测脚本，含 run_f79/f80/f81 预登记卡 + f82/f83/f84 审计卡）+ data（32 JSON）+ experiments
 ```
 
 ## 预登记纪律

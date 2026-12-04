@@ -1,0 +1,776 @@
+{
+ "card": "84th eval",
+ "ckpt": "../experiments/sgwn_finetune_84th/ft_epoch20.pt",
+ "model_src": "sgwn_finetune.py output (their framework, z 80-120mm)",
+ "em_rows": [
+  {
+   "z": 80.0,
+   "wl_nm": 450,
+   "q": 36000.0,
+   "psnr_mean": 6.788,
+   "psnr_std": 0.985,
+   "psnr_em_mean": 10.399,
+   "psnr_em_std": 3.027
+  },
+  {
+   "z": 81.0,
+   "wl_nm": 450,
+   "q": 36450.0,
+   "psnr_mean": 8.002,
+   "psnr_std": 1.677,
+   "psnr_em_mean": 12.285,
+   "psnr_em_std": 2.442
+  },
+  {
+   "z": 82.0,
+   "wl_nm": 450,
+   "q": 36900.0,
+   "psnr_mean": 8.917,
+   "psnr_std": 2.41,
+   "psnr_em_mean": 13.186,
+   "psnr_em_std": 2.434
+  },
+  {
+   "z": 83.0,
+   "wl_nm": 450,
+   "q": 37350.0,
+   "psnr_mean": 7.533,
+   "psnr_std": 1.362,
+   "psnr_em_mean": 11.678,
+   "psnr_em_std": 2.62
+  },
+  {
+   "z": 84.0,
+   "wl_nm": 450,
+   "q": 37800.0,
+   "psnr_mean": 6.872,
+   "psnr_std": 1.024,
+   "psnr_em_mean": 10.633,
+   "psnr_em_std": 2.942
+  },
+  {
+   "z": 85.0,
+   "wl_nm": 450,
+   "q": 38250.0,
+   "psnr_mean": 7.858,
+   "psnr_std": 1.523,
+   "psnr_em_mean": 11.836,
+   "psnr_em_std": 2.551
+  },
+  {
+   "z": 86.0,
+   "wl_nm": 450,
+   "q": 38700.0,
+   "psnr_mean": 8.845,
+   "psnr_std": 2.443,
+   "psnr_em_mean": 13.368,
+   "psnr_em_std": 2.431
+  },
+  {
+   "z": 87.0,
+   "wl_nm": 450,
+   "q": 39150.0,
+   "psnr_mean": 7.873,
+   "psnr_std": 1.53,
+   "psnr_em_mean": 11.814,
+   "psnr_em_std": 2.562
+  },
+  {
+   "z": 88.0,
+   "wl_nm": 450,
+   "q": 39600.0,
+   "psnr_mean": 6.712,
+   "psnr_std": 0.966,
+   "psnr_em_mean": 10.818,
+   "psnr_em_std": 2.891
+  },
+  {
+   "z": 89.0,
+   "wl_nm": 450,
+   "q": 40050.0,
+   "psnr_mean": 7.358,
+   "psnr_std": 1.213,
+   "psnr_em_mean": 11.119,
+   "psnr_em_std": 2.853
+  },
+  {
+   "z": 90.0,
+   "wl_nm": 450,
+   "q": 40500.0,
+   "psnr_mean": 8.775,
+   "psnr_std": 2.385,
+   "psnr_em_mean": 13.313,
+   "psnr_em_std": 2.417
+  },
+  {
+   "z": 91.0,
+   "wl_nm": 450,
+   "q": 40950.0,
+   "psnr_mean": 8.194,
+   "psnr_std": 1.79,
+   "psnr_em_mean": 12.233,
+   "psnr_em_std": 2.453
+  },
+  {
+   "z": 92.0,
+   "wl_nm": 450,
+   "q": 41400.0,
+   "psnr_mean": 6.992,
+   "psnr_std": 1.081,
+   "psnr_em_mean": 10.928,
+   "psnr_em_std": 2.831
+  },
+  {
+   "z": 93.0,
+   "wl_nm": 450,
+   "q": 41850.0,
+   "psnr_mean": 7.279,
+   "psnr_std": 1.195,
+   "psnr_em_mean": 11.133,
+   "psnr_em_std": 2.81
+  },
+  {
+   "z": 94.0,
+   "wl_nm": 450,
+   "q": 42300.0,
+   "psnr_mean": 8.889,
+   "psnr_std": 2.396,
+   "psnr_em_mean": 13.214,
+   "psnr_em_std": 2.43
+  },
+  {
+   "z": 95.0,
+   "wl_nm": 450,
+   "q": 42750.0,
+   "psnr_mean": 8.203,
+   "psnr_std": 1.81,
+   "psnr_em_mean": 12.481,
+   "psnr_em_std": 2.419
+  },
+  {
+   "z": 96.0,
+   "wl_nm": 450,
+   "q": 43200.0,
+   "psnr_mean": 6.976,
+   "psnr_std": 1.05,
+   "psnr_em_mean": 10.702,
+   "psnr_em_std": 2.924
+  },
+  {
+   "z": 97.0,
+   "wl_nm": 450,
+   "q": 43650.0,
+   "psnr_mean": 7.144,
+   "psnr_std": 1.167,
+   "psnr_em_mean": 11.364,
+   "psnr_em_std": 2.693
+  },
+  {
+   "z": 98.0,
+   "wl_nm": 450,
+   "q": 44100.0,
+   "psnr_mean": 8.431,
+   "psnr_std": 1.868,
+   "psnr_em_mean": 12.481,
+   "psnr_em_std": 2.486
+  },
+  {
+   "z": 99.0,
+   "wl_nm": 450,
+   "q": 44550.0,
+   "psnr_mean": 8.289,
+   "psnr_std": 1.888,
+   "psnr_em_mean": 12.667,
+   "psnr_em_std": 2.405
+  },
+  {
+   "z": 100.0,
+   "wl_nm": 450,
+   "q": 45000.0,
+   "psnr_mean": 7.244,
+   "psnr_std": 1.163,
+   "psnr_em_mean": 11.018,
+   "psnr_em_std": 2.756
+  },
+  {
+   "z": 101.0,
+   "wl_nm": 450,
+   "q": 45450.0,
+   "psnr_mean": 7.364,
+   "psnr_std": 1.282,
+   "psnr_em_mean": 11.415,
+   "psnr_em_std": 2.646
+  },
+  {
+   "z": 102.0,
+   "wl_nm": 450,
+   "q": 45900.0,
+   "psnr_mean": 8.451,
+   "psnr_std": 1.98,
+   "psnr_em_mean": 12.689,
+   "psnr_em_std": 2.432
+  },
+  {
+   "z": 103.0,
+   "wl_nm": 450,
+   "q": 46350.0,
+   "psnr_mean": 8.652,
+   "psnr_std": 2.124,
+   "psnr_em_mean": 12.87,
+   "psnr_em_std": 2.415
+  },
+  {
+   "z": 104.0,
+   "wl_nm": 450,
+   "q": 46800.0,
+   "psnr_mean": 7.185,
+   "psnr_std": 1.144,
+   "psnr_em_mean": 11.167,
+   "psnr_em_std": 2.738
+  },
+  {
+   "z": 105.0,
+   "wl_nm": 450,
+   "q": 47250.0,
+   "psnr_mean": 7.119,
+   "psnr_std": 1.109,
+   "psnr_em_mean": 10.869,
+   "psnr_em_std": 2.877
+  },
+  {
+   "z": 106.0,
+   "wl_nm": 450,
+   "q": 47700.0,
+   "psnr_mean": 8.045,
+   "psnr_std": 1.792,
+   "psnr_em_mean": 12.598,
+   "psnr_em_std": 2.399
+  },
+  {
+   "z": 107.0,
+   "wl_nm": 450,
+   "q": 48150.0,
+   "psnr_mean": 9.006,
+   "psnr_std": 2.474,
+   "psnr_em_mean": 13.204,
+   "psnr_em_std": 2.461
+  },
+  {
+   "z": 108.0,
+   "wl_nm": 450,
+   "q": 48600.0,
+   "psnr_mean": 7.281,
+   "psnr_std": 1.19,
+   "psnr_em_mean": 11.334,
+   "psnr_em_std": 2.701
+  },
+  {
+   "z": 109.0,
+   "wl_nm": 450,
+   "q": 49050.0,
+   "psnr_mean": 6.976,
+   "psnr_std": 1.043,
+   "psnr_em_mean": 10.694,
+   "psnr_em_std": 2.913
+  },
+  {
+   "z": 110.0,
+   "wl_nm": 450,
+   "q": 49500.0,
+   "psnr_mean": 8.338,
+   "psnr_std": 2.026,
+   "psnr_em_mean": 12.736,
+   "psnr_em_std": 2.409
+  },
+  {
+   "z": 111.0,
+   "wl_nm": 450,
+   "q": 49950.0,
+   "psnr_mean": 13.803,
+   "psnr_std": 4.501,
+   "psnr_em_mean": 31.022,
+   "psnr_em_std": 2.46
+  },
+  {
+   "z": 112.0,
+   "wl_nm": 450,
+   "q": 50400.0,
+   "psnr_mean": 14.193,
+   "psnr_std": 4.643,
+   "psnr_em_mean": 30.883,
+   "psnr_em_std": 2.469
+  },
+  {
+   "z": 113.0,
+   "wl_nm": 450,
+   "q": 50850.0,
+   "psnr_mean": 14.279,
+   "psnr_std": 4.601,
+   "psnr_em_mean": 35.525,
+   "psnr_em_std": 2.158
+  },
+  {
+   "z": 114.0,
+   "wl_nm": 450,
+   "q": 51300.0,
+   "psnr_mean": 13.899,
+   "psnr_std": 4.562,
+   "psnr_em_mean": 33.891,
+   "psnr_em_std": 2.458
+  },
+  {
+   "z": 115.0,
+   "wl_nm": 450,
+   "q": 51750.0,
+   "psnr_mean": 13.779,
+   "psnr_std": 4.587,
+   "psnr_em_mean": 34.037,
+   "psnr_em_std": 1.849
+  },
+  {
+   "z": 116.0,
+   "wl_nm": 450,
+   "q": 52200.0,
+   "psnr_mean": 14.223,
+   "psnr_std": 4.595,
+   "psnr_em_mean": 32.964,
+   "psnr_em_std": 2.667
+  },
+  {
+   "z": 117.0,
+   "wl_nm": 450,
+   "q": 52650.0,
+   "psnr_mean": 14.372,
+   "psnr_std": 4.614,
+   "psnr_em_mean": 35.205,
+   "psnr_em_std": 1.991
+  },
+  {
+   "z": 118.0,
+   "wl_nm": 450,
+   "q": 53100.0,
+   "psnr_mean": 13.926,
+   "psnr_std": 4.609,
+   "psnr_em_mean": 34.171,
+   "psnr_em_std": 2.572
+  },
+  {
+   "z": 119.0,
+   "wl_nm": 450,
+   "q": 53550.0,
+   "psnr_mean": 13.237,
+   "psnr_std": 4.697,
+   "psnr_em_mean": 33.397,
+   "psnr_em_std": 2.212
+  },
+  {
+   "z": 120.0,
+   "wl_nm": 450,
+   "q": 54000.0,
+   "psnr_mean": 13.822,
+   "psnr_std": 4.592,
+   "psnr_em_mean": 35.307,
+   "psnr_em_std": 2.629
+  }
+ ],
+ "em_onset_z": 111.0,
+ "em_deep_mean": 11.879,
+ "native_rows": [
+  {
+   "z": 80.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.181,
+   "psnr_em_std": 2.183,
+   "psnr_int_mean": 35.103,
+   "psnr_int_std": 2.873
+  },
+  {
+   "z": 81.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.223,
+   "psnr_em_std": 2.22,
+   "psnr_int_mean": 35.157,
+   "psnr_int_std": 2.87
+  },
+  {
+   "z": 82.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.411,
+   "psnr_em_std": 2.291,
+   "psnr_int_mean": 35.386,
+   "psnr_int_std": 2.839
+  },
+  {
+   "z": 83.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.501,
+   "psnr_em_std": 2.325,
+   "psnr_int_mean": 35.477,
+   "psnr_int_std": 2.834
+  },
+  {
+   "z": 84.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.424,
+   "psnr_em_std": 2.284,
+   "psnr_int_mean": 35.411,
+   "psnr_int_std": 2.812
+  },
+  {
+   "z": 85.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.228,
+   "psnr_em_std": 2.255,
+   "psnr_int_mean": 35.169,
+   "psnr_int_std": 2.875
+  },
+  {
+   "z": 86.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.125,
+   "psnr_em_std": 2.254,
+   "psnr_int_mean": 35.062,
+   "psnr_int_std": 2.928
+  },
+  {
+   "z": 87.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.197,
+   "psnr_em_std": 2.301,
+   "psnr_int_mean": 35.13,
+   "psnr_int_std": 2.979
+  },
+  {
+   "z": 88.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.338,
+   "psnr_em_std": 2.394,
+   "psnr_int_mean": 35.306,
+   "psnr_int_std": 3.008
+  },
+  {
+   "z": 89.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.485,
+   "psnr_em_std": 2.438,
+   "psnr_int_mean": 35.501,
+   "psnr_int_std": 2.953
+  },
+  {
+   "z": 90.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.411,
+   "psnr_em_std": 2.413,
+   "psnr_int_mean": 35.419,
+   "psnr_int_std": 2.99
+  },
+  {
+   "z": 91.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.182,
+   "psnr_em_std": 2.359,
+   "psnr_int_mean": 35.131,
+   "psnr_int_std": 3.018
+  },
+  {
+   "z": 92.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.071,
+   "psnr_em_std": 2.321,
+   "psnr_int_mean": 35.007,
+   "psnr_int_std": 2.99
+  },
+  {
+   "z": 93.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.189,
+   "psnr_em_std": 2.348,
+   "psnr_int_mean": 35.187,
+   "psnr_int_std": 2.931
+  },
+  {
+   "z": 94.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.35,
+   "psnr_em_std": 2.459,
+   "psnr_int_mean": 35.34,
+   "psnr_int_std": 2.979
+  },
+  {
+   "z": 95.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.489,
+   "psnr_em_std": 2.519,
+   "psnr_int_mean": 35.527,
+   "psnr_int_std": 2.993
+  },
+  {
+   "z": 96.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.325,
+   "psnr_em_std": 2.478,
+   "psnr_int_mean": 35.339,
+   "psnr_int_std": 3.027
+  },
+  {
+   "z": 97.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.097,
+   "psnr_em_std": 2.399,
+   "psnr_int_mean": 35.087,
+   "psnr_int_std": 2.97
+  },
+  {
+   "z": 98.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 35.962,
+   "psnr_em_std": 2.355,
+   "psnr_int_mean": 34.923,
+   "psnr_int_std": 2.981
+  },
+  {
+   "z": 99.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.064,
+   "psnr_em_std": 2.413,
+   "psnr_int_mean": 35.033,
+   "psnr_int_std": 3.016
+  },
+  {
+   "z": 100.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.258,
+   "psnr_em_std": 2.519,
+   "psnr_int_mean": 35.253,
+   "psnr_int_std": 3.079
+  },
+  {
+   "z": 101.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.386,
+   "psnr_em_std": 2.573,
+   "psnr_int_mean": 35.434,
+   "psnr_int_std": 3.095
+  },
+  {
+   "z": 102.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.221,
+   "psnr_em_std": 2.504,
+   "psnr_int_mean": 35.267,
+   "psnr_int_std": 3.078
+  },
+  {
+   "z": 103.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 35.969,
+   "psnr_em_std": 2.435,
+   "psnr_int_mean": 34.96,
+   "psnr_int_std": 3.083
+  },
+  {
+   "z": 104.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 35.86,
+   "psnr_em_std": 2.391,
+   "psnr_int_mean": 34.847,
+   "psnr_int_std": 3.05
+  },
+  {
+   "z": 105.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 35.969,
+   "psnr_em_std": 2.467,
+   "psnr_int_mean": 34.942,
+   "psnr_int_std": 3.106
+  },
+  {
+   "z": 106.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.212,
+   "psnr_em_std": 2.552,
+   "psnr_int_mean": 35.259,
+   "psnr_int_std": 3.095
+  },
+  {
+   "z": 107.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.294,
+   "psnr_em_std": 2.594,
+   "psnr_int_mean": 35.362,
+   "psnr_int_std": 3.111
+  },
+  {
+   "z": 108.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.104,
+   "psnr_em_std": 2.542,
+   "psnr_int_mean": 35.154,
+   "psnr_int_std": 3.134
+  },
+  {
+   "z": 109.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 35.845,
+   "psnr_em_std": 2.459,
+   "psnr_int_mean": 34.858,
+   "psnr_int_std": 3.143
+  },
+  {
+   "z": 110.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 35.746,
+   "psnr_em_std": 2.443,
+   "psnr_int_mean": 34.742,
+   "psnr_int_std": 3.161
+  },
+  {
+   "z": 111.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 35.89,
+   "psnr_em_std": 2.511,
+   "psnr_int_mean": 34.902,
+   "psnr_int_std": 3.204
+  },
+  {
+   "z": 112.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.108,
+   "psnr_em_std": 2.638,
+   "psnr_int_mean": 35.143,
+   "psnr_int_std": 3.233
+  },
+  {
+   "z": 113.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.187,
+   "psnr_em_std": 2.674,
+   "psnr_int_mean": 35.249,
+   "psnr_int_std": 3.218
+  },
+  {
+   "z": 114.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 35.975,
+   "psnr_em_std": 2.578,
+   "psnr_int_mean": 35.029,
+   "psnr_int_std": 3.183
+  },
+  {
+   "z": 115.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 35.701,
+   "psnr_em_std": 2.49,
+   "psnr_int_mean": 34.73,
+   "psnr_int_std": 3.182
+  },
+  {
+   "z": 116.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 35.642,
+   "psnr_em_std": 2.485,
+   "psnr_int_mean": 34.675,
+   "psnr_int_std": 3.173
+  },
+  {
+   "z": 117.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 35.784,
+   "psnr_em_std": 2.601,
+   "psnr_int_mean": 34.805,
+   "psnr_int_std": 3.255
+  },
+  {
+   "z": 118.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 35.998,
+   "psnr_em_std": 2.676,
+   "psnr_int_mean": 35.067,
+   "psnr_int_std": 3.229
+  },
+  {
+   "z": 119.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 36.043,
+   "psnr_em_std": 2.682,
+   "psnr_int_mean": 35.15,
+   "psnr_int_std": 3.206
+  },
+  {
+   "z": 120.0,
+   "wl_nm": 450,
+   "psnr_em_mean": 35.82,
+   "psnr_em_std": 2.602,
+   "psnr_int_mean": 34.924,
+   "psnr_int_std": 3.162
+  }
+ ],
+ "native_deep_max": 35.527,
+ "inband_rows": [
+  {
+   "z": 145.0,
+   "wl_nm": 450,
+   "q": 65250.0,
+   "psnr_mean": 14.061,
+   "psnr_std": 4.945,
+   "psnr_em_mean": 34.443,
+   "psnr_em_std": 2.752
+  },
+  {
+   "z": 155.0,
+   "wl_nm": 450,
+   "q": 69750.0,
+   "psnr_mean": 13.279,
+   "psnr_std": 4.734,
+   "psnr_em_mean": 33.51,
+   "psnr_em_std": 2.23
+  },
+  {
+   "z": 165.0,
+   "wl_nm": 450,
+   "q": 74250.0,
+   "psnr_mean": 13.842,
+   "psnr_std": 4.782,
+   "psnr_em_mean": 37.178,
+   "psnr_em_std": 3.025
+  },
+  {
+   "z": 175.0,
+   "wl_nm": 450,
+   "q": 78750.0,
+   "psnr_mean": 14.376,
+   "psnr_std": 5.08,
+   "psnr_em_mean": 32.722,
+   "psnr_em_std": 2.46
+  },
+  {
+   "z": 185.0,
+   "wl_nm": 450,
+   "q": 83250.0,
+   "psnr_mean": 14.424,
+   "psnr_std": 4.97,
+   "psnr_em_mean": 35.436,
+   "psnr_em_std": 2.984
+  },
+  {
+   "z": 195.0,
+   "wl_nm": 450,
+   "q": 87750.0,
+   "psnr_mean": 14.123,
+   "psnr_std": 5.241,
+   "psnr_em_mean": 34.035,
+   "psnr_em_std": 2.961
+  },
+  {
+   "z": 205.0,
+   "wl_nm": 450,
+   "q": 92250.0,
+   "psnr_mean": 13.815,
+   "psnr_std": 4.657,
+   "psnr_em_mean": 33.227,
+   "psnr_em_std": 2.583
+  }
+ ],
+ "inband_em_mean": 34.364,
+ "elapsed_s": 221.2
+}

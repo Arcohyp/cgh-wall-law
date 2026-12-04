@@ -63,6 +63,18 @@ f83_min_drop = min(d for _, d in f83_notches)
 f83_max_drop = max(d for _, d in f83_notches)
 f83_period = f83_notches[1][0] - f83_notches[0][0]
 
+# 84th：墙跨框架复验（给 SGWN 的网开药方）
+f84v = load('verdict_f84.json')
+f84_onset = f84v['A_em_onset_z']
+f84_deep = f84v['A_deep_em_mean']
+f84_native = f84v['B_native_deep_max_int']
+f84_drop = f84v['C_drop_db']
+f84_eval = load('sgwn_finetuned_eval_ft_epoch20.json')
+f84_out_min = min(r['psnr_em_mean'] for r in f84_eval['em_rows'] if r['z'] >= 111)
+f84_out_max = max(r['psnr_em_mean'] for r in f84_eval['em_rows'] if r['z'] >= 111)
+f84_base_out_min = 26.4
+f84_base_out_max = 34.8
+
 def finez(name):
     d = load(name)
     return [(m['z'], m['psnr_em_mean']) for m in d['members']], d.get('onset_z')
@@ -641,6 +653,7 @@ BODY = """
 <p><b>五倍预算分离实验（已判读，见第 05 节）。</b>100k 步只买回 +0.07 dB：摊薄否决，容量边界坐实。这条线闭案，深区交付只剩混合形态一条路。</p>
 <p><b>深区混合交付（已判读，见第 07 节）。</b>窄域通才买回深区（z=90/100/110 = %(deep_f81)s dB，全部 ≥25），专才无覆盖半径（±4 mm 即崩）——库路线否决，三层配方定型：带内双权重 + 深区窄域通才 + 逐图精修兜底。这条线闭案。</p>
 <p><b>深区锯齿判真（跨口径审计，已判读）。</b>第 07 节窄域通才的深区读数并非完全平坦：λ=450 nm 逐毫米细扫发现 <b>%(f83_zs)s mm 四条等间隔 %(f83_period)d mm 的沟</b>（沟深 %(f83_min_drop).1f–%(f83_max_drop).1f dB，邻点全活 27+）。我们做了一次双向换尺审计来排除「测量口径假象」：把发布方权重放进我们最严口径（诚实 mask + 幅度能量归一）——<b>41 点零沟，range 仅 %(f83_range).2f dB</b>，它真的平滑，我们的读数没冤枉它；把我们的窄域网放进发布方原生口径——<b>四条沟原位复现且更深</b>。结论：沟是窄域网对带限传播算符深度周期纹理的真实共振，不是尺子的问题；粗网格（25 mm 步长）会把四条沟全部采瞎——这也是文献从未报告此现象的原因。沟点交付由配方第 3 层逐图精修兜底（28.4–28.9 dB）。这条线闭案。</p>
+<p><b>药方跨框架复验（已判读）。</b>整个第 06–07 节只给自己范式的网开药方，这节做对称实验：把我们治深区的那剂窄域微调，喂进发布方的训练框架——它的随机数据、它的结构传播、它的物理损失、它的优化器，唯一改动是训练 z 窗从 5 mm 挪到 80–120 mm 深窗。结果一锤定音：<b>环内度量确实在优化（17.6 → 25.3 dB，网没崩），带内无遗忘（−%(f84_drop)s dB），但深区 em-onset 停在 %(f84_onset)s mm 纹丝不动</b>（基线 111 mm，0.0 mm 位移）；且其原口径深区不升反降（38 → <span class="prov" data-tip="data/verdict_f84.json — B_native_deep_max_int">35.5</span> dB，净伤害 ~3 dB）。训练分布挪窗治不了这堵墙——墙是传播算符口径的墙，不是任务分布的墙；治它必须换诚实光路，这给我们第 03 节的算符口径结论做了最后一个方向（第五向）的闭合。意外的顺带收益：墙外段 +2~+4 dB（%(f84_out_min)s–%(f84_out_max)s dB）。这条线闭案。</p>
 <p><b>实拍缺失。</b>本文全部读数是仿真口径（眼图等效 PSNR）。墙上有没有光刻对准、器件非线性这些实拍因素，仿真回答不了。这是我们和“能上桌的论文”之间最大的缺口，不打算藏。</p>
 <p><b>随机场输入臂。</b>反传场编码还剩一个开放臂（随机对照场），已移交并行推进。</p>
 </section>
@@ -659,6 +672,7 @@ BODY = """
 <tr><td>五倍预算分离实验</td><td class="num">%(budget_gain)s dB（带内增量）</td><td><code>verdict_f80.json</code><br><code>isoq_fa_budget_finez_450.json</code></td><td>100k 步 vs 20k 步，同配方</td></tr>
 <tr><td>深区混合交付三层读数</td><td class="num">%(deep_f81)s / %(adam_range)s</td><td><code>verdict_f81.json</code><br><code>isoq_f81deepband_finez_450.json</code></td><td>z=90/100/110 @450，窄域通才 + Adam K=200</td></tr>
 <tr><td>深区锯齿判真（跨口径审计）</td><td class="num">%(f83_zs)s mm · %(f83_min_drop).1f–%(f83_max_drop).1f dB</td><td><code>verdict_f83.json</code><br><code>sgwn_em_finez_450.json</code><br><code>f81_native_finez_450.json</code></td><td>4 沟等间隔 9 mm，双向换尺 41+41 点</td></tr>
+<tr><td>药方跨框架复验（第五向闭合）</td><td class="num">onset %(f84_onset)s 不动 · 遗忘 %(f84_drop)s dB</td><td><code>verdict_f84.json</code><br><code>sgwn_finetuned_eval_ft_epoch20.json</code><br><code>sgwn_finetune_train_log.json</code></td><td>其框架窄域微调 20ep，z 窗 80–120</td></tr>
 <tr><td>专才覆盖半径（z=95 专才，±5mm 网格）</td><td class="num">%(spec_center)s / %(spec_off)s / %(spec_edge)s</td><td><code>f81_pt95_crossval.json</code></td><td>dz=0 / ±4 / ±5，60 图口径</td></tr>
 <tr><td>带内代价分解对照</td><td class="num">%(fresh)s / %(clip)s</td><td><code>isoq_fa_fresh_lib.json</code><br><code>isoq_fa_clip_lib.json</code></td><td>同 BAND 口径</td></tr>
 <tr><td>深区生态位五点</td><td class="num">5.0/12.5/19.3/29.1/31.3</td><td><code>p0i_eval_direct.json</code><br><code>isoq_fa_qext_lib.json</code></td><td>z≈95–110，450 nm</td></tr>
@@ -677,7 +691,7 @@ BODY = """
 </div>
 """ % dict(
     toc=toc_html, date='2026 年 12 月 3 日', author='Arcohyp',
-    n_cards=66, n_json=len([f for f in os.listdir(D) if f.endswith('.json')]),
+    n_cards=67, n_json=len([f for f in os.listdir(D) if f.endswith('.json')]),
     fig_cliffs=fig_cliffs(), fig_law=fig_law(), fig_niche=fig_niche(),
     fig_qs_heatmap=fig_qs_heatmap(),
     q11_npts=q11_npts, q11_lo=q11_lo, q11_hi=q11_hi,
@@ -719,6 +733,11 @@ BODY = """
     adam_range=prov('%s–%s' % (f1(min(f81_adam.values())), f1(max(f81_adam.values()))), 'data/verdict_f81.json', 'z=78–110 八点'),
     f83_zs=prov(f83_zs, 'data/verdict_f83.json', 'B_f81_notch_zs 四沟位置'),
     f83_period=f83_period, f83_min_drop=f83_min_drop, f83_max_drop=f83_max_drop, f83_range=f83_range,
+    f84_onset=prov('%.0f' % f84_onset, 'data/verdict_f84.json', 'A_em_onset_z（基线 111）'),
+    f84_drop=prov('%.2f' % f84_drop, 'data/verdict_f84.json', 'C_drop_db 带内跌幅'),
+    f84_native=prov('%.1f' % f84_native, 'data/verdict_f84.json', 'B_native_deep_max_int'),
+    f84_out_min=prov('%.1f' % f84_out_min, 'data/sgwn_finetuned_eval_ft_epoch20.json', 'z≥111 段 em 最小'),
+    f84_out_max=prov('%.1f' % f84_out_max, 'data/sgwn_finetuned_eval_ft_epoch20.json', 'z≥111 段 em 最大'),
     fig_f81=fig_f81(),
     delta=f(fa_band - qext_band),
     fresh=prov(f(fresh_band), 'data/isoq_fa_fresh_lib.json'), clip=prov(f(clip_band), 'data/isoq_fa_clip_lib.json'),
