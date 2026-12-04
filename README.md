@@ -9,7 +9,7 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1
 <p align="center">
   <img src="blog/assets/wall_one_fig.svg" width="660" alt="墙一图流：λ=450nm z 扫描，F-a 基线塌 12dB，79th 买回 20dB，81st 窄域守住 27.6dB">
 </p>
-<p align="center"><sub><b>墙一图流</b>（λ=450 nm z 扫描，em-PSNR，60 图口径）：全带通才在墙内侧塌到 12 dB → 79th q 扩展把深区买回一半（20.2）→ 81st 窄域通才守住 27.6。
+<p align="center"><sub><b>墙一图流</b>（λ=450 nm z 扫描，em-PSNR，60 图口径）：全范围网络在墙内侧塌到 12 dB → 79th q 扩展把深区买回一半（20.2）→ 81st 深区专训网络守住 27.6。
 紫线 z=95 单点沟已被 83rd 判真：4 条等间隔 9 mm 周期沟，跨口径全复现，非测量假象（博客第 7 节悬念段）。图由 <code>make_readme_fig.py</code> 从 3 个判决 JSON 程序化生成。</sub></p>
 
 ## 90 秒看完
@@ -20,7 +20,7 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1
 | 同一任务带内 vs 覆盖扩展 | 34.699 → 30.098 dB（Δ+4.600） | `blog/data/isoq_fa_fusion_lib.json` + `isoq_fa_qext_lib.json` |
 | 5× 预算也买不动墙（容量边界坐实） | 30.098 → 30.165 dB（+0.066），深区/onset 分毫未动，best ckpt @32k | `blog/data/isoq_fa_budget_lib.json` + `verdict_f80.json` |
 | 深区不是死区 | z=90 买回 +7.52 dB（12.7 → 20.2） | `blog/data/isoq_fa_qext_finez_450.json` |
-| 深区交付：窄域通才买回深区 | z=90/100/110 = 27.6/27.7/27.8（+14.9~+15.9 dB），专才半径 < 4 mm | `blog/data/verdict_f81.json` |
+| 深区交付：深区专训网络买回深区 | z=90/100/110 = 27.6/27.7/27.8（+14.9~+15.9 dB），单点网络覆盖半径 < 4 mm | `blog/data/verdict_f81.json` |
 | 逐图 Adam 兜底全绿 | K=200 八点 28.4–28.9 dB，无病态点 | `blog/data/verdict_f81.json` |
 | 锯齿判真（跨口径审计） | 它的模型我方口径 4 沟全零（range 1.4 dB）；我方窄域网 4 条等间隔 9 mm 沟（7.2–9.0 dB）四重口径全复现 | `wall_law/data/verdict_f83.json` |
 | 药方跨框架不奏效 | 窄域微调喂进它的训练框架：em-onset 111 纹丝不动（基线 111）、深区 11.9 dB、带内遗忘 0.38 dB；其原口径深区反掉 ~3 dB | `wall_law/data/verdict_f84.json` |
