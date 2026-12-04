@@ -518,6 +518,13 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-si
 .toc a{color:var(--mut);text-decoration:none;display:block;padding:3px 0;}
 .toc a:hover{color:var(--accent);}
 @media(min-width:1280px){.toc{display:block;}}
+
+.glossary{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px;}
+.glossary td{border:1px solid var(--line);padding:6px 10px;vertical-align:top;}
+.glossary td:first-child{white-space:nowrap;font-weight:600;color:var(--ink);}
+.glosssummary{cursor:pointer;color:var(--mut);font-size:14px;}
+.glosssummary:hover{color:var(--accent);}
+
 .badge{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 12px;color:var(--mut);margin-right:8px;}
 """
 
@@ -543,6 +550,7 @@ BODY = """
   <p class="sub">它在哪、为什么在那、怎么绕过去——以及为什么我们觉得这事值得专门写一篇</p>
   <p class="meta">%(date)s · 作者 %(author)s · <b>%(n_cards)d 张实验卡</b> · 全部数字可从 %(n_json)d 个 JSON 复算（悬停可见出处）</p>
 </header>
+<div class="callout"><b>先看这个（三十秒版）。</b>我们训练的网络给一块纯相位芯片算相位图，画质随传播距离一步坠崖。这面「墙」的<b>位置可以用一行公式算出来</b>——只取决于芯片的网格与像素尺寸；发布方权重放进同一把尺子下，<b>撞在同一个位置</b>。位置不动，但墙内侧可以用一套<b>三层的部署配方</b>垫到可用线以上（2 个权重 + 20 步微调）。全部读数为仿真口径，实拍验证尚未完成。</div>
 
 <section id="s1">
 <h2><span class="no">01</span>引子：一道不该存在的墙</h2>
@@ -550,6 +558,21 @@ BODY = """
 <p>基线网络上，λ=450 nm 时，z=110 mm 处读数 %(fa110)s dB；一步之遥的 z=111 mm 处，%(fa111)s dB。中间没有任何过渡。同一权重、同一批图、同一个传播算子，唯一的区别是距离多走了 1 mm。λ=520 nm 时坠崖挪到 z≈97 mm，λ=638 nm 时挪到 z≈78 mm——波长越长，墙来得越早。</p>
 <p>这不是过拟合，不是训练崩了——训练曲线干净，验证损失平稳。这是一个<b>训练结束后依然存在</b>的、由几何决定的结构。我们花了几个月把它量清楚，结论浓缩成一句话：<b>墙的位置由一行公式给出，而且不止我们的网络在撞，别人发布的权重也撞在同一处，只是论文里的尺子把它量没了。</b></p>
 </section>
+
+
+<details class="gloss">
+<summary class="glosssummary">术语表（嫌本文黑话多？点开看人话翻译）</summary>
+<div class="callout">
+<table class="glossary">
+<tr><td>墙 / 悬崖</td><td>网络出图质量随传播距离「一步坠崖」的那条线。成因是<b>学习覆盖</b>：网络训练时没见过那个距离，不是物理给不了（纯优化器在墙正下方能出 39 dB 的好图）。</td></tr>
+<tr><td>q</td><td>波长 × 传播距离（nm·mm）。本文所有距离现象只认这个坐标；墙位 = 常数 κ × N·p<sup>2</sup>。</td></tr>
+<tr><td>带内 / 深区</td><td>「带」指训练时铺过的 (z, λ) 范围。「带内」= 范围内，读数健康；「深区」= 超出范围的远处，墙后的世界。</td></tr>
+<tr><td>直读 / 精修</td><td>直读 = 网络一次前向直接出图，快但一般；精修 = 出图后再做几十到两百步优化，慢但好。本文的交付配方就是「直读打底 + 精修提纯」。</td></tr>
+<tr><td>口径</td><td>读数所用的评测约定（用哪套掩模、哪批图、哪个序列）。「诚实口径」= 掩模随距离如实移动——发布方论文的读数用的是冻结口径，两者差 26.3 dB。</td></tr>
+<tr><td>SLM</td><td>空间光调制器：一块每像素只能调相位的 4K 芯片，全息显示的「底片」。网络学的就是给它算一张相位图。</td></tr>
+</table>
+</div>
+</details>
 
 <section id="s2">
 <h2><span class="no">02</span>墙长什么样</h2>
