@@ -26,7 +26,7 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1
 | 药方跨框架不奏效 | 窄域微调喂进它的训练框架：em-onset 111 纹丝不动（基线 111）、深区 11.9 dB、带内遗忘 0.38 dB；其原口径深区反掉 ~3 dB | `wall_law/data/verdict_f84.json` |
 | 速度不掉 | 20 步 Adam ≈ 167 ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
 
-> 完整故事线（9 节中文博客，94 个悬停溯源点，每个数字悬停可见数据出处）：
+> 完整故事线（9 节中文博客，95 个悬停溯源点，每个数字悬停可见数据出处）：
 > **[在线阅读 · GitHub Pages](https://arcohyp.github.io/cgh-wall-law/)**（点开即看，无需 clone）
 > 源文件：[blog/index.html](blog/index.html)（仓库内）
 
