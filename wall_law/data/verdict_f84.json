@@ -20,5 +20,7 @@
  "C_finetuned_inband_em": 34.364,
  "C_drop_db": 0.381,
  "C_verdict": "VOID",
- "overall": "VOID"
+ "overall": "VOID",
+ "final_verdict": "no_cure_within_their_framework",
+ "verdict_note": "overall/A_verdict/C_verdict 桶名系 BN eval 修复前判据逻辑残留（2026-12-04 修复 .eval() 对齐后数值字段 A/B/C 已为重测正确读数）；终审语义以 final_verdict 为准——桥接探针 17.6->25.3 证明训练收敛，墙 onset 111.0 纹丝不动。补登记于 C58（2026-12-05）。"
 }
