@@ -75,6 +75,20 @@ f84_out_max = max(r['psnr_em_mean'] for r in f84_eval['em_rows'] if r['z'] >= 11
 f84_base_out_min = 26.4
 f84_base_out_max = 34.8
 
+# 85th/M1：墙的机制（载波策略 × 几何相变）
+m1v = load('verdict_m1.json')
+m1a_rows = m1v['m1a_analytic_qstar']['rows']
+m1_qstar_pred = m1a_rows['450']['q_pred']
+m1_dev_max = max(abs(v['dev_pct']) for v in m1a_rows.values())
+m1_fp = m1v['m1d_spectra']['fingerprint']
+m1_fa_vhi_min = min(m1_fp['fa_vhi_ge1.0_all_z'])
+m1_adam_lomid = m1_fp['adam_lo_mid']
+m1_sgwn_vhi_min = min(m1v['m1f_sgwn']['vhi_ge1.0_all_z'])
+m1_f81_lo95 = m1v['m1d_spectra']['f81']['95.0']['lo_lt0.2']
+m1_f81_lo120 = m1v['m1d_spectra']['f81']['120.0']['lo_lt0.2']
+m1_cp = load('m1c_carrier_probe.json')
+m1_sg = load('m1d_sgwn_spectrum.json')
+
 def finez(name):
     d = load(name)
     return [(m['z'], m['psnr_em_mean']) for m in d['members']], d.get('onset_z')
@@ -464,6 +478,24 @@ def fig_f81():
     p.append('</svg>')
     return ''.join(p)
 
+# ---- 图 4：载波频谱四方对比（z=100, 450nm） ----
+def fig_spectra():
+    bins = m1_cp['bin_centers_nyq']
+    def pts(spec):
+        return [(b, s) for b, s in zip(bins, spec)]
+    series = [
+        dict(pts=pts(m1_cp['models']['fa']['100.0']['radial_spec_mean']), color=C_WALL),
+        dict(pts=pts(m1_sg['records']['100.0']['radial_spec_mean']), color=C_SG),
+        dict(pts=pts(m1_cp['models']['f81']['100.0']['radial_spec_mean']), color='#0891b2'),
+        dict(pts=pts(m1_cp['adam']['radial_spec_mean']), color=C_FA),
+    ]
+    svg = _line_chart(460, 300, 52, 42, (0, 1.5), (0, 0.5), series,
+                      [0, 0.5, 1.0, 1.5], [0, 0.1, 0.2, 0.3, 0.4, 0.5],
+                      '空间频率（Nyquist 单位）', '能量占比')
+    return ('<figure class="panel">%s</figure>' % svg +
+            legend([(C_WALL, 'F-a 基线（撞墙）', False), (C_SG, 'SGWN 官方（撞同一墙）', False),
+                    ('#0891b2', 'f81 深区专训（近场活）', False), (C_FA, 'Adam 逐图优化（近场活）', False)]))
+
 # ============================================================
 # HTML 组装
 # ============================================================
@@ -536,7 +568,7 @@ deep_qx_str = '%s / %s / %s' % (prov(f1(qext_deep.get(90, 0)), 'data/isoq_fa_qex
                                 prov(f1(qext_deep.get(110, 0)), 'data/isoq_fa_qext_lib.json#C1'))
 
 TOC = [('s1', '引子：一道不该存在的墙'), ('s2', '墙长什么样'), ('s3', '墙在哪：一行公式读出位置'),
-       ('s4', '追凶：墙的身份三次修订'), ('s5', '买不动的墙：一次控制实验'), ('s6', '别人的网络也撞墙'),
+       ('s4', '追凶：墙的身份四次修订'), ('s5', '买不动的墙：一次控制实验'), ('s6', '别人的网络也撞墙'),
        ('s7', '工程答案：不重训的交付配方'), ('s8', '边界：我们没做到的事'), ('s9', '附录：每个数字的出处')]
 
 toc_html = '<nav class="toc"><b>目录</b>' + ''.join('<a href="#%s">%s</a>' % (i, t) for i, t in TOC) + '</nav>'
@@ -570,6 +602,7 @@ BODY = """
 <tr><td>直读 / 精修</td><td>直读 = 网络一次前向直接出图，快但一般；精修 = 出图后再做几十到两百步优化，慢但好。本文的交付配方就是「直读打底 + 精修提纯」。</td></tr>
 <tr><td>口径</td><td>读数所用的评测约定（用哪套掩模、哪批图、哪个序列）。「诚实口径」= 掩模随距离如实移动——发布方论文的读数用的是冻结口径，两者差 26.3 dB。</td></tr>
 <tr><td>SLM</td><td>空间光调制器：一块每像素只能调相位的 4K 芯片，全息显示的「底片」。网络学的就是给它算一张相位图。</td></tr>
+<tr><td>载波</td><td>全息相位图里高频干涉条纹的「底子」——CNN 学全息数据时默认学会的编码方式：把图像信息调制到贴近网格极限的高频条纹上。它的频率需求随传播距离减小而升高，在 q = m·p<sup>2</sup> 处撞上奈奎斯特极限（第 04 节第四版）。</td></tr>
 </table>
 </div>
 </details>
@@ -600,11 +633,12 @@ BODY = """
 <div class="cap"><b>图 2 · 墙定律：55 个锚点的实测 vs 理论。</b>横轴 N·p<sup>2</sup>（由每个锚点的网格与节距算出），纵轴实测墙位 q_wall = λ·z_wall。灰虚线是 κ=1 恒等线；蓝线是 κ=%(kappa)s 的本家族回归线；浅蓝带是家族带 [%(fb_lo)d, %(fb_hi)d] nm·mm。留一法（LOO）交叉验证：31 个设备臂中 %(loo_pass)d 个落进 ±2.5 mm 容差带（干净臂残差 %(resid_str)s mm）。异家族点（红）不在带内——它们撞的是另一面更早的墙。</div>
 </div>
 <p>留一验证里值得强调的细节：校准锚和被预测臂用的是<b>不同 seed、不同波长、不同节距</b>的网络——κ 是家族性质，不是单网拟合参数。这意味着部署一个新的 (N, p, λ) 组合时，墙位可以在训练任何网络之前先算出来。我们把这做成了列线图：给定 (m, p, λ)，一步读出墙在哪。</p>
+<p>事后回看，κ≈1 这一行还有更深的来历：把传播算子的带限掩模边界推到网格奈奎斯特频率，解出来正是 q = m·p<sup>2</sup>——墙的位置不是拟合常数，是器件几何写死的相变点。这个推导怎么改变了我们对墙的理解，是第 04 节第四版的故事。</p>
 </section>
 
 <section id="s4">
-<h2><span class="no">04</span>追凶：墙的身份三次修订</h2>
-<p>知道墙在哪只是开始。墙<b>是什么</b>，我们改了三次答案。</p>
+<h2><span class="no">04</span>追凶：墙的身份四次修订</h2>
+<p>知道墙在哪只是开始。墙<b>是什么</b>，我们改了四次答案。</p>
 <h3>第一版：算子的病态</h3>
 <p>最初的证据指向传播算子本身：q 达到 q<sub>N</sub> 附近时，ASM 的频域采样相位混叠，算子条件数恶化。输入端做任何编码（包括反传场编码）都治不了——病根在算子，不在输入。这一版解释了“为什么所有网络都撞墙”，但解释不了下一节的现象。</p>
 <h3>第二版：覆盖决定</h3>
@@ -616,6 +650,15 @@ BODY = """
 <div class="cap"><b>图 3 · 深区生态位（z≈95–110 mm，λ=450 nm）。</b>零优化基线 %(niche0)s dB；现有网络直读（全范围训练） %(niche1)s dB；覆盖扩展后的网络 %(niche2)s dB；单点 Adam 20 步微调 %(niche3)s dB；z=95 处的单点网络 %(niche4)s dB。只在单点训过的网络活了，全范围训的半死——这是“网络容量边界”最直接的读法。</div>
 </div>
 <p>所以第三版结论：<b>q≈q<sub>N</sub> 处的这面墙，是前馈网络吃下整个工作范围时容量耗尽的位置</b>。它不是算子独占的（算子地板另算），也不是覆盖能买的（下一节）。只在单个位置训练的网络可以在墙上凿一个孔（κ&gt;1 的家族甚至把墙推得更远），但想用一个权重吃下全范围的网络，撞在 q<sub>N</sub> 附近。</p>
+<h3>第四版：策略刚性 × 几何相变</h3>
+<p>第三版把墙归为「容量边界」，但「容量」这个词还是太笼统——到底缺在哪？最新的机制卡把这个问题拆成了两块可以分别测量的东西。</p>
+<p><b>第一块：位置不是拟合的，是推出来的。</b>把传播算子的带限掩模边界推到网格奈奎斯特频率 1/(2p)，解出来正是 q* = (x/2)·√(4p<sup>2</sup>−λ<sup>2</sup>) ≈ m·p<sup>2</sup>，450 nm 处 = %(m1_qstar_pred)s nm·mm——与三个波长实测墙位的最大偏差只有 %(m1_dev_max)s%%。它的物理意义一句话：单个像素衍射斑恰好铺满整个阵列的距离——近于这个距离，全息映射进入振荡的菲涅尔区；远于它，进入光滑的夫琅禾费区。墙就坐在这条分界线上。</p>
+<p><b>第二块：撞墙的网络都只会一种编码。</b>把网络输出的相位图做频谱分析（图 4）：撞墙的两个网络——我们的基线和对方发布的 SGWN，架构、训练数据、框架全不同——都把九成八以上的能量压在贴近网格极限的高频载波上（F-a %(m1_fa_vhi_min)s%%、SGWN %(m1_sgwn_vhi_min)s%%，悬停看数），而且从远到近不做任何调整。能在近场存活的两个解是另一副模样：深区专训网络低频占比随距离主动调高（%(m1_f81_lo120)s → %(m1_f81_lo95)s），逐图 Adam 优化干脆以低频为主（合计 %(m1_adam_lomid)s%%）。载波是干涉条纹的天然形态，也是 CNN 学全息数据时最先学会的编码；它的频率需求随距离减小而升高（x/2λz），在 q = m·p<sup>2</sup> 处正好撞上像素网格的奈奎斯特极限。</p>
+<div class="figbox">
+%(fig_spectra)s
+<div class="cap"><b>图 4 · 载波频谱四方对比（z=100 mm，λ=450 nm，近场）。</b>横轴空间频率（奈奎斯特单位），纵轴输出复数场的能量占比。两个撞墙网络（红/灰）把九成八以上的能量压在贴近网格极限的高频载波上；两个近场存活者（青/蓝）以低频为主。</div>
+</div>
+<p>决定性的一票来自低通控制：把输入图像的高频逐级切掉（最狠一档只留 1/8 奈奎斯特），四个档位下墙的位置<b>逐位不动</b>——载波需求纯由几何决定，与图像内容无关。所以第四版结论：<b>墙 = 几何钉死的载波频率需求撞上像素网格的奈奎斯特极限；撞不撞墙的分水岭不是容量大小，是网络会不会随距离切换编码策略</b>。这一版同时解释了前面五种打法为什么都治不动——预算、框架、输入编码都碰不到「策略由训练分布决定」这一层；也给出了第一个治墙候选：强迫网络学会低频编码（第 08 节把它列为可证伪预言）。</p>
 </section>
 
 <section id="s5">
@@ -694,6 +737,7 @@ BODY = """
 <li><b>κ 是不是真的家族常数。</b>目前 55 个锚点的留一验证是仿真内的证据；换一个平台上实拍标定 κ，如果读数落在家族带之外，墙位预测就只是本平台的经验律。</li>
 <li><b>墙外覆盖。</b>三层配方把深区买回了可用线，但全是带内/墙内侧的账；墙更远处（本工作带外）没有交付读数。</li>
 <li><b>深区专训网络的沟。</b>四条沟我们判为真实共振并交由精修兜底；如果后续实拍里沟变宽、变密，第三层配方的成本假设就要重算。</li>
+<li><b>策略干预实验（下一代卡，已登记）。</b>第四版机制「墙 = 载波策略刚性」给出一个可证伪预言：强迫网络用低频编码的训练干预（频谱正则）应该能移动墙；若干预后墙纹丝不动，第四版就要重修。</li>
 </ul>
 </section>
 
@@ -731,7 +775,7 @@ BODY = """
 """ % dict(
     toc=toc_html, date='2026 年 12 月 3 日', author='Arcohyp',
     n_cards=67, n_json=len([f for f in os.listdir(D) if f.endswith('.json')]),
-    fig_cliffs=fig_cliffs(), fig_law=fig_law(), fig_niche=fig_niche(),
+    fig_cliffs=fig_cliffs(), fig_law=fig_law(), fig_niche=fig_niche(), fig_spectra=fig_spectra(),
     fig_qs_heatmap=fig_qs_heatmap(),
     q11_npts=q11_npts, q11_lo=q11_lo, q11_hi=q11_hi,
     wlo11=prov('%.1fk' % (wlo11 / 1000), 'make_fig_qs.py knee 检测', '池化曲线 −0.5 dB 阈'),
@@ -801,6 +845,13 @@ BODY = """
     niche0=prov(f1(niche[0][1]), 'data/p0i_eval_direct.json'), niche1=prov(f1(niche[1][1]), 'data/p0i_eval_direct.json'),
     niche2=prov(f1(niche[2][1]), 'data/isoq_fa_qext_lib.json#C1'), niche3=prov(f1(niche[3][1]), 'data/p0i_eval_direct.json'),
     niche4=prov(f1(niche[4][1]), 'data/p0i_eval_direct.json'),
+    m1_qstar_pred=prov(format(m1_qstar_pred, ',.0f'), 'data/verdict_m1.json — m1a q_pred@450', '解析 q* = m·p²'),
+    m1_dev_max=prov('%.2f' % m1_dev_max, 'data/verdict_m1.json — m1a dev_pct max', '三 λ 最大偏差%%'),
+    m1_fa_vhi_min=prov('%.1f' % (100*m1_fa_vhi_min), 'data/verdict_m1.json — fa_vhi min', 'F-a 载波能量占比%%（全 z 最小）'),
+    m1_f81_lo120=prov('%.2f' % m1_f81_lo120, 'data/verdict_m1.json — f81 lo@z120', 'f81 低频占比 z=120'),
+    m1_f81_lo95=prov('%.2f' % m1_f81_lo95, 'data/verdict_m1.json — f81 lo@z95', 'f81 低频占比 z=95'),
+    m1_adam_lomid=prov('%.0f' % (100*m1_adam_lomid), 'data/verdict_m1.json — adam lo+mid', 'Adam 低频合计%%'),
+    m1_sgwn_vhi_min=prov('%.1f' % (100*m1_sgwn_vhi_min), 'data/verdict_m1.json — sgwn vhi min', 'SGWN 载波能量占比%%（全 z 最小）'),
 )
 
 HTML = ('<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n'
