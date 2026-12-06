@@ -89,6 +89,12 @@ m1_f81_lo120 = m1v['m1d_spectra']['f81']['120.0']['lo_lt0.2']
 m1_cp = load('m1c_carrier_probe.json')
 m1_sg = load('m1d_sgwn_spectrum.json')
 f90v = load('verdict_f90.json')
+f90d = load('f90_delivery_eval.json')
+f90_vs_adam = [q['delta_vs_adam'] for q in f90d['quality_vs_adam']]
+f90_dmin = min(f90_vs_adam)
+f90_dmax = max(f90_vs_adam)
+f90_ms = f90d['speed_native']['f90']['mean_ms']
+f90_f81_ms = f90d['speed_native']['f81']['mean_ms']
 f90_ns = list(f90v['main2_double']['notches'].values()) + list(f90v['main2_double']['shoulders'].values())
 f90_notch_min = min(f90_ns)
 f90_notch_max = max(f90_ns)
@@ -727,12 +733,12 @@ BODY = """
 %(fig_f81)s
 <div class="cap"><b>图 6b · 深区交付的三层读数（z=90–110 mm，λ=450 nm，6 图口径）。</b>基线网络直读（上左角）/%(deep_f81)s dB（深区专训网络）；单点网络只保住圆心；逐图 Adam K=200 八点 %(adam_floor)s–%(adam_ceil)s dB 兜底。带内用双权重，墙内侧深区用深区专训网络直读、逐图精修提纯——三层配方，两个权重库。</div>
 </div>
-<blockquote>三层三层配方（定型）：带内 → 双权重配方（%(fa_band)s dB 档）；墙内侧深区 → 深区专训网络直读（27.3–27.8 dB）；两个都不够的逐图场景 → 每图 Adam K=200 精修（%(adam_floor)s–%(adam_ceil)s dB 兜底，无病态点）。</blockquote>
+<blockquote>配方（2026-12-06 定型）：带内 → 基线网络直读（%(fa_band)s dB 档）；深区 → <b>f90 深区网络直读</b>（30–31 dB，无沟，三波长全段过线）；极难图 → 逐图 Adam（<b>可选保险</b>，非必需——f90 直读已超 K=200 精修 %(f90_dmin)s~%(f90_dmax)s dB）。原「深区专训网络 + 每沟点 Adam 兜底」的三层形态已被 f90 取代。</blockquote>
 <p>Adam K=200 在全部八个 z 点（78–110 mm）上无病态点：算子在任何位置都健康，<b>真正撑不住的是「一个权重吃下全范围」这个想法</b>。</p>
 
 <h3>深区读数的最后一道质检</h3>
 <p>深区专训网络的深区读数并非处处平坦。λ=450 nm 逐毫米细扫，发现 <b>%(f83_zs)s mm 四条等间隔 %(f83_period)d mm 的沟</b>（沟深 %(f83_min_drop).1f–%(f83_max_drop).1f dB，邻点读数全部 27+）。会不会又是尺子的假象？我们做了双向换尺审计：把 SGWN 权重放进我们最严口径（诚实 mask + 幅度能量归一）——<b>41 点零沟，range 仅 %(f83_range).2f dB</b>，它真的平滑，我们的读数没有冤枉它；反过来把我们的深区专训网络放进 SGWN 原生口径——<b>四条沟原位复现且更深</b>。结论：沟是深区专训网络对带限传播算符深度周期纹理的真实共振，不是测量口径的问题；25 mm 步长的粗网格会把四条沟全部采瞎——这也是文献从未报告此现象的原因。沟点的交付不用新招：配方第 3 层逐图精修本来就兜住了（28.4–28.9 dB）。</p>
-<p>沟的归因最终落定：它<strong>不是不可消除</strong>。把深区专训网络的条件器容量净增加 1.89 倍（z 条件化调制路径加宽），沟点、右肩、活区全部升到 %(f90_notch_min)s–%(f90_notch_max)s dB，1 mm 全扫最低 %(f90_min)s dB——<b>沟真正消失，活区反而比原来还高约 3 dB</b>，三波长悬崖落点全面前移（520 nm 从 96 提前到 80，638 nm 从 78 提前到 60）。中间还有一段插曲：先用过采样逼网络补沟，沟点填平了、紧邻点却被挖坏（「填谷挖肩」）——这证明沟是条件器路径的<b>容量约束</b>（容量固定时只能拆东墙补西墙），净增加容量即解。升级版深区网络（f90 卡）的交付集成评测在途，本节仍以当前交付的深区专训网络为准。</p>
+<p>沟的归因最终落定：它<strong>不是不可消除</strong>。把深区专训网络的条件器容量净增加 1.89 倍（z 条件化调制路径加宽），沟点、右肩、活区全部升到 %(f90_notch_min)s–%(f90_notch_max)s dB，1 mm 全扫最低 %(f90_min)s dB——<b>沟真正消失，活区反而比原来还高约 3 dB</b>，三波长悬崖落点全面前移（520 nm 从 96 提前到 80，638 nm 从 78 提前到 60）。中间还有一段插曲：先用过采样逼网络补沟，沟点填平了、紧邻点却被挖坏（「填谷挖肩」）——这证明沟是条件器路径的<b>容量约束</b>（容量固定时只能拆东墙补西墙），净增加容量即解。升级版深区网络（f90）随后完成交付验证：直读在全部 8 个深区点<b>超过 Adam K=200 精修</b>（%(f90_dmin)s~%(f90_dmax)s dB）、速度与原深区网逐位相同（%(f90_ms)s ms/图，1.89 倍参数零代价）、带内交接无悬崖——<b>已取代原深区专训网络正式上岗</b>。</p>
 <h3>光源带宽：知道 σ 就能全档兜底</h3>
 <p>精修把能量推向带缘，天然怕宽谱光源。旧结论把它写成硬约束（“必须 σ≲0.2 nm”）；我们的新结论更好用：<b>把 σ 写进损失里训，只要部署时知道 σ，0.1–1 nm 全档都能兜住</b>：</p>
 <div class="figbox">
@@ -878,6 +884,9 @@ BODY = """
     f90_notch_min=prov('%.1f' % f90_notch_min, 'data/verdict_f90.json — main2 notches+shoulders min', 'f90 沟区最低'),
     f90_notch_max=prov('%.1f' % f90_notch_max, 'data/verdict_f90.json — main2 notches+shoulders max', 'f90 沟区最高'),
     f90_min=prov('%.1f' % f90_min, 'data/verdict_f90.json — main1 scan_min', 'f90 深区全扫最低'),
+    f90_dmin=prov('%+.1f' % f90_dmin, 'data/f90_delivery_eval.json — quality_vs_adam delta min', 'f90 直读超精修最小'),
+    f90_dmax=prov('%+.1f' % f90_dmax, 'data/f90_delivery_eval.json — quality_vs_adam delta max', 'f90 直读超精修最大'),
+    f90_ms=prov('%.1f' % f90_ms, 'data/f90_delivery_eval.json — speed_native f90', 'f90 直读速度 ms/图'),
 )
 
 HTML = ('<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n'
