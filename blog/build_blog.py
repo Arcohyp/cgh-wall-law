@@ -168,13 +168,13 @@ sg_gap = sg_frozen - sg_honest
 p0i = load('p0i_eval_direct.json')
 niche = [
     ('零优化邻域近似', p0i['anchors']['naive_adjoint'], C_MUT),
-    ('现有条件网络直读', p0i['anchors']['current_nets_deep'], '#94a3b8'),
-    ('全范围网络（覆盖扩展后）', statistics.mean(list(qext_deep.values())), C_QX),
+    ('基线网络直读', p0i['anchors']['current_nets_deep'], '#94a3b8'),
+    ('覆盖扩展网络', statistics.mean(list(qext_deep.values())), C_QX),
     ('单点 Adam 20 步微调', p0i['anchors']['adam_targets_mean'], '#0891b2'),
     ('单点网络', p0i['best_val_em_psnr'], C_FA),
 ]
 
-# 带内 100 图口径地板（交付配方表）
+# 带内 100 图口径地板（三层配方表）
 FA_FLOOR = dict(bank=27.32, one=32.94, two=39.22, k200=33.20, sfo=(32.8, 33.0))
 
 # 三家 q-onset
@@ -461,7 +461,7 @@ def fig_f81():
         p.append('<line x1="%.1f" y1="14" x2="%.1f" y2="%d" class="grid"/>' % (x, x, h - 28))
         p.append('<text x="%.1f" y="%d" class="tick" text-anchor="middle">%d</text>' % (x, h - 12, t))
     rows = [
-        ('全范围网络直读', statistics.mean([fa_deep.get(z, 0) for z in (90, 100, 110)]), C_MUT),
+        ('基线网络直读', statistics.mean([fa_deep.get(z, 0) for z in (90, 100, 110)]), C_MUT),
         ('覆盖扩展网络', statistics.mean(list(qext_deep.values())), C_QX),
         ('深区专训网络（f81）', statistics.mean([f81_deep[z] for z in (90, 100, 110)]), C_FA),
         ('z=95 单点网络', f81_radius['dz+0'], '#0891b2'),
@@ -497,8 +497,8 @@ def fig_spectra():
                       [0, 0.5, 1.0, 1.5], [0, 0.1, 0.2, 0.3, 0.4, 0.5],
                       '空间频率（Nyquist 单位）', '能量占比')
     return (svg +
-            legend([(C_WALL, 'F-a 基线（撞墙）', False), (C_SG, 'SGWN 官方（撞同一墙）', False),
-                    ('#0891b2', 'f81 深区专训（近场活）', False), (C_FA, 'Adam 逐图优化（近场活）', False)]))
+            legend([(C_WALL, '基线网络（撞墙）', False), (C_SG, 'SGWN 官方（撞同一墙）', False),
+                    ('#0891b2', '深区专训网络（近场活）', False), (C_FA, 'Adam 逐图优化（近场活）', False)]))
 
 # ============================================================
 # HTML 组装
@@ -573,7 +573,7 @@ deep_qx_str = '%s / %s / %s' % (prov(f1(qext_deep.get(90, 0)), 'data/isoq_fa_qex
 
 TOC = [('s1', '引子：一道不该存在的墙'), ('s2', '墙长什么样'), ('s3', '墙在哪：一行公式读出位置'),
        ('s4', '追凶：墙的身份四次修订'), ('s5', '买不动的墙：一次控制实验'), ('s6', '别人的网络也撞墙'),
-       ('s7', '工程答案：不重训的交付配方'), ('s8', '边界：我们没做到的事'), ('s9', '附录：每个数字的出处')]
+       ('s7', '工程答案：不重训的三层配方'), ('s8', '边界：我们没做到的事'), ('s9', '附录：每个数字的出处')]
 
 toc_html = '<nav class="toc"><b>目录</b>' + ''.join('<a href="#%s">%s</a>' % (i, t) for i, t in TOC) + '</nav>'
 
@@ -586,13 +586,13 @@ BODY = """
   <p class="sub">它在哪、为什么在那、怎么绕过去——以及为什么我们觉得这事值得专门写一篇</p>
   <p class="meta">%(date)s · 作者 %(author)s · <b>%(n_cards)d 张实验卡</b> · 全部数字可从 %(n_json)d 个 JSON 复算（悬停可见出处）</p>
 </header>
-<div class="callout"><b>先看这个（三十秒版）。</b>我们训练的网络给一块纯相位芯片算相位图，画质随传播距离一步坠崖。这面「墙」的<b>位置可以用一行公式算出来</b>——只取决于芯片的网格与像素尺寸；发布方权重放进同一把尺子下，<b>撞在同一个位置</b>。位置不动，但墙内侧可以用一套<b>三层的部署配方</b>垫到可用线以上（2 个权重 + 20 步微调）。全部读数为仿真口径，实拍验证尚未完成。</div>
+<div class="callout"><b>先看这个（三十秒版）。</b>我们训练的网络给一块纯相位芯片算相位图，画质随传播距离一步坠崖。这面「墙」的<b>位置可以用一行公式算出来</b>——只取决于芯片的网格与像素尺寸；SGWN（对方团队发布的模型）的权重放进同一把尺子下，<b>撞在同一个位置</b>。位置不动，但墙内侧可以用一套<b>三层的部署配方</b>垫到可用线以上（2 个权重 + 20 步微调）。全部读数为仿真口径，实拍验证尚未完成。</div>
 
 <section id="s1">
 <h2><span class="no">01</span>引子：一道不该存在的墙</h2>
 <p class="lead">我们训练了一个网络：输入一张图和 (z, λ)，输出一张纯相位全息图。它在整个标称工作带内表现良好——然后，在某一个传播距离上，画质不是慢慢变差，而是<b>一步之内坠崖</b>。</p>
 <p>基线网络上，λ=450 nm 时，z=110 mm 处读数 %(fa110)s dB；一步之遥的 z=111 mm 处，%(fa111)s dB。中间没有任何过渡。同一权重、同一批图、同一个传播算子，唯一的区别是距离多走了 1 mm。λ=520 nm 时坠崖挪到 z≈97 mm，λ=638 nm 时挪到 z≈78 mm——波长越长，墙来得越早。</p>
-<p>这不是过拟合，不是训练崩了——训练曲线干净，验证损失平稳。这是一个<b>训练结束后依然存在</b>的、由几何决定的结构。我们花了几个月把它量清楚，结论浓缩成一句话：<b>墙的位置由一行公式给出，而且不止我们的网络在撞，别人发布的权重也撞在同一处，只是论文里的尺子把它量没了。</b></p>
+<p>这不是过拟合，不是训练崩了——训练曲线干净，验证损失平稳。这是一个<b>训练结束后依然存在</b>的、由几何决定的结构。我们花了几个月把它量清楚，结论浓缩成一句话：<b>墙的位置由一行公式给出，而且不止我们的网络在撞，SGWN 的权重也撞在同一处，只是论文里的尺子把它量没了。</b></p>
 </section>
 
 
@@ -603,9 +603,10 @@ BODY = """
 <tr><td>墙 / 悬崖</td><td>网络出图质量随传播距离「一步坠崖」的那条线。成因是<b>学习覆盖</b>：网络训练时没见过那个距离，不是物理给不了（纯优化器在墙正下方能出 39 dB 的好图）。</td></tr>
 <tr><td>q</td><td>波长 × 传播距离（nm·mm）。本文所有距离现象只认这个坐标；墙位 = 常数 κ × N·p<sup>2</sup>。</td></tr>
 <tr><td>带内 / 深区</td><td>「带」指训练时铺过的 (z, λ) 范围。「带内」= 范围内，读数健康；「深区」= 超出范围的远处，墙后的世界。</td></tr>
-<tr><td>直读 / 精修</td><td>直读 = 网络一次前向直接出图，快但一般；精修 = 出图后再做几十到两百步优化，慢但好。本文的交付配方就是「直读打底 + 精修提纯」。</td></tr>
-<tr><td>口径</td><td>读数所用的评测约定（用哪套掩模、哪批图、哪个序列）。「诚实口径」= 掩模随距离如实移动——发布方论文的读数用的是冻结口径，两者差 26.3 dB。</td></tr>
+<tr><td>直读 / 精修</td><td>直读 = 网络一次前向直接出图，快但一般；精修 = 出图后再做几十到两百步优化，慢但好。本文的三层配方就是「直读打底 + 精修提纯」。</td></tr>
+<tr><td>口径</td><td>读数所用的评测约定（用哪套掩模、哪批图、哪个序列）。「诚实口径」= 掩模随距离如实移动——SGWN 论文的读数用的是冻结口径，两者差 26.3 dB。</td></tr>
 <tr><td>SLM</td><td>空间光调制器：一块每像素只能调相位的 4K 芯片，全息显示的「底片」。网络学的就是给它算一张相位图。</td></tr>
+<tr><td>SGWN</td><td>对方团队 2026 年发布的一个全息编码器模型（Nature Communications）——本文的「第三方对照」：把它放进我们的测量体系，它的权重和我们的基线网络撞在同一面墙上。</td></tr>
 <tr><td>载波</td><td>全息相位图里高频干涉条纹的「底子」——CNN 学全息数据时默认学会的编码方式：把图像信息调制到贴近网格极限的高频条纹上。它的频率需求随传播距离减小而升高，在 q = m·p<sup>2</sup> 处撞上奈奎斯特极限（第 04 节第四版）。</td></tr>
 </table>
 </div>
@@ -620,7 +621,7 @@ BODY = """
 </div>
 <div class="figbox">
 %(fig_qs_heatmap)s
-<div class="cap"><b>图 1b · 十一波长质量面（λ–z 俯视热图）。</b>这是图 1 从 3 个锚点波长升到 11 个的实测版：%(q11_npts)d 个实测格（无插值蒙皮），横轴波长 λ=450–638 nm，纵轴传播距离 z=85–150 mm，颜色 = 双权重交付口径的读数（%(q11_lo).1f–%(q11_hi).1f dB）。黑白虚线是池化曲线 knee 检出的慢坡带（下沿 q≈%(wlo11)s、上沿 q≈%(whi11)s nm·mm）。注意这是<b>交付口径</b>（双权重 + 20 步精修）的墙——慢坡，不是图 1 裸网络的悬崖；交付配方把墙内侧垫高了 15 dB。色带由深到浅就是坡：同一 z 上长波先下坡，同一 λ 上深距离后下坡。<a href="qs3d.html" target="_blank">三维交互版 ↗</a>（零依赖，可旋转悬停读数）。</div>
+<div class="cap"><b>图 1b · 十一波长质量面（λ–z 俯视热图）。</b>这是图 1 从 3 个锚点波长升到 11 个的实测版：%(q11_npts)d 个实测格（无插值蒙皮），横轴波长 λ=450–638 nm，纵轴传播距离 z=85–150 mm，颜色 = 双权重交付口径的读数（%(q11_lo).1f–%(q11_hi).1f dB）。黑白虚线是池化曲线 knee 检出的慢坡带（下沿 q≈%(wlo11)s、上沿 q≈%(whi11)s nm·mm）。注意这是<b>交付口径</b>（双权重 + 20 步精修）的墙——慢坡，不是图 1 裸网络的悬崖；三层配方把墙内侧垫高了 15 dB。色带由深到浅就是坡：同一 z 上长波先下坡，同一 λ 上深距离后下坡。<a href="qs3d.html" target="_blank">三维交互版 ↗</a>（零依赖，可旋转悬停读数）。</div>
 </div>
 <p>这张图有两个看点。第一个：三家的悬崖几乎落在<b>同一个 q 上</b>——我们稍后定义这个量。第二个：橙色曲线（把训练分布铺进墙内侧的网络）在深区明显高于蓝色，但依然够不到 25 dB 可用线。墙内侧可以“垫高”，墙本身推不动。这是后面第 05 节整节控制实验的主题。</p>
 <p>把 11 个波长拉开看（图 1b），墙的 λ 连续性就藏不住了：固定看 z=150 mm 那一行，从 450 nm 的 %(q11_at150)s dB 一路下坡到 638 nm 的 %(q11_638_at150)s dB——波长每长一格，z=墙÷λ 就近一格，画质就掉一截。这行实测读数正是第 03 节 q 定律的“面证据”。</p>
@@ -651,13 +652,13 @@ BODY = """
 <p>覆盖扩展实验（下一节）把第二版证伪了一半。铺过去之后，深区读数确实上升——但墙几乎没动，而且深区读数停在 19–20 dB，够不到可用线。把同一深区上三家放在一起，一比就清楚了：</p>
 <div class="figbox">
 %(fig_niche)s
-<div class="cap"><b>图 3 · 深区生态位（z≈95–110 mm，λ=450 nm）。</b>零优化基线 %(niche0)s dB；现有网络直读（全范围训练） %(niche1)s dB；覆盖扩展后的网络 %(niche2)s dB；单点 Adam 20 步微调 %(niche3)s dB；z=95 处的单点网络 %(niche4)s dB。只在单点训过的网络活了，全范围训的半死——这是“网络容量边界”最直接的读法。</div>
+<div class="cap"><b>图 3 · 深区生态位（z≈95–110 mm，λ=450 nm）。</b>零优化基线 %(niche0)s dB；基线网络直读 %(niche1)s dB；覆盖扩展后的网络 %(niche2)s dB；单点 Adam 20 步微调 %(niche3)s dB；z=95 处的单点网络 %(niche4)s dB。只在单点训过的网络活了，全范围训的半死——这是“网络容量边界”最直接的读法。</div>
 </div>
 <p>所以第三版结论：<b>q≈q<sub>N</sub> 处的这面墙，是前馈网络吃下整个工作范围时容量耗尽的位置</b>。它不是算子独占的（算子地板另算），也不是覆盖能买的（下一节）。只在单个位置训练的网络可以在墙上凿一个孔（κ&gt;1 的家族甚至把墙推得更远），但想用一个权重吃下全范围的网络，撞在 q<sub>N</sub> 附近。</p>
 <h3>第四版：策略刚性 × 几何相变</h3>
 <p>第三版把墙归为「容量边界」，但「容量」这个词还是太笼统——到底缺在哪？最新的机制卡把这个问题拆成了两块可以分别测量的东西。</p>
 <p><b>第一块：位置不是拟合的，是推出来的。</b>把传播算子的带限掩模边界推到网格奈奎斯特频率 1/(2p)，解出来正是 q* = (x/2)·√(4p<sup>2</sup>−λ<sup>2</sup>) ≈ m·p<sup>2</sup>，450 nm 处 = %(m1_qstar_pred)s nm·mm——与三个波长实测墙位的最大偏差只有 %(m1_dev_max)s%%。它的物理意义一句话：单个像素衍射斑恰好铺满整个阵列的距离——近于这个距离，全息映射进入振荡的菲涅尔区；远于它，进入光滑的夫琅禾费区。墙就坐在这条分界线上。</p>
-<p><b>第二块：撞墙的网络都只会一种编码。</b>把网络输出的相位图做频谱分析（图 4）：撞墙的两个网络——我们的基线和对方发布的 SGWN，架构、训练数据、框架全不同——都把九成八以上的能量压在贴近网格极限的高频载波上（F-a %(m1_fa_vhi_min)s%%、SGWN %(m1_sgwn_vhi_min)s%%，悬停看数），而且从远到近不做任何调整。能在近场存活的两个解是另一副模样：深区专训网络低频占比随距离主动调高（%(m1_f81_lo120)s → %(m1_f81_lo95)s），逐图 Adam 优化干脆以低频为主（合计 %(m1_adam_lomid)s%%）。载波是干涉条纹的天然形态，也是 CNN 学全息数据时最先学会的编码；它的频率需求随距离减小而升高（x/2λz），在 q = m·p<sup>2</sup> 处正好撞上像素网格的奈奎斯特极限。</p>
+<p><b>第二块：撞墙的网络都只会一种编码。</b>把网络输出的相位图做频谱分析（图 4）：撞墙的两个网络——我们的基线网络和 SGWN，架构、训练数据、框架全不同——都把九成八以上的能量压在贴近网格极限的高频载波上（基线 %(m1_fa_vhi_min)s%%、SGWN %(m1_sgwn_vhi_min)s%%，悬停看数），而且从远到近不做任何调整。能在近场存活的两个解是另一副模样：深区专训网络低频占比随距离主动调高（%(m1_f81_lo120)s → %(m1_f81_lo95)s），逐图 Adam 优化干脆以低频为主（合计 %(m1_adam_lomid)s%%）。载波是干涉条纹的天然形态，也是 CNN 学全息数据时最先学会的编码；它的频率需求随距离减小而升高（x/2λz），在 q = m·p<sup>2</sup> 处正好撞上像素网格的奈奎斯特极限。</p>
 <div class="figbox">
 %(fig_spectra)s
 <div class="cap"><b>图 4 · 载波频谱四方对比（z=100 mm，λ=450 nm，近场）。</b>横轴空间频率（奈奎斯特单位），纵轴输出复数场的能量占比。两个撞墙网络（红/灰）把九成八以上的能量压在贴近网格极限的高频载波上；两个近场存活者（青/蓝）以低频为主。</div>
@@ -680,23 +681,23 @@ BODY = """
 
 <section id="s6">
 <h2><span class="no">06</span>别人的网络也撞墙</h2>
-<p>如果墙是我们网络的私事，它不值得写博客。所以我们去量了别人的——包括近期一篇高热度工作（我们称其为发布方）放出的官方权重。</p>
-<p>诚实口径（评测时掩模随 z 如实移动）下，发布方权重的悬崖落点是 q = %(q_sgwn)s nm·mm——与理论 q<sub>N</sub> 之比 %(ratio_sgwn)s，三波长散布 %(spread)s。和我们的 encoder 型网络几乎同一面墙。</p>
-<p>但发布方论文里报告的深区读数远高于此。原因不在权重，在<b>尺子</b>：他们的评测约定把频域掩模冻结在训练时的口径。同一权重、同一张图、同一个 z，两种口径的读数：</p>
+<p>如果墙是我们网络的私事，它不值得写博客。所以我们去量了别人的——包括近期一篇高热度工作 SGWN 放出的官方权重。</p>
+<p>诚实口径（评测时掩模随 z 如实移动）下，SGWN 权重的悬崖落点是 q = %(q_sgwn)s nm·mm——与理论 q<sub>N</sub> 之比 %(ratio_sgwn)s，三波长散布 %(spread)s。和我们的 encoder 型网络几乎同一面墙。</p>
+<p>但 SGWN 论文里报告的深区读数远高于此。原因不在权重，在<b>尺子</b>：SGWN 的评测约定把频域掩模冻结在训练时的口径。同一权重、同一张图、同一个 z，两种口径的读数：</p>
 <div class="figbox">
 %(fig_caliber)s
 <div class="cap"><b>图 5 · 同一权重，两种尺子。</b>冻结掩模口径读 %(frozen)s dB，诚实口径读 %(honest)s dB——相差 %(gap)s dB。冻结口径等于让网络在深区“戴着训练时的眼镜看世界”，读的是记忆不是外推。</div>
 </div>
-<p>我们不怀疑发布方数字的真实性（冻结口径下确实能读出来）；我们只是认为，衡量泛化应该用诚实口径。而这个口径下，大家撞的是同一面墙——这反而是墙定律普适性的最强外部证据。</p>
+<p>我们不怀疑 SGWN 数字的真实性（冻结口径下确实能读出来）；我们只是认为，衡量泛化应该用诚实口径。而这个口径下，大家撞的是同一面墙——这反而是墙定律普适性的最强外部证据。</p>
 
 <h3>药方喂不进他们的框架</h3>
-<p>顺着这个结果往下问：既然大家都撞墙，我们给自己网络找到的深区思路（把训练分布收窄到深区——下一节的深区专训网络），能不能直接喂给发布方、把它救出墙？我们把这套微调原样移植进发布方的训练框架——它的随机数据、它的结构传播、它的物理损失、它的优化器，唯一改动是训练 z 窗从 5 mm 挪到 80–120 mm 深窗，微调 20 个 epoch。</p>
+<p>顺着这个结果往下问：既然大家都撞墙，我们给自己网络找到的深区思路（把训练分布收窄到深区——下一节的深区专训网络），能不能直接喂给 SGWN、把它救出墙？我们把这套微调原样移植进 SGWN 的训练框架——它的随机数据、它的结构传播、它的物理损失、它的优化器，唯一改动是训练 z 窗从 5 mm 挪到 80–120 mm 深窗，微调 20 个 epoch。</p>
 <p>结果不留悬念：<b>环内度量确实在优化（17.6 → 25.3 dB，网络没有训崩），带内也无遗忘（−%(f84_drop)s dB），但深区悬崖停在 %(f84_onset)s mm 纹丝不动</b>（基线 111 mm，0.0 mm 位移）；而且它原口径的深区读数不升反降（38 → <span class="prov" data-tip="data/verdict_f84.json — B_native_deep_max_int">35.5</span> dB，净伤害 ~3 dB）。训练分布挪窗治不了这堵墙——墙是传播算符口径的墙，不是任务分布的墙；治它必须换诚实光路。这给第 04 节的身份辩论补上了最后一块拼图。一个意外收益：墙外段的读数顺带 +2~+4 dB（%(f84_out_min)s–%(f84_out_max)s dB）。</p>
 <p><b>这个结果读起来像坏消息，其实是个定心丸。</b>它说明墙不挑网也不挑训练框架——在别人的框架里，同样的处方照样只买墙内侧、不搬墙。如果我们自己的深区收益只是自家训练框架的巧合，别人的复现成本就高；现在证明这个收益跟训练框架无关，凡是带限传播算符+单权重直读的架构，这套三层配方都管用——<b>这正是墙定律普适性的第五向证据，也回答了引子的问题：谁对？都撞墙，但只有三层配方能交付深区</b>。</p>
 </section>
 
 <section id="s7">
-<h2><span class="no">07</span>工程答案：不重训的交付配方</h2>
+<h2><span class="no">07</span>工程答案：不重训的三层配方</h2>
 <p>墙推不动，不等于没法交付。配方是部署时组装，不动训练：</p>
 <blockquote>准备两个冻结权重（覆盖工作带两半）→ 按给定 z 选其一 → 一次前向 → 每图 20 步 Adam 精修。</blockquote>
 <p>实测（4K 图，packed3x 实现口径，输出域与原生逐位等价、质量锚偏差 ≤%(dmax)s dB）：</p>
@@ -709,13 +710,13 @@ BODY = """
 <p>但代价结构在这里定了型：<b>单点网络没有覆盖半径。</b>z=95 处单独训一个网络，它自己读 %(spec_center)s dB，偏 ±4 mm 就掉到 %(spec_off)s dB；±5 mm 只剩 %(spec_edge)s dB。覆盖半径小于一个网格步（5 mm）——想用一库单点网络铺深区，库成本按网格点数爆炸。所以配方不用单点网络库：</p>
 <div class="figbox">
 %(fig_f81)s
-<div class="cap"><b>图 6b · 深区交付的三层读数（z=90–110 mm，λ=450 nm，6 图口径）。</b>基线直读（全范围网络，上左角）/%(deep_f81)s dB（深区专训网络）；单点网络只保住圆心；逐图 Adam K=200 八点 %(adam_floor)s–%(adam_ceil)s dB 兜底。带内用双权重，墙内侧深区用深区专训网络直读、逐图精修提纯——三层配方，两个权重库。</div>
+<div class="cap"><b>图 6b · 深区交付的三层读数（z=90–110 mm，λ=450 nm，6 图口径）。</b>基线网络直读（上左角）/%(deep_f81)s dB（深区专训网络）；单点网络只保住圆心；逐图 Adam K=200 八点 %(adam_floor)s–%(adam_ceil)s dB 兜底。带内用双权重，墙内侧深区用深区专训网络直读、逐图精修提纯——三层配方，两个权重库。</div>
 </div>
-<blockquote>三层交付配方（定型）：带内 → 双权重配方（%(fa_band)s dB 档）；墙内侧深区 → 深区专训网络直读（27.3–27.8 dB）；两个都不够的逐图场景 → 每图 Adam K=200 精修（%(adam_floor)s–%(adam_ceil)s dB 兜底，无病态点）。</blockquote>
+<blockquote>三层三层配方（定型）：带内 → 双权重配方（%(fa_band)s dB 档）；墙内侧深区 → 深区专训网络直读（27.3–27.8 dB）；两个都不够的逐图场景 → 每图 Adam K=200 精修（%(adam_floor)s–%(adam_ceil)s dB 兜底，无病态点）。</blockquote>
 <p>Adam K=200 在全部八个 z 点（78–110 mm）上无病态点：算子在任何位置都健康，<b>真正撑不住的是「一个权重吃下全范围」这个想法</b>。</p>
 
 <h3>深区读数的最后一道质检</h3>
-<p>深区专训网络的深区读数并非处处平坦。λ=450 nm 逐毫米细扫，发现 <b>%(f83_zs)s mm 四条等间隔 %(f83_period)d mm 的沟</b>（沟深 %(f83_min_drop).1f–%(f83_max_drop).1f dB，邻点读数全部 27+）。会不会又是尺子的假象？我们做了双向换尺审计：把发布方权重放进我们最严口径（诚实 mask + 幅度能量归一）——<b>41 点零沟，range 仅 %(f83_range).2f dB</b>，它真的平滑，我们的读数没有冤枉它；反过来把我们的深区专训网络放进发布方原生口径——<b>四条沟原位复现且更深</b>。结论：沟是深区专训网络对带限传播算符深度周期纹理的真实共振，不是测量口径的问题；25 mm 步长的粗网格会把四条沟全部采瞎——这也是文献从未报告此现象的原因。沟点的交付不用新招：配方第 3 层逐图精修本来就兜住了（28.4–28.9 dB）。</p>
+<p>深区专训网络的深区读数并非处处平坦。λ=450 nm 逐毫米细扫，发现 <b>%(f83_zs)s mm 四条等间隔 %(f83_period)d mm 的沟</b>（沟深 %(f83_min_drop).1f–%(f83_max_drop).1f dB，邻点读数全部 27+）。会不会又是尺子的假象？我们做了双向换尺审计：把 SGWN 权重放进我们最严口径（诚实 mask + 幅度能量归一）——<b>41 点零沟，range 仅 %(f83_range).2f dB</b>，它真的平滑，我们的读数没有冤枉它；反过来把我们的深区专训网络放进 SGWN 原生口径——<b>四条沟原位复现且更深</b>。结论：沟是深区专训网络对带限传播算符深度周期纹理的真实共振，不是测量口径的问题；25 mm 步长的粗网格会把四条沟全部采瞎——这也是文献从未报告此现象的原因。沟点的交付不用新招：配方第 3 层逐图精修本来就兜住了（28.4–28.9 dB）。</p>
 <h3>光源带宽：知道 σ 就能全档兜底</h3>
 <p>精修把能量推向带缘，天然怕宽谱光源。旧结论把它写成硬约束（“必须 σ≲0.2 nm”）；我们的新结论更好用：<b>把 σ 写进损失里训，只要部署时知道 σ，0.1–1 nm 全档都能兜住</b>：</p>
 <div class="figbox">
@@ -749,7 +750,7 @@ BODY = """
 <p>正文数字悬停可见来源文件；这里给全表。仓库发布后，下列 JSON 全部随 <code>data/</code> 目录提供，每个数可被 <code>analyze/</code> 脚本一键复算。实验卡编号按 <code>docs/05_experiment_log.md</code> 索引，正文刻意不出现——编号是日志的语言，不是叙事的语言。</p>
 <table>
 <tr><th>正文结论</th><th>关键数字</th><th>数据文件</th><th>口径</th></tr>
-<tr><td>三波长悬崖曲线（基线/覆盖扩展/发布方）</td><td class="num">onset 113/97/78 · 111/96/78 · 111/96/78</td><td><code>isoq_fa_finez_*.json</code><br><code>isoq_fa_qext_finez_*.json</code><br><code>isoq_sgwn_finez_*.json</code></td><td>6 图评测集，em 口径</td></tr>
+<tr><td>三波长悬崖曲线（基线网络/覆盖扩展网络/SGWN）</td><td class="num">onset 113/97/78 · 111/96/78 · 111/96/78</td><td><code>isoq_fa_finez_*.json</code><br><code>isoq_fa_qext_finez_*.json</code><br><code>isoq_sgwn_finez_*.json</code></td><td>6 图评测集，em 口径</td></tr>
 <tr><td>十一波长质量面（图 1b / qs3d）</td><td class="num">%(q11_npts)d 格实测 · %(q11_lo).1f–%(q11_hi).1f dB</td><td><code>lambdascan_merged_11lam.json</code></td><td>two_w 交付口径，100 图，无插值</td></tr>
 <tr><td>墙定律 LOO 验证</td><td class="num">%(loo_pass)d/%(loo_total)d 臂过带</td><td><code>qwall_loo_validation.json</code></td><td>55 锚点，卡 L 预登记</td></tr>
 <tr><td>κ 家族常数</td><td class="num">%(kappa)s / %(kappa_cons)s</td><td><code>qwall_loo_validation.json</code></td><td>revm3 中位 / 小节距保守</td></tr>
@@ -758,11 +759,11 @@ BODY = """
 <tr><td>五倍预算分离实验</td><td class="num">%(budget_gain)s dB（带内增量）</td><td><code>verdict_f80.json</code><br><code>isoq_fa_budget_finez_450.json</code></td><td>100k 步 vs 20k 步，同配方</td></tr>
 <tr><td>深区混合交付三层读数</td><td class="num">%(deep_f81)s / %(adam_range)s</td><td><code>verdict_f81.json</code><br><code>isoq_f81deepband_finez_450.json</code></td><td>z=90/100/110 @450，深区专训网络 + Adam K=200</td></tr>
 <tr><td>深区锯齿判真（跨口径审计）</td><td class="num">%(f83_zs)s mm · %(f83_min_drop).1f–%(f83_max_drop).1f dB</td><td><code>verdict_f83.json</code><br><code>sgwn_em_finez_450.json</code><br><code>f81_native_finez_450.json</code></td><td>4 沟等间隔 9 mm，双向换尺 41+41 点</td></tr>
-<tr><td>药方跨框架复验（第五向闭合）</td><td class="num">onset %(f84_onset)s 不动 · 遗忘 %(f84_drop)s dB</td><td><code>verdict_f84.json</code><br><code>sgwn_finetuned_eval_ft_epoch20.json</code><br><code>sgwn_finetune_train_log.json</code></td><td>其框架内深区窗微调 20ep，z 窗 80–120</td></tr>
+<tr><td>药方跨框架复验（第五向闭合）</td><td class="num">onset %(f84_onset)s 不动 · 遗忘 %(f84_drop)s dB</td><td><code>verdict_f84.json</code><br><code>sgwn_finetuned_eval_ft_epoch20.json</code><br><code>sgwn_finetune_train_log.json</code></td><td>SGWN 框架内深区窗微调 20ep，z 窗 80–120</td></tr>
 <tr><td>单点网络覆盖半径（z=95 单点训练，±5mm 网格）</td><td class="num">%(spec_center)s / %(spec_off)s / %(spec_edge)s</td><td><code>f81_pt95_crossval.json</code></td><td>dz=0 / ±4 / ±5，60 图口径</td></tr>
 <tr><td>带内代价分解对照</td><td class="num">%(fresh)s / %(clip)s</td><td><code>isoq_fa_fresh_lib.json</code><br><code>isoq_fa_clip_lib.json</code></td><td>同 BAND 口径</td></tr>
 <tr><td>深区生态位五点</td><td class="num">5.0/12.5/19.3/29.1/31.3</td><td><code>p0i_eval_direct.json</code><br><code>isoq_fa_qext_lib.json</code></td><td>z≈95–110，450 nm</td></tr>
-<tr><td>发布方口径差</td><td class="num">%(frozen)s vs %(honest)s</td><td><code>p0g_kernel_attribution.json</code></td><td>z=110，450 nm，同一图</td></tr>
+<tr><td>SGWN 口径差</td><td class="num">%(frozen)s vs %(honest)s</td><td><code>p0g_kernel_attribution.json</code></td><td>z=110，450 nm，同一图</td></tr>
 <tr><td>交付速度（packed3x）</td><td class="num">%(bank)s / %(k20)s / %(k200)s ms</td><td><code>speed_anchor_probe_packed.json</code></td><td>4K，10 次均值，卡七十</td></tr>
 <tr><td>σ 感知矩阵</td><td class="num">12 格全表</td><td><code>bandwidth_robust_verdict.json</code></td><td>6 图口径，卡 N</td></tr>
 <tr><td>带内地板（双权重配方）</td><td class="num">39.22 dB / 99–100%%</td><td><code>qcond 线 100 图口径</code></td><td>64 号卡重读</td></tr>
@@ -771,7 +772,7 @@ BODY = """
 </section>
 
 <footer>
-<p><b>声明与致谢</b>：本文所有实验在仿真口径下完成；对第三方权重的评测仅用于科学对照，发布方数字以其论文原文为准。完整证据（判决 JSON、复算脚本、实验日志）见开源仓库 <a href="https://github.com/Arcohyp/cgh-wall-law" target="_blank">Arcohyp/cgh-wall-law</a>——本文每个数字悬停可见其数据来源，clone 后即可对照复验。本文所评网络家族的训练代码见 <a href="https://github.com/Arcohyp/conditional-asm-cgh" target="_blank">Arcohyp/conditional-asm-cgh</a>（Optics Express 2026，<a href="https://doi.org/10.1364/OE.610780" target="_blank">DOI: 10.1364/OE.610780</a>）。</p>
+<p><b>声明与致谢</b>：本文所有实验在仿真口径下完成；对第三方权重的评测仅用于科学对照，SGWN 的数字以其论文原文为准。完整证据（判决 JSON、复算脚本、实验日志）见开源仓库 <a href="https://github.com/Arcohyp/cgh-wall-law" target="_blank">Arcohyp/cgh-wall-law</a>——本文每个数字悬停可见其数据来源，clone 后即可对照复验。本文所评网络家族的训练代码见 <a href="https://github.com/Arcohyp/conditional-asm-cgh" target="_blank">Arcohyp/conditional-asm-cgh</a>（Optics Express 2026，<a href="https://doi.org/10.1364/OE.610780" target="_blank">DOI: 10.1364/OE.610780</a>）。</p>
 <p class="meta">© 2026 %(author)s · 生成于 build_blog.py · data JSON %(n_json)d 个</p>
 </footer>
 </div>
