@@ -26,7 +26,7 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1
 | 药方跨框架不奏效 | 窄域微调喂进它的训练框架：em-onset 111 纹丝不动（基线 111）、深区 11.9 dB、带内遗忘 0.38 dB；其原口径深区反掉 ~3 dB | `wall_law/data/verdict_f84.json` |
 | 速度不掉 | 20 步 Adam ≈ 167 ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
 
-> 完整故事线（9 节中文博客，101 个悬停溯源点，每个数字悬停可见数据出处）：
+> 完整故事线（9 节中文博客，103 个悬停溯源点，每个数字悬停可见数据出处）：
 > **[在线阅读 · GitHub Pages](https://arcohyp.github.io/cgh-wall-law/)**（点开即看，无需 clone）
 > 源文件：[blog/index.html](blog/index.html)（仓库内）
 
@@ -57,9 +57,9 @@ python make_readme_fig.py && python build_readme.py && python blog/make_fig_qs.p
 ## 仓库结构
 
 ```
-blog/            中文技术博客（GitHub Pages 门面）+ 37 个判决 JSON + 单命令重建脚本
+blog/            中文技术博客（GitHub Pages 门面）+ 41 个判决 JSON + 单命令重建脚本
 wall_law/        墙定律线：data（142 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论 + 07 代号表 + 09 结论金字塔 + 10 卡池 + 13 交付）
-backprop_field/  反传场线：code（26 训练评测脚本，含 run_f79/f80/f81 预登记卡 + f82/f83/f84 审计卡）+ data（39 JSON）+ experiments
+backprop_field/  反传场线：code（26 训练评测脚本，含 run_f79/f80/f81 预登记卡 + f82/f83/f84 审计卡）+ data（43 JSON）+ experiments
 ```
 
 ## 预登记纪律

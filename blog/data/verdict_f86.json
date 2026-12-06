@@ -1,0 +1,49 @@
+{
+  "card": "86th / M2 spectral regularizer",
+  "prereg": "docs/09_m2_specreg_prereg.md",
+  "gate": {
+    "F1_spread": 1.1825342820641431,
+    "F4_spread": 4.726026544677836,
+    "pooled_plain_rect": 29.88186174938458,
+    "anchors": {
+      "F1_spread": 1.183,
+      "F4_spread": 4.726,
+      "pooled": 29.882
+    },
+    "tol": 0.1,
+    "pass": true
+  },
+  "mechanism_check": {
+    "vhi_post": 0.9716640123856131,
+    "vhi_pre_fa": 0.99,
+    "threshold": 0.6,
+    "regularizer_effective": false
+  },
+  "main1_move_wall": {
+    "onset_em25": 112.0,
+    "ref_fa": 113.0,
+    "shift_mm": 1.0,
+    "moved_ge5mm": false
+  },
+  "main2_cure_wall": {
+    "deep_em": {
+      "95": 11.846321440576348,
+      "100": 11.440849568044543,
+      "110": 10.74267471126632
+    },
+    "all_ge25": false
+  },
+  "main3_inband_cost": {
+    "f86_band": 35.02725549024616,
+    "fa_band": 34.423033559210396,
+    "delta": 0.6042219310357666,
+    "n_members": 8,
+    "cost_ok_ge34.2": true,
+    "cost_high_le32.0": false
+  },
+  "onsets_520_638": {
+    "520": 97.0,
+    "638": 79.0
+  },
+  "overall": "VOID_regularizer_not_effective"
+}

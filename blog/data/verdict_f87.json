@@ -1,0 +1,64 @@
+{
+  "card": "87th / M3 coverage x z-selective spectral reg",
+  "prereg": "docs/10_m3_coverzsel_prereg.md",
+  "gate": {
+    "F1_spread": 1.1825344530099642,
+    "F4_spread": 4.726026712167826,
+    "pooled_plain_rect": 29.88186175091233,
+    "anchors": {
+      "F1_spread": 1.183,
+      "F4_spread": 4.726,
+      "pooled": 29.882
+    },
+    "pass": true
+  },
+  "mechanism_zselective": {
+    "vhi_near": {
+      "95.0": 0.883477513575614,
+      "100.0": 0.9194013201309756
+    },
+    "vhi_far_120": 0.9211981033455447,
+    "suppression_leg": false,
+    "exemption_leg": true,
+    "selective_effective": false
+  },
+  "main1_cure": {
+    "deep_em": {
+      "95": 18.89044016044245,
+      "100": 17.89448566387176,
+      "110": 18.729542661148155
+    },
+    "all_ge25": false
+  },
+  "main2_inband": {
+    "band_em": 29.67340518054614,
+    "f79_band": 30.098,
+    "n_members": 18,
+    "delta_vs_f79": -0.42459481945385846,
+    "safe_ge29.6": true
+  },
+  "main3_increment_vs_79th": {
+    "deep_em": {
+      "90": 19.63188176030402,
+      "100": 17.89448566387176,
+      "110": 18.729542661148155
+    },
+    "f79_ref": {
+      "90": 20.22,
+      "100": 18.55,
+      "110": 19.27
+    },
+    "increments": {
+      "90": -0.5881182396959801,
+      "100": -0.6555143361282418,
+      "110": -0.5404573388518443
+    },
+    "increment_ge4": false
+  },
+  "onset_450": 113.0,
+  "onsets_520_638": {
+    "520": 96.0,
+    "638": 78.0
+  },
+  "overall": "VOID_selective_regularizer_not_effective"
+}

@@ -1,0 +1,51 @@
+{
+  "card": "86-bis / M2 dose-up spectral regularizer",
+  "prereg": "docs/09_m2_specreg_prereg.md + addendum",
+  "gate": {
+    "F1_spread": 1.1825345003851737,
+    "F4_spread": 4.726026406419695,
+    "pooled_plain_rect": 29.881861751681388,
+    "anchors": {
+      "F1_spread": 1.183,
+      "F4_spread": 4.726,
+      "pooled": 29.882
+    },
+    "tol": 0.1,
+    "pass": true
+  },
+  "mechanism_check": {
+    "vhi_post": 0.8136651332334832,
+    "vhi_pre_fa": 0.99,
+    "threshold": 0.6,
+    "hi_band_0.6_1.0": 0.025470915802390658,
+    "evasion_freq_shift": false,
+    "regularizer_effective": false
+  },
+  "main1_move_wall": {
+    "onset_em25": null,
+    "ref_fa": 113.0,
+    "shift_mm": null,
+    "moved_ge5mm": false
+  },
+  "main2_cure_wall": {
+    "deep_em": {
+      "95": 13.409965395403747,
+      "100": 11.924681766991796,
+      "110": 12.388764243858155
+    },
+    "all_ge25": false
+  },
+  "main3_inband_cost": {
+    "f86_band": 25.2215405548647,
+    "fa_band": 34.423033559210396,
+    "delta": -9.201493004345696,
+    "n_members": 8,
+    "cost_ok_ge34.2": false,
+    "cost_high_le32.0": true
+  },
+  "onsets_520_638": {
+    "520": 108.0,
+    "638": 94.0
+  },
+  "overall": "VOID_regularizer_not_effective | COST_HIGH (in-band <=32.0)"
+}

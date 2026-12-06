@@ -1,0 +1,64 @@
+{
+  "card": "87-ter / f87c dose-compensated z-selective spec reg",
+  "prereg": "docs/10_m3_coverzsel_prereg.md",
+  "gate": {
+    "F1_spread": 1.1825343678549487,
+    "F4_spread": 4.726026477915287,
+    "pooled_plain_rect": 29.881861732284367,
+    "anchors": {
+      "F1_spread": 1.183,
+      "F4_spread": 4.726,
+      "pooled": 29.882
+    },
+    "pass": true
+  },
+  "mechanism_zselective": {
+    "vhi_near": {
+      "95.0": 0.5781956337504242,
+      "100.0": 0.612620989144367
+    },
+    "vhi_far_120": 0.881140059028547,
+    "suppression_leg": false,
+    "exemption_leg": false,
+    "selective_effective": false
+  },
+  "main1_cure": {
+    "deep_em": {
+      "95": 14.897782336964763,
+      "100": 14.274821218906654,
+      "110": 14.710143742203492
+    },
+    "all_ge25": false
+  },
+  "main2_inband": {
+    "band_em": 30.21920619635371,
+    "f79_band": 30.098,
+    "n_members": 18,
+    "delta_vs_f79": 0.121206196353711,
+    "safe_ge29.6": true
+  },
+  "main3_increment_vs_79th": {
+    "deep_em": {
+      "90": 14.459527679928897,
+      "100": 14.274821218906654,
+      "110": 14.710143742203492
+    },
+    "f79_ref": {
+      "90": 20.22,
+      "100": 18.55,
+      "110": 19.27
+    },
+    "increments": {
+      "90": -5.760472320071102,
+      "100": -4.275178781093347,
+      "110": -4.559856257796508
+    },
+    "increment_ge4": false
+  },
+  "onset_450": 113.0,
+  "onsets_520_638": {
+    "520": 100.0,
+    "638": 82.0
+  },
+  "overall": "VOID_selective_regularizer_not_effective"
+}

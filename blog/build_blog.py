@@ -88,6 +88,10 @@ m1_f81_lo95 = m1v['m1d_spectra']['f81']['95.0']['lo_lt0.2']
 m1_f81_lo120 = m1v['m1d_spectra']['f81']['120.0']['lo_lt0.2']
 m1_cp = load('m1c_carrier_probe.json')
 m1_sg = load('m1d_sgwn_spectrum.json')
+f87c_v = load('verdict_f87c.json')
+f87c_deep = f87c_v['main1_cure']['deep_em']
+f87c_deep_lo = min(f87c_deep.values())
+f87c_deep_hi = max(f87c_deep.values())
 
 def finez(name):
     d = load(name)
@@ -489,10 +493,10 @@ def fig_spectra():
         dict(pts=pts(m1_cp['models']['f81']['100.0']['radial_spec_mean']), color='#0891b2'),
         dict(pts=pts(m1_cp['adam']['radial_spec_mean']), color=C_FA),
     ]
-    svg = _line_chart(460, 300, 52, 42, (0, 1.5), (0, 0.5), series,
+    svg = _line_chart(640, 400, 58, 48, (0, 1.5), (0, 0.5), series,
                       [0, 0.5, 1.0, 1.5], [0, 0.1, 0.2, 0.3, 0.4, 0.5],
                       '空间频率（Nyquist 单位）', '能量占比')
-    return ('<figure class="panel">%s</figure>' % svg +
+    return (svg +
             legend([(C_WALL, 'F-a 基线（撞墙）', False), (C_SG, 'SGWN 官方（撞同一墙）', False),
                     ('#0891b2', 'f81 深区专训（近场活）', False), (C_FA, 'Adam 逐图优化（近场活）', False)]))
 
@@ -658,7 +662,7 @@ BODY = """
 %(fig_spectra)s
 <div class="cap"><b>图 4 · 载波频谱四方对比（z=100 mm，λ=450 nm，近场）。</b>横轴空间频率（奈奎斯特单位），纵轴输出复数场的能量占比。两个撞墙网络（红/灰）把九成八以上的能量压在贴近网格极限的高频载波上；两个近场存活者（青/蓝）以低频为主。</div>
 </div>
-<p>决定性的一票来自低通控制：把输入图像的高频逐级切掉（最狠一档只留 1/8 奈奎斯特），四个档位下墙的位置<b>逐位不动</b>——载波需求纯由几何决定，与图像内容无关。所以第四版结论：<b>墙 = 几何钉死的载波频率需求撞上像素网格的奈奎斯特极限；撞不撞墙的分水岭不是容量大小，是网络会不会随距离切换编码策略</b>。这一版同时解释了前面五种打法为什么都治不动——预算、框架、输入编码都碰不到「策略由训练分布决定」这一层；也给出了第一个治墙候选：强迫网络学会低频编码（第 08 节把它列为可证伪预言）。</p>
+<p>决定性的一票来自低通控制：把输入图像的高频逐级切掉（最狠一档只留 1/8 奈奎斯特），四个档位下墙的位置<b>逐位不动</b>——载波需求纯由几何决定，与图像内容无关。所以第四版结论：<b>墙 = 几何钉死的载波频率需求撞上像素网格的奈奎斯特极限；撞不撞墙的分水岭不是容量大小，是网络会不会随距离切换编码策略</b>。这一版同时解释了前面五种打法为什么都治不动——预算、框架、输入编码都碰不到「策略由训练分布决定」这一层。那么「强迫网络学会低频」行不行？随后的干预实验给出了干脆的答案：用损失惩罚压载波，剂量越狠、近场越差（深区跌到 %(f87c_deep_lo)s–%(f87c_deep_hi)s dB，比不干预还低）——<b>惩罚只禁止旧策略，从不教新策略</b>。低频编码确实能救近场（深区专训网络和逐图 Adam 都证明了），但它只能由数据或逐图优化提供。这正是第 07 节三层配方「两个权重 + 一道工序」的底层原因：它不是工程妥协，是机制必然。</p>
 </section>
 
 <section id="s5">
@@ -737,7 +741,6 @@ BODY = """
 <li><b>κ 是不是真的家族常数。</b>目前 55 个锚点的留一验证是仿真内的证据；换一个平台上实拍标定 κ，如果读数落在家族带之外，墙位预测就只是本平台的经验律。</li>
 <li><b>墙外覆盖。</b>三层配方把深区买回了可用线，但全是带内/墙内侧的账；墙更远处（本工作带外）没有交付读数。</li>
 <li><b>深区专训网络的沟。</b>四条沟我们判为真实共振并交由精修兜底；如果后续实拍里沟变宽、变密，第三层配方的成本假设就要重算。</li>
-<li><b>策略干预实验（下一代卡，已登记）。</b>第四版机制「墙 = 载波策略刚性」给出一个可证伪预言：强迫网络用低频编码的训练干预（频谱正则）应该能移动墙；若干预后墙纹丝不动，第四版就要重修。</li>
 </ul>
 </section>
 
@@ -852,6 +855,8 @@ BODY = """
     m1_f81_lo95=prov('%.2f' % m1_f81_lo95, 'data/verdict_m1.json — f81 lo@z95', 'f81 低频占比 z=95'),
     m1_adam_lomid=prov('%.0f' % (100*m1_adam_lomid), 'data/verdict_m1.json — adam lo+mid', 'Adam 低频合计%%'),
     m1_sgwn_vhi_min=prov('%.1f' % (100*m1_sgwn_vhi_min), 'data/verdict_m1.json — sgwn vhi min', 'SGWN 载波能量占比%%（全 z 最小）'),
+    f87c_deep_lo=prov('%.1f' % f87c_deep_lo, 'data/verdict_f87c.json — main1 deep_em min', '干预后深区最低'),
+    f87c_deep_hi=prov('%.1f' % f87c_deep_hi, 'data/verdict_f87c.json — main1 deep_em max', '干预后深区最高'),
 )
 
 HTML = ('<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n'
