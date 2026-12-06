@@ -545,6 +545,8 @@ tr.hl td{background:#fff7ed;}
 .prov:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:7px 12px;border-radius:8px;font-size:12px;white-space:nowrap;z-index:9;line-height:1.5;}
 .callout{border-left:4px solid var(--accent);background:#eff6ff;border-radius:0 10px 10px 0;padding:14px 20px;margin:22px 0;font-size:15px;}
 .callout.red{border-color:var(--wall);background:#fef2f2;}
+.takeaway{border-left:3px solid var(--accent);background:#f0f7ff;border-radius:0 8px 8px 0;padding:9px 16px;margin:8px 0 20px;font-size:14.5px;}
+.takeaway b{color:var(--accent);font-weight:600;}
 blockquote{border-left:3px solid var(--line);margin:18px 0;padding:4px 20px;color:#4b5563;}
 code,.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.9em;background:#f3f4f6;border-radius:5px;padding:1px 6px;}
 .formula{font-size:19px;text-align:center;margin:26px 0;font-family:Georgia,"Times New Roman",serif;}
@@ -590,6 +592,7 @@ BODY = """
 
 <section id="s1">
 <h2><span class="no">01</span>引子：一道不该存在的墙</h2>
+<div class="takeaway"><b>一句话</b>：神经网络给全息屏算相位图，图案一拿近就糊——这堵墙在哪、为什么、怎么绕，是全文要答的三件事。</div>
 <p class="lead">我们训练了一个网络：输入一张图和 (z, λ)，输出一张纯相位全息图。它在整个标称工作带内表现良好——然后，在某一个传播距离上，画质不是慢慢变差，而是<b>一步之内坠崖</b>。</p>
 <p>基线网络上，λ=450 nm 时，z=110 mm 处读数 %(fa110)s dB；一步之遥的 z=111 mm 处，%(fa111)s dB。中间没有任何过渡。同一权重、同一批图、同一个传播算子，唯一的区别是距离多走了 1 mm。λ=520 nm 时坠崖挪到 z≈97 mm，λ=638 nm 时挪到 z≈78 mm——波长越长，墙来得越早。</p>
 <p>这不是过拟合，不是训练崩了——训练曲线干净，验证损失平稳。这是一个<b>训练结束后依然存在</b>的、由几何决定的结构。我们花了几个月把它量清楚，结论浓缩成一句话：<b>墙的位置由一行公式给出，而且不止我们的网络在撞，SGWN 的权重也撞在同一处，只是论文里的尺子把它量没了。</b></p>
@@ -614,6 +617,7 @@ BODY = """
 
 <section id="s2">
 <h2><span class="no">02</span>墙长什么样</h2>
+<div class="takeaway"><b>一句话</b>：悬崖是真的：同一个网络、同一张图，距离挪 5 mm，画质从 30 分掉到 12 分。</div>
 <p>把三个波长的完整 z 扫描画出来，就是本文的“封面图”。彩色实线是我们自己的两个网络，灰线是第三方发布权重的诚实口径读数。绿色虚线是 25 dB 的“可用线”。</p>
 <div class="figbox">
 %(fig_cliffs)s
@@ -630,6 +634,7 @@ BODY = """
 
 <section id="s3">
 <h2><span class="no">03</span>墙在哪：一行公式读出位置</h2>
+<div class="takeaway"><b>一句话</b>：墙的位置不用试，能算：波长 × 距离 = 常数，常数由芯片的像素数和间距决定——拿到任何一块屏，训练之前就能先算出它会在哪糊。</div>
 <p>把三个波长的悬崖落点乘起来——z<sub>onset</sub>·λ——得到几乎同一个常数。这不是巧合。角谱传播（ASM）在离散网格上有一个硬极限：当传播相位的变化快到像素采样跟不上时，算子本身进入病态。这个奈奎斯特极限只取决于网格宽度 N 和像素间距 p：</p>
 <div class="formula">q<sub>N</sub> = λ·z<sub>N</sub> = N·p<sup>2</sup>，&nbsp;&nbsp;z<sub>wall</sub> ≈ κ·q<sub>N</sub>/λ</div>
 <p>对本平台（4K、3.6 μm 间距）：q<sub>N</sub> = %(q_N)s nm·mm（悬停查看）。而实测的墙位是 q 的多少倍，就是一个“家族常数” κ：我们的条件器家族 κ 中位数 %(kappa)s（小节距保守值 %(kappa_cons)s），墙位家族带 [%(fb_lo)d, %(fb_hi)d]；encoder 型网络 κ≈1.00；某些异家族网络 κ<1（撞得更早）。</p>
@@ -643,6 +648,7 @@ BODY = """
 
 <section id="s4">
 <h2><span class="no">04</span>追凶：墙的身份四次修订</h2>
+<div class="takeaway"><b>一句话</b>：不是算子坏了，不是没学过，也不是容量不够——是近处重建需要的「条纹」超出了像素的表达能力，而网络从远处数据只学会了一种画法。</div>
 <p>知道墙在哪只是开始。墙<b>是什么</b>，我们改了四次答案。</p>
 <h3>第一版：算子的病态</h3>
 <p>最初的证据指向传播算子本身：q 达到 q<sub>N</sub> 附近时，ASM 的频域采样相位混叠，算子条件数恶化。输入端做任何编码（包括反传场编码）都治不了——病根在算子，不在输入。这一版解释了“为什么所有网络都撞墙”，但解释不了下一节的现象。</p>
@@ -668,6 +674,7 @@ BODY = """
 
 <section id="s5">
 <h2><span class="no">05</span>买不动的墙：一次控制实验</h2>
+<div class="takeaway"><b>一句话</b>：把训练数据铺进墙内侧、预算再加五倍，悬崖纹丝不动——这堵墙不买「覆盖」和「努力」的账。</div>
 <p>第二版假说值得一轮公平的检验。我们做了一个单变量控制实验：所有配置与基线完全相同，只把训练分布的 q 下界从 %(q_old)d 压到 %(q_new)d——铺进墙内侧 %(pave)s nm·mm，跨过整面墙。训练照旧 %(steps)s 步，加固守卫全程零触发。</p>
 <p>结果分两半。<b>深区买回一半</b>：z=90/100/110 mm 的读数从 %(deep_fa)s dB 升到 %(deep_qx)s dB（λ=450 nm）。<b>但墙钉死</b>：三个波长的悬崖落点只挪了一个网格步（113→111 / 97→96 / 78→78），换算成 q，从 %(q_fa)s 到 %(q_qx)s nm·mm——铺了 %(pave)s 的覆盖，只买回 %(q_buy)s。覆盖在墙以下饱和。</p>
 <p>而账单来了：工作带内的合并读数（18 个带内成员，BAND 矩形滤出）从 %(fa_band)s dB 掉到 %(qext_band)s dB。这笔 −%(delta)s dB 的账，我们用两个对照臂做了分解：</p>
@@ -681,6 +688,7 @@ BODY = """
 
 <section id="s6">
 <h2><span class="no">06</span>别人的网络也撞墙</h2>
+<div class="takeaway"><b>一句话</b>：SGWN 的「无墙」是测量口径的产物；换同一把诚实的尺子，它撞在同一个位置——墙不认网络，认几何。</div>
 <p>如果墙是我们网络的私事，它不值得写博客。所以我们去量了别人的——包括近期一篇高热度工作 SGWN 放出的官方权重。</p>
 <p>诚实口径（评测时掩模随 z 如实移动）下，SGWN 权重的悬崖落点是 q = %(q_sgwn)s nm·mm——与理论 q<sub>N</sub> 之比 %(ratio_sgwn)s，三波长散布 %(spread)s。和我们的 encoder 型网络几乎同一面墙。</p>
 <p>但 SGWN 论文里报告的深区读数远高于此。原因不在权重，在<b>尺子</b>：SGWN 的评测约定把频域掩模冻结在训练时的口径。同一权重、同一张图、同一个 z，两种口径的读数：</p>
@@ -698,6 +706,7 @@ BODY = """
 
 <section id="s7">
 <h2><span class="no">07</span>工程答案：不重训的三层配方</h2>
+<div class="takeaway"><b>一句话</b>：绕法已交付：远处基线网络直出、近处深区专训网络接手、个别难图现场微调——两个权重一道工序，全程不重训。</div>
 <p>墙推不动，不等于没法交付。配方是部署时组装，不动训练：</p>
 <blockquote>准备两个冻结权重（覆盖工作带两半）→ 按给定 z 选其一 → 一次前向 → 每图 20 步 Adam 精修。</blockquote>
 <p>实测（4K 图，packed3x 实现口径，输出域与原生逐位等价、质量锚偏差 ≤%(dmax)s dB）：</p>
@@ -728,6 +737,7 @@ BODY = """
 
 <section id="s8">
 <h2><span class="no">08</span>边界：我们没做到的事</h2>
+<div class="takeaway"><b>一句话</b>：所有读数都是仿真（实拍未做）、深区四条沟的机制未明——结论的适用边界列在这里，防止过度外推。</div>
 <p>这一节不做总结——前面的章节已经给出了结论。这里只交代这批结论的<b>适用边界</b>：哪些事我们没做、哪些证据会动摇我们的说法。先说最重的。</p>
 
 <h3>实拍是最大的缺口</h3>
@@ -746,7 +756,7 @@ BODY = """
 </section>
 
 <section id="s9">
-<h2><span class="no">附录</span>每个数字的出处</h2>
+<h2><span class="no">附录</span>每个数字的出处</h2><div class="takeaway"><b>一句话</b>：正文每个关键数字，悬停就能看到它来自哪个数据文件、哪次实验。</div>
 <p>正文数字悬停可见来源文件；这里给全表。仓库发布后，下列 JSON 全部随 <code>data/</code> 目录提供，每个数可被 <code>analyze/</code> 脚本一键复算。实验卡编号按 <code>docs/05_experiment_log.md</code> 索引，正文刻意不出现——编号是日志的语言，不是叙事的语言。</p>
 <table>
 <tr><th>正文结论</th><th>关键数字</th><th>数据文件</th><th>口径</th></tr>
