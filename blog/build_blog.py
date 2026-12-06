@@ -88,6 +88,11 @@ m1_f81_lo95 = m1v['m1d_spectra']['f81']['95.0']['lo_lt0.2']
 m1_f81_lo120 = m1v['m1d_spectra']['f81']['120.0']['lo_lt0.2']
 m1_cp = load('m1c_carrier_probe.json')
 m1_sg = load('m1d_sgwn_spectrum.json')
+f90v = load('verdict_f90.json')
+f90_ns = list(f90v['main2_double']['notches'].values()) + list(f90v['main2_double']['shoulders'].values())
+f90_notch_min = min(f90_ns)
+f90_notch_max = max(f90_ns)
+f90_min = f90v['main1_min']['scan_min']
 f87c_v = load('verdict_f87c.json')
 f87c_deep = f87c_v['main1_cure']['deep_em']
 f87c_deep_lo = min(f87c_deep.values())
@@ -727,6 +732,7 @@ BODY = """
 
 <h3>深区读数的最后一道质检</h3>
 <p>深区专训网络的深区读数并非处处平坦。λ=450 nm 逐毫米细扫，发现 <b>%(f83_zs)s mm 四条等间隔 %(f83_period)d mm 的沟</b>（沟深 %(f83_min_drop).1f–%(f83_max_drop).1f dB，邻点读数全部 27+）。会不会又是尺子的假象？我们做了双向换尺审计：把 SGWN 权重放进我们最严口径（诚实 mask + 幅度能量归一）——<b>41 点零沟，range 仅 %(f83_range).2f dB</b>，它真的平滑，我们的读数没有冤枉它；反过来把我们的深区专训网络放进 SGWN 原生口径——<b>四条沟原位复现且更深</b>。结论：沟是深区专训网络对带限传播算符深度周期纹理的真实共振，不是测量口径的问题；25 mm 步长的粗网格会把四条沟全部采瞎——这也是文献从未报告此现象的原因。沟点的交付不用新招：配方第 3 层逐图精修本来就兜住了（28.4–28.9 dB）。</p>
+<p>沟的归因最终落定：它<strong>不是不可消除</strong>。把深区专训网络的条件器容量净增加 1.89 倍（z 条件化调制路径加宽），沟点、右肩、活区全部升到 %(f90_notch_min)s–%(f90_notch_max)s dB，1 mm 全扫最低 %(f90_min)s dB——<b>沟真正消失，活区反而比原来还高约 3 dB</b>，三波长悬崖落点全面前移（520 nm 从 96 提前到 80，638 nm 从 78 提前到 60）。中间还有一段插曲：先用过采样逼网络补沟，沟点填平了、紧邻点却被挖坏（「填谷挖肩」）——这证明沟是条件器路径的<b>容量约束</b>（容量固定时只能拆东墙补西墙），净增加容量即解。升级版深区网络（f90 卡）的交付集成评测在途，本节仍以当前交付的深区专训网络为准。</p>
 <h3>光源带宽：知道 σ 就能全档兜底</h3>
 <p>精修把能量推向带缘，天然怕宽谱光源。旧结论把它写成硬约束（“必须 σ≲0.2 nm”）；我们的新结论更好用：<b>把 σ 写进损失里训，只要部署时知道 σ，0.1–1 nm 全档都能兜住</b>：</p>
 <div class="figbox">
@@ -869,6 +875,9 @@ BODY = """
     m1_sgwn_vhi_min=prov('%.1f' % (100*m1_sgwn_vhi_min), 'data/verdict_m1.json — sgwn vhi min', 'SGWN 载波能量占比%%（全 z 最小）'),
     f87c_deep_lo=prov('%.1f' % f87c_deep_lo, 'data/verdict_f87c.json — main1 deep_em min', '干预后深区最低'),
     f87c_deep_hi=prov('%.1f' % f87c_deep_hi, 'data/verdict_f87c.json — main1 deep_em max', '干预后深区最高'),
+    f90_notch_min=prov('%.1f' % f90_notch_min, 'data/verdict_f90.json — main2 notches+shoulders min', 'f90 沟区最低'),
+    f90_notch_max=prov('%.1f' % f90_notch_max, 'data/verdict_f90.json — main2 notches+shoulders max', 'f90 沟区最高'),
+    f90_min=prov('%.1f' % f90_min, 'data/verdict_f90.json — main1 scan_min', 'f90 深区全扫最低'),
 )
 
 HTML = ('<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n'

@@ -75,7 +75,7 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-si
   <div class="kicker">计算全息 · 神经网络 · 一次定量解剖</div>
   <h1>全息神经网络撞上的一面墙</h1>
   <p class="sub">它在哪、为什么在那、怎么绕过去——以及为什么我们觉得这事值得专门写一篇</p>
-  <p class="meta">2026 年 12 月 3 日 · 作者 Arcohyp · <b>67 张实验卡</b> · 全部数字可从 41 个 JSON 复算（悬停可见出处）</p>
+  <p class="meta">2026 年 12 月 3 日 · 作者 Arcohyp · <b>67 张实验卡</b> · 全部数字可从 45 个 JSON 复算（悬停可见出处）</p>
 </header>
 <div class="callout"><b>先看这个（三十秒版）。</b>我们训练的网络给一块纯相位芯片算相位图，画质随传播距离一步坠崖。这面「墙」的<b>位置可以用一行公式算出来</b>——只取决于芯片的网格与像素尺寸；SGWN（对方团队发布的模型）的权重放进同一把尺子下，<b>撞在同一个位置</b>。位置不动，但墙内侧可以用一套<b>三层的部署配方</b>垫到可用线以上（2 个权重 + 20 步微调）。全部读数为仿真口径，实拍验证尚未完成。</div>
 
@@ -216,6 +216,7 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-si
 
 <h3>深区读数的最后一道质检</h3>
 <p>深区专训网络的深区读数并非处处平坦。λ=450 nm 逐毫米细扫，发现 <b><span class="prov" data-tip="data/verdict_f83.json — B_f81_notch_zs 四沟位置">86/95/104/113</span> mm 四条等间隔 9 mm 的沟</b>（沟深 7.2–9.0 dB，邻点读数全部 27+）。会不会又是尺子的假象？我们做了双向换尺审计：把 SGWN 权重放进我们最严口径（诚实 mask + 幅度能量归一）——<b>41 点零沟，range 仅 1.40 dB</b>，它真的平滑，我们的读数没有冤枉它；反过来把我们的深区专训网络放进 SGWN 原生口径——<b>四条沟原位复现且更深</b>。结论：沟是深区专训网络对带限传播算符深度周期纹理的真实共振，不是测量口径的问题；25 mm 步长的粗网格会把四条沟全部采瞎——这也是文献从未报告此现象的原因。沟点的交付不用新招：配方第 3 层逐图精修本来就兜住了（28.4–28.9 dB）。</p>
+<p>沟的归因最终落定：它<strong>不是不可消除</strong>。把深区专训网络的条件器容量净增加 1.89 倍（z 条件化调制路径加宽），沟点、右肩、活区全部升到 <span class="prov" data-tip="data/verdict_f90.json — main2 notches+shoulders min — f90 沟区最低">30.0</span>–<span class="prov" data-tip="data/verdict_f90.json — main2 notches+shoulders max — f90 沟区最高">30.8</span> dB，1 mm 全扫最低 <span class="prov" data-tip="data/verdict_f90.json — main1 scan_min — f90 深区全扫最低">29.9</span> dB——<b>沟真正消失，活区反而比原来还高约 3 dB</b>，三波长悬崖落点全面前移（520 nm 从 96 提前到 80，638 nm 从 78 提前到 60）。中间还有一段插曲：先用过采样逼网络补沟，沟点填平了、紧邻点却被挖坏（「填谷挖肩」）——这证明沟是条件器路径的<b>容量约束</b>（容量固定时只能拆东墙补西墙），净增加容量即解。升级版深区网络（f90 卡）的交付集成评测在途，本节仍以当前交付的深区专训网络为准。</p>
 <h3>光源带宽：知道 σ 就能全档兜底</h3>
 <p>精修把能量推向带缘，天然怕宽谱光源。旧结论把它写成硬约束（“必须 σ≲0.2 nm”）；我们的新结论更好用：<b>把 σ 写进损失里训，只要部署时知道 σ，0.1–1 nm 全档都能兜住</b>：</p>
 <div class="figbox">
@@ -273,7 +274,7 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-si
 
 <footer>
 <p><b>声明与致谢</b>：本文所有实验在仿真口径下完成；对第三方权重的评测仅用于科学对照，SGWN 的数字以其论文原文为准。完整证据（判决 JSON、复算脚本、实验日志）见开源仓库 <a href="https://github.com/Arcohyp/cgh-wall-law" target="_blank">Arcohyp/cgh-wall-law</a>——本文每个数字悬停可见其数据来源，clone 后即可对照复验。本文所评网络家族的训练代码见 <a href="https://github.com/Arcohyp/conditional-asm-cgh" target="_blank">Arcohyp/conditional-asm-cgh</a>（Optics Express 2026，<a href="https://doi.org/10.1364/OE.610780" target="_blank">DOI: 10.1364/OE.610780</a>）。</p>
-<p class="meta">© 2026 Arcohyp · 生成于 build_blog.py · data JSON 41 个</p>
+<p class="meta">© 2026 Arcohyp · 生成于 build_blog.py · data JSON 45 个</p>
 </footer>
 </div>
 

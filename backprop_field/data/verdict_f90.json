@@ -1,0 +1,43 @@
+{
+  "card": "90th / conditioner-capacity arm",
+  "prereg": "docs/13_f90_condcap_prereg.md",
+  "gate": {
+    "F1_spread": 1.1825345577110795,
+    "F4_spread": 4.726026451178559,
+    "pooled_plain_rect": 29.881861734211334,
+    "pass": true
+  },
+  "main1_min": {
+    "scan_min": 29.91637443736104,
+    "scan_min_z": [
+      84.0
+    ],
+    "f81_min": 19.3,
+    "f89_min": 20.7,
+    "zero_sum_broken_ge25": true
+  },
+  "main2_double": {
+    "notches": {
+      "86.0": 30.008639099321922,
+      "95.0": 30.33159958749985,
+      "104.0": 30.367709002919007,
+      "113.0": 30.780747718248644
+    },
+    "shoulders": {
+      "87.0": 30.07971642377668,
+      "96.0": 30.394065873128326,
+      "105.0": 30.341003630814797,
+      "114.0": 30.775792976854223
+    },
+    "double_pass": true
+  },
+  "main3_live": {
+    "live_em": {
+      "90.0": 30.44349169161143,
+      "100.0": 30.65365868775832,
+      "110.0": 30.354241772741865
+    },
+    "all_ge27": true
+  },
+  "overall": "CAPACITY_HYPOTHESIS_CONFIRMED: net capacity breaks zero-sum, notches truly cured"
+}
