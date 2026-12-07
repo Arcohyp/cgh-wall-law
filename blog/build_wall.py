@@ -517,6 +517,38 @@ def fig_spectra():
             legend([(C_WALL, '基线网络（撞墙）', False), (C_SG, 'SGWN 官方（撞同一墙）', False),
                     ('#0891b2', '深区专训网络（近场活）', False), (C_FA, 'Adam 逐图优化（近场活）', False)]))
 
+def fig_dataflow_ours():
+    """我们的模型数据流（单模型，01 节）：图像 + (z,λ) → 相位图。"""
+    W, H = 660, 190
+    p = ['<svg viewBox="0 0 %d %d" class="chart">' % (W, H)]
+
+    def box(x, y, w, h, text, fill, tcol='#fff', fs=12.5, sub=None):
+        p.append('<rect x="%d" y="%d" width="%d" height="%d" rx="7" fill="%s"/>' % (x, y, w, h, fill))
+        if sub:
+            p.append('<text x="%d" y="%d" font-size="%s" fill="%s" text-anchor="middle" font-weight="650">%s</text>' % (x + w // 2, y + h // 2 - 2, fs, tcol, text))
+            p.append('<text x="%d" y="%d" font-size="10.5" fill="%s" text-anchor="middle">%s</text>' % (x + w // 2, y + h // 2 + 13, tcol, sub))
+        else:
+            p.append('<text x="%d" y="%d" font-size="%s" fill="%s" text-anchor="middle" font-weight="650">%s</text>' % (x + w // 2, y + h // 2 + 4, fs, tcol, text))
+
+    def arrow(x1, y1, x2, y2, col='#6b7280'):
+        p.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="2" marker-end="url(#ah2)"/>' % (x1, y1, x2, y2, col))
+
+    p.append('<defs><marker id="ah2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6b7280"/></marker></defs>')
+    box(14, 56, 96, 46, '输入图像', '#3b82f6')
+    box(146, 56, 112, 46, '反传回芯片面', '#60a5fa', sub='一次衍射传播')
+    box(294, 56, 122, 46, '卷积网络主干', '#1d4ed8', sub='CCNN ×2')
+    box(452, 56, 104, 46, '输出相位图', '#059669')
+    arrow(110, 79, 144, 79); arrow(258, 79, 292, 79); arrow(416, 79, 450, 79)
+    # conditioner branch below
+    box(146, 128, 112, 40, 'z、λ 条件器', '#7c3aed', sub='编码距离与波长')
+    arrow(202, 128, 202, 106, col='#7c3aed')
+    arrow(258, 148, 330, 106, col='#7c3aed')
+    p.append('<text x="344" y="140" font-size="11" fill="#7c3aed">条件器把 z、λ 注入主干——网络由此「知道」当前距离与波长（z 条件化）</text>')
+    p.append('<text x="14" y="26" class="barlab" font-weight="700" fill="#1f2937">我们的模型：图像 + (z, λ) → 纯相位全息图</text>')
+    p.append('</svg>')
+    return ''.join(p)
+
+
 def fig_dataflow():
     """两个模型的数据流对比（输入→处理→输出），直观展示 z/λ 是否进入网络。"""
     W, H = 660, 320
@@ -668,8 +700,12 @@ BODY = """
 <h2><span class="no">01</span>引子：一道不该存在的墙</h2>
 <div class="takeaway"><b>一句话</b>：神经网络给全息屏算相位图，图案一拿近就糊——这堵墙在哪、为什么、怎么绕，是全文要答的三件事。</div>
 <p class="lead">我们训练了一个网络：输入一张图和 (z, λ)，输出一张纯相位全息图。它在整个标称工作带内表现良好——然后，在某一个传播距离上，画质不是慢慢变差，而是<b>一步之内坠崖</b>。</p>
-<p>基线网络上，λ=450 nm 时，z=110 mm 处读数 %(fa110)s dB；一步之遥的 z=111 mm 处，%(fa111)s dB。中间没有任何过渡。同一权重、同一批图、同一个传播算子，唯一的区别是距离多走了 1 mm。λ=520 nm 时坠崖挪到 z≈97 mm，λ=638 nm 时挪到 z≈78 mm——波长越长，墙来得越早。</p>
+<p>基线网络上，λ=450 nm 时，z=113 mm 处读数 %(fa113)s dB（健康）；向近处走 3 mm 到 z=110 mm，跌到 %(fa110)s dB——中间没有缓坡。同一权重、同一批图、同一个传播算子，唯一的区别是距离近了 3 mm。λ=520 nm 时坠崖挪到 z≈96 mm，λ=638 nm 时挪到 z≈78 mm——波长越长，墙来得越早（越近）。</p>
 <p>这不是过拟合，不是训练崩了——训练曲线干净，验证损失平稳。这是一个<b>训练结束后依然存在</b>的、由几何决定的结构。我们花了几个月把它量清楚，结论浓缩成一句话：<b>墙的位置由一行公式给出，而且不止我们的网络在撞，SGWN 的权重也撞在同一处，只是论文里的尺子把它量没了。</b></p>
+<div class="figbox">
+%(fig_dataflow_ours)s
+<div class="cap"><b>图 0 · 我们的模型数据流。</b>输入图像先反向传播回芯片平面（一次衍射传播），由卷积网络主干处理；传播距离 z 与波长 λ 经「条件器」编码后注入主干——网络由此「知道」当前的距离与波长（z 条件化）。输出是给芯片的纯相位全息图。全文讨论的「墙」就发生在这个映射上。</div>
+</div>
 </section>
 
 
@@ -867,7 +903,7 @@ BODY = """
 """ % dict(
     toc=toc_html, date='2026 年 12 月 3 日', author='Arcohyp',
     n_cards=67, n_json=len([f for f in os.listdir(D) if f.endswith('.json')]),
-    fig_dataflow=fig_dataflow(), fig_cliffs=fig_cliffs(), fig_law=fig_law(), fig_niche=fig_niche(), fig_spectra=fig_spectra(),
+    fig_dataflow_ours=fig_dataflow_ours(), fig_dataflow=fig_dataflow(), fig_cliffs=fig_cliffs(), fig_law=fig_law(), fig_niche=fig_niche(), fig_spectra=fig_spectra(),
     fig_qs_heatmap=fig_qs_heatmap(),
     q11_npts=q11_npts, q11_lo=q11_lo, q11_hi=q11_hi,
     wlo11=prov('%.1fk' % (wlo11 / 1000), 'make_fig_qs.py knee 检测', '合并曲线 −0.5 dB 阈'),
@@ -875,8 +911,8 @@ BODY = """
     q11_at150=prov(f1(q11_450[q11_zs.index(150.0)]), 'data/lambdascan_merged_11lam.json', '450nm z=150'),
     q11_638_at150=prov(f1(q11_tw[638][q11_zs.index(150.0)]), 'data/lambdascan_merged_11lam.json', '638nm z=150'),
     fig_inband=fig_inband(), fig_speed=fig_speed(), fig_caliber=fig_caliber(), fig_sigma=fig_sigma(),
-    fa110=prov(f1(fa_deep.get(110, 0)), 'data/isoq_fa_fusion_lib.json#C1', 'z=110, 450nm'),
-    fa111=prov(f1(dict(fa450_fz).get(111, 0)), 'data/isoq_fa_finez_450.json', 'z=111, 450nm'),
+    fa113=prov(f1(dict(fa450_fz).get(113, 0)), 'data/isoq_fa_finez_450.json', 'z=113 健康, 450nm'),
+    fa110=prov(f1(fa_deep.get(110, 0)), 'data/isoq_fa_fusion_lib.json#C1', 'z=110 崩, 450nm'),
     q_N=prov('%d' % q_N, 'N=3840, p=3.6um', '单位 nm·mm'),
     kappa=prov('%.4f' % kappa_med, 'data/qwall_loo_validation.json', 'revm3 系列中位'),
     kappa_cons=prov('%.3f' % kappa_cons, 'data/qwall_loo_validation.json', '小节距保守'),
