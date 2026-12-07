@@ -1,0 +1,58 @@
+{
+  "card": "88th / Adam distillation",
+  "prereg": "docs/11_f88_adam_distill_prereg.md",
+  "targets": {
+    "n_pairs": 750,
+    "n_low_quality": 5,
+    "low_frac": 0.006666666666666667,
+    "void": false
+  },
+  "gate": {
+    "F1_spread": 1.182534260930705,
+    "F4_spread": 4.726026428977601,
+    "pooled_plain_rect": 29.881861721027104,
+    "pass": true
+  },
+  "mechanism": {
+    "lo_lt0.2_at_z100": 0.7446078638124334,
+    "threshold": 0.15,
+    "lowfreq_strategy": true
+  },
+  "main1_notch_cure": {
+    "notch_em": {
+      "86.0": 13.675361483332983,
+      "95.0": 14.18109887515478,
+      "104.0": 14.138028269299861,
+      "113.0": 13.848747354373183
+    },
+    "all_ge25": false,
+    "any_lt20": true
+  },
+  "main2_live_zone": {
+    "live_em": {
+      "90.0": 13.995606717929366,
+      "100.0": 13.624015323881755,
+      "110.0": 14.65445521042371
+    },
+    "all_ge27": false
+  },
+  "main3_onset_shift": {
+    "onsets": {
+      "450": null,
+      "520": null,
+      "638": null
+    },
+    "f81_onsets": {
+      "450": 111.0,
+      "520": 96.0,
+      "638": 78.0
+    },
+    "shifts_mm": {
+      "450": null,
+      "520": null,
+      "638": null
+    },
+    "improved_ge2mm": false
+  },
+  "overall": "NOTCH_NOT_CURED: distillation failed to remove notches"
+}

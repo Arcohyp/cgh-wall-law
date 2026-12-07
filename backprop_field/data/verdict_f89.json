@@ -1,0 +1,47 @@
+{
+  "card": "89th / notch-boost training (C61 test)",
+  "prereg": "docs/12_f89_notchboost_prereg.md",
+  "gate": {
+    "F1_spread": 1.182534432598029,
+    "F4_spread": 4.726026528844887,
+    "pooled_plain_rect": 29.881861748331215,
+    "pass": true
+  },
+  "main1_shallow": {
+    "ctrl_notch_em": {
+      "86.0": 19.305776930984003,
+      "95.0": 20.780121099000812,
+      "104.0": 19.67864920774038,
+      "113.0": 19.641487466801475
+    },
+    "f89_notch_em": {
+      "86.0": 25.88459940931734,
+      "95.0": 26.132932730223803,
+      "104.0": 26.161281792463974,
+      "113.0": 26.64675317166726
+    },
+    "deltas": {
+      "86.0": 6.578822478333336,
+      "95.0": 5.352811631222991,
+      "104.0": 6.482632584723593,
+      "113.0": 7.005265704865785
+    },
+    "mean_delta": 6.354883099786426,
+    "effective_ge3": true,
+    "ineffective_lt1": false
+  },
+  "main2_c61": {
+    "all_ge25": true,
+    "all_lt20": false,
+    "c61_verdict": "REFUTED_notch_eliminable"
+  },
+  "main3_live": {
+    "live_em": {
+      "90.0": 25.799161066146137,
+      "100.0": 25.931881877513792,
+      "110.0": 25.765959023731497
+    },
+    "all_ge27": false
+  },
+  "overall": "C61_REFUTED_notch_eliminable | oversampling_effective | LIVE_ZONE_COST"
+}

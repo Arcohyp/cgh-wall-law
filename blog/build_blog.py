@@ -1,3 +1,5 @@
+"""[已废弃 2026-12-07] 本脚本生成旧的单页完整版博客，已拆分为 build_wall.py（篇一）+ build_delivery.py（篇二）+ build_index.py（目录）。重跑本脚本会覆盖目录页 index.html，请勿直接运行。保留仅供参考。
+
 # -*- coding: utf-8 -*-
 """
 build_blog.py — 生成《全息神经网络撞上的一面墙》全中文技术博客。
