@@ -469,7 +469,7 @@ def fig_niche():
 
 # ---- 图 6b：深区交付三层读数（81st）----
 def fig_f81():
-    w, h = 460, 250
+    w, h = 460, 310
     x0 = 178; gap = 37; bw_ = 22; yr = (0, 35)
     p = ['<svg viewBox="0 0 %d %d" class="chart">' % (w, h)]
     for t in (0, 10, 20, 30):
@@ -480,7 +480,7 @@ def fig_f81():
         ('基线网络直读', statistics.mean([fa_deep.get(z, 0) for z in (90, 100, 110)]), C_MUT),
         ('覆盖扩展网络', statistics.mean(list(qext_deep.values())), C_QX),
         ('深区专训网络（f81）', statistics.mean([f81_deep[z] for z in (90, 100, 110)]), C_FA),
-        ('f90 深区网络（现上岗）', statistics.mean([f90_deep[z] for z in (90, 100, 110)]), '#059669'),
+        ('f90 深区网络 ★上岗', statistics.mean([f90_deep[z] for z in (90, 100, 110)]), '#059669'),
         ('z=95 单点网络', f81_radius['dz+0'], '#0891b2'),
         ('单点网络 ±4mm 外推', statistics.mean([f81_radius['dz-4'], f81_radius['dz+4']]), '#94a3b8'),
         ('Adam K=200 兜底', min(f81_adam.values()), C_OK),

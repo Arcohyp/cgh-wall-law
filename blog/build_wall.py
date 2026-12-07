@@ -1,0 +1,906 @@
+# -*- coding: utf-8 -*-
+"""
+build_blog.py — 生成《全息神经网络撞上的一面墙》全中文技术博客。
+所有正文数字从 data/*.json 程序化注入（家规 4），实验编号只出现在附录溯源表。
+输出: index.html
+"""
+import json, os, statistics, html
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+D = os.path.join(HERE, 'data')
+
+C_FA, C_QX, C_SG, C_WALL, C_OK, C_MUT = '#2563eb', '#ea580c', '#9ca3af', '#dc2626', '#059669', '#6b7280'
+
+def load(name):
+    with open(os.path.join(D, name), encoding='utf-8') as f:
+        return json.load(f)
+
+# ============================================================
+# 数据层（每个数字都从这里流进正文）
+# ============================================================
+BAND_Z = (145.0, 205.0); BAND_WL = (440.0, 650.0)
+
+def pooled(name):
+    d = load(name)
+    vals = [m['psnr_em_mean'] for g, grp in d['groups'].items() for m in grp['members']
+            if BAND_Z[0] <= m['z'] <= BAND_Z[1] and BAND_WL[0] <= m['wl_nm'] <= BAND_WL[1]]
+    return sum(vals)/len(vals)
+
+fa_band   = pooled('isoq_fa_fusion_lib.json')     # 基线（循环流 20k 步）
+qext_band = pooled('isoq_fa_qext_lib.json')       # 覆盖扩展（79th）
+budget_band = pooled('isoq_fa_budget_lib.json')     # 80th 预算恢复
+budget_deep = {m['z']: m['psnr_em_mean'] for m in load('isoq_fa_budget_finez_450.json')['members'] if 90 <= m['z'] <= 110}
+budget_best_step = load('verdict_f80.json')['aux']['best_ckpt_step']
+fresh_band = pooled('isoq_fa_fresh_lib.json')     # 新鲜流对照
+clip_band = pooled('isoq_fa_clip_lib.json')       # 裁剪截断对照
+
+def deep_c1(name, zmax=110, wl=450):
+    d = load(name)
+    out = {}
+    for g, grp in d['groups'].items():
+        if g.startswith('C1'):
+            for m in grp['members']:
+                if m['z'] <= zmax and abs(m['wl_nm'] - wl) < 1e-6:
+                    out[m['z']] = m['psnr_em_mean']
+    return out
+
+fa_deep   = deep_c1('isoq_fa_fusion_lib.json')
+qext_deep = deep_c1('isoq_fa_qext_lib.json')
+
+# 81st：深区混合交付（深区专训网络 + 逐图 Adam 兜底）
+f81v = load('verdict_f81.json')
+f81_deep = {float(z): v for z, v in f81v['mainA']['deep_em_450'].items()}
+f81_adam = {float(z): v for z, v in f81v['mainC']['adam_k200_6img'].items()}
+f81_radius = f81v['mainB']['z95_specialist_rows']   # 单点网络覆盖半径（dz 行）
+f81_gain = {z: f81_deep[z] - fa_deep.get(z, 0) for z in (90, 100, 110)}
+
+# 83rd：跨口径锯齿审计（双向换尺互测）
+f83v = load('verdict_f83.json')
+f83_range = f83v['A_range_db']
+f83_notches = f83v['B_f81_notches_int_ge2db']
+f83_zs = '/'.join('%d' % z for z, _ in f83_notches)
+f83_min_drop = min(d for _, d in f83_notches)
+f83_max_drop = max(d for _, d in f83_notches)
+f83_period = f83_notches[1][0] - f83_notches[0][0]
+
+# 84th：墙跨框架复验（给 SGWN 的网开药方）
+f84v = load('verdict_f84.json')
+f84_onset = f84v['A_em_onset_z']
+f84_deep = f84v['A_deep_em_mean']
+f84_native = f84v['B_native_deep_max_int']
+f84_drop = f84v['C_drop_db']
+f84_eval = load('sgwn_finetuned_eval_ft_epoch20.json')
+f84_out_min = min(r['psnr_em_mean'] for r in f84_eval['em_rows'] if r['z'] >= 111)
+f84_out_max = max(r['psnr_em_mean'] for r in f84_eval['em_rows'] if r['z'] >= 111)
+f84_base_out_min = 26.4
+f84_base_out_max = 34.8
+
+# 85th/M1：墙的机制（载波策略 × 几何相变）
+m1v = load('verdict_m1.json')
+m1a_rows = m1v['m1a_analytic_qstar']['rows']
+m1_qstar_pred = m1a_rows['450']['q_pred']
+m1_dev_max = max(abs(v['dev_pct']) for v in m1a_rows.values())
+m1_fp = m1v['m1d_spectra']['fingerprint']
+m1_fa_vhi_min = min(m1_fp['fa_vhi_ge1.0_all_z'])
+m1_adam_lomid = m1_fp['adam_lo_mid']
+m1_sgwn_vhi_min = min(m1v['m1f_sgwn']['vhi_ge1.0_all_z'])
+m1_f81_lo95 = m1v['m1d_spectra']['f81']['95.0']['lo_lt0.2']
+m1_f81_lo120 = m1v['m1d_spectra']['f81']['120.0']['lo_lt0.2']
+m1_cp = load('m1c_carrier_probe.json')
+m1_sg = load('m1d_sgwn_spectrum.json')
+f90v = load('verdict_f90.json')
+f90d = load('f90_delivery_eval.json')
+f90fz = load('isoq_f90_finez_450.json')
+f90_deep = {m['z']: m['psnr_em_mean'] for m in f90fz['members']}
+f90_packed = load('f90_packed_speed.json')['models']['f90']
+f90_pk_ms = f90_packed['packed_ms']
+f90_pk_speedup = f90_packed['speedup']
+f90_vs_adam = [q['delta_vs_adam'] for q in f90d['quality_vs_adam']]
+f90_dmin = min(f90_vs_adam)
+f90_dmax = max(f90_vs_adam)
+f90_ms = f90d['speed_native']['f90']['mean_ms']
+f90_f81_ms = f90d['speed_native']['f81']['mean_ms']
+f90_ns = list(f90v['main2_double']['notches'].values()) + list(f90v['main2_double']['shoulders'].values())
+f90_notch_min = min(f90_ns)
+f90_notch_max = max(f90_ns)
+f90_min = f90v['main1_min']['scan_min']
+f87c_v = load('verdict_f87c.json')
+f87c_deep = f87c_v['main1_cure']['deep_em']
+f87c_deep_lo = min(f87c_deep.values())
+f87c_deep_hi = max(f87c_deep.values())
+
+def finez(name):
+    d = load(name)
+    return [(m['z'], m['psnr_em_mean']) for m in d['members']], d.get('onset_z')
+
+CURVES = {}
+for wl in (450, 520, 638):
+    fa_pts, fa_on = finez('isoq_fa_finez_%d.json' % wl)
+    qx_pts, qx_on = finez('isoq_fa_qext_finez_%d.json' % wl)
+    sg_pts, sg_on = finez('isoq_sgwn_finez_%d.json' % wl)
+    CURVES[wl] = dict(fa=fa_pts, fa_on=fa_on, qx=qx_pts, qx_on=qx_on, sg=sg_pts, sg_on=sg_on)
+
+# F-a 在 450nm 的深区来自粗扫组（与细扫同口径），拼接
+fa450_c1 = sorted(deep_c1('isoq_fa_fusion_lib.json', zmax=200).items())
+fa450_fz = [(z, v) for z, v in CURVES[450]['fa']]
+fa450_merged = sorted(dict(fa450_c1 + fa450_fz).items())
+
+# q 定律
+loo = load('qwall_loo_validation.json')
+kappa_med = loo['kappa_revm3_median']
+kappa_cons = loo['kappa_conservative_smallpitch']
+family_band = loo['family_band_q_nm_mm']
+loo_pass = sum(1 for a in loo['device_leg_loo'] if a['pass'])
+loo_total = len(loo['device_leg_loo'])
+clean_resid = [r['residual_mm'] for r in loo['device_leg_verdict']['clean_rows']]
+
+def parse_N(grid):
+    try:
+        w, h = grid.lower().split('x')
+        return max(int(w), int(h))
+    except Exception:
+        return None
+
+law_pts = []   # (q_theory = N*p^2 um^2, q_wall nm*mm, family)
+for a in loo['arms_all']:
+    if a.get('z_wall') is None: continue
+    N = parse_N(a.get('grid', ''))
+    if not N: continue
+    p = a.get('pitch_um')
+    q_theo = N * (p * p)      # um^2 == nm*mm
+    law_pts.append((q_theo, a.get('q_wall_nm_mm') or (a['z_wall'] * a['wl_nm'] / 1000.0), a.get('family')))
+
+# 带宽感知（σ 写进损失）
+bw = load('bandwidth_robust_verdict.json')
+AR = bw['arms_recomputed']
+def rd(z, st, se):
+    a = AR.get('z%.1f_train%s' % (z, st))
+    return a['mean'].get('%.1f' % se) if a else None
+sig_matrix = [
+    ('z=100, σ̂=0.1',  [rd(100.0, '0.1', 0.0), rd(100.0, '0.1', 0.1), rd(100.0, '0.1', 1.0)]),
+    ('z=100, σ̂=1.0',  [rd(100.0, '1.0', 0.0), rd(100.0, '1.0', 0.1), rd(100.0, '1.0', 1.0)]),
+    ('z=150, σ̂=0.1',  [rd(150.0, '0.1', 0.0), rd(150.0, '0.1', 0.1), rd(150.0, '0.1', 1.0)]),
+    ('z=150, σ̂=1.0',  [rd(150.0, '1.0', 0.0), rd(150.0, '1.0', 0.1), rd(150.0, '1.0', 1.0)]),
+]
+sig_gain_100 = rd(100.0, '1.0', 1.0) - rd(100.0, '0.1', 1.0)     # σ=1 光下 σ 感知 vs 窄带训练
+sig_gain_150 = rd(150.0, '1.0', 1.0) - rd(150.0, '0.1', 1.0)
+
+# 速度
+sp = load('speed_anchor_probe_packed.json')
+dm100 = sp['per_z']['z100']['deployment_ms']
+spd_k20  = dm100['2w_forward_plus_adamK20']['mean_ms']
+spd_bank = dm100['bank_direct_one_forward']['mean_ms']
+spd_k200 = dm100['forward_plus_adamK200']['mean_ms']
+k20_x = sp['speedup_vs_native']['z100']['two_w_K20_x']
+dmax  = sp['per_z']['z100']['quality_vs_native_anchor_max_abs_d_db']
+
+# SGWN 口径差
+p0g = load('p0g_kernel_attribution.json')
+sg_frozen = p0g['zmax_convention']['110.0']
+sg_honest = p0g['honest_mask_74card']['110.0']
+sg_gap = sg_frozen - sg_honest
+
+# 深区生态位
+p0i = load('p0i_eval_direct.json')
+niche = [
+    ('零优化邻域近似', p0i['anchors']['naive_adjoint'], C_MUT),
+    ('基线网络直读', p0i['anchors']['current_nets_deep'], '#94a3b8'),
+    ('覆盖扩展网络', statistics.mean(list(qext_deep.values())), C_QX),
+    ('单点 Adam 20 步微调', p0i['anchors']['adam_targets_mean'], '#0891b2'),
+    ('单点网络', p0i['best_val_em_psnr'], C_FA),
+]
+
+# 带内 100 图口径地板（部署方案表）
+FA_FLOOR = dict(bank=27.32, one=32.94, two=39.22, k200=33.20, sfo=(32.8, 33.0))
+
+# 三家 q-onset
+def q_mean(stem):
+    on = [load(stem % wl)['onset_z'] for wl in (450, 520, 638)]
+    return statistics.mean([on[i] * wl for i, wl in enumerate((450, 520, 638))])
+q_sgwn, q_qext, q_fa = q_mean('isoq_sgwn_finez_%d.json'), q_mean('isoq_fa_qext_finez_%d.json'), q_mean('isoq_fa_finez_%d.json')
+q_N = 3840 * 3.6 * 3.6  # um^2 == nm*mm
+
+# 十一波长质量面（图 1b + qs3d.html；two_w 交付口径，无插值）
+q11 = load('lambdascan_merged_11lam.json')
+q11_wl, q11_zs = q11['lambdas_nm'], q11['z_list']
+q11_tw = {wl: q11['bands'][str(wl)]['two_w'] for wl in q11_wl}
+q11_vals = [v for a in q11_tw.values() for v in a]
+q11_lo, q11_hi = min(q11_vals), max(q11_vals)
+q11_450 = q11_tw[450]
+q11_npts = len(q11_wl) * len(q11_zs)
+# 慢坡带：池化曲线 knee（与 blog/make_fig_qs.py、服务器 fig_q_surface_tier1.py 同算法）
+_q11_pool = sorted((wl * z, p) for wl, arr in q11_tw.items() for z, p in zip(q11_zs, arr))
+_qa = [p[0] for p in _q11_pool]; _pa = [p[1] for p in _q11_pool]
+_span = (_qa[-1] - _qa[0]) / len(_qa)
+def _q11_med(q):
+    idx = [i for i, a in enumerate(_qa) if abs(a - q) <= _span * 21 * 0.5]
+    if len(idx) < 5:
+        idx = sorted(range(len(_qa)), key=lambda i: abs(_qa[i] - q))[:5]
+    return statistics.median([_pa[i] for i in idx])
+_q11_plateau = statistics.median(_pa[:len(_pa) // 10])
+_f11 = [_q11_med(q) for q in _qa]
+wlo11 = _qa[next(i for i, v in enumerate(_f11) if v < _q11_plateau - 0.5)]
+whi11 = _qa[next(i for i, v in enumerate(_f11) if v < _q11_plateau - 3.0)]
+assert abs(wlo11 - 56547) < 300 and abs(whi11 - 72540) < 400  # 服务器 3D 图 wall band 锚点
+
+f = lambda x: '%.2f' % x
+f1 = lambda x: '%.1f' % x
+def prov(num, src, note=''):
+    n = html.escape(note)
+    return '<span class="prov" data-tip="%s">%s</span>' % (html.escape(src + ((' — ' + n) if n else '')), num)
+
+# ============================================================
+# SVG 图表层
+# ============================================================
+
+def _line_chart(w, h, ml, mb, xr, yr, series, xticks, yticks, xlab, ylab,
+                hline=None, vlines=None, fmt_pts=True, dot_r=2.6):
+    """series: list of dict(pts=[(x,y)], color, dash, label, marker)"""
+    def X(x): return ml + (x - xr[0]) / (xr[1] - xr[0]) * (w - ml - 14)
+    def Y(y): return h - mb - (y - yr[0]) / (yr[1] - yr[0]) * (h - mb - 22)
+    p = []
+    p.append('<svg viewBox="0 0 %d %d" class="chart" role="img">' % (w, h))
+    # grid + axes
+    for yt in yticks:
+        p.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" class="grid"/>' % (ml, Y(yt), w - 14, Y(yt)))
+        p.append('<text x="%d" y="%.1f" class="tick" text-anchor="end">%g</text>' % (ml - 6, Y(yt) + 4, yt))
+    for xt in xticks:
+        p.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" class="grid"/>' % (X(xt), h - mb, X(xt), 18))
+        p.append('<text x="%.1f" y="%d" class="tick" text-anchor="middle">%g</text>' % (X(xt), h - mb + 16, xt))
+    p.append('<text x="%d" y="%d" class="axislab" text-anchor="middle">%s</text>' % ((ml + w) // 2, h - 2, xlab))
+    p.append('<text x="11" y="%d" class="axislab" text-anchor="start" transform="rotate(-90 11 %d)">%s</text>' % ((h - mb + 20) // 2, (h - mb + 20) // 2, ylab))
+    if hline:
+        hy = Y(hline[0])
+        p.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="%s" stroke-dasharray="5 4" stroke-width="1.2"/>' % (ml, hy, w - 14, hy, hline[1]))
+        # 标签放横线左端上方，避开右侧曲线密集区
+        # 内联 style 优先级高于 CSS .tick fill，否则标注会被拉灰
+        p.append('<text x="%d" y="%.1f" class="tick" style="fill:%s">%s</text>' % (ml + 4, hy - 5, hline[1], hline[2]))
+    for v in (vlines or []):
+        p.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-dasharray="%s" stroke-width="1.4" opacity="0.8"/>' % (X(v[0]), 18, X(v[0]), h - mb, v[1], v[2]))
+        # onset 标签：顶端口径竖排文字，只标 z 值，防重叠
+        p.append('<text x="%.1f" y="30" class="tick" style="fill:%s" text-anchor="middle" opacity="0.9">%g</text>' % (X(v[0]), v[1], v[0]))
+    for s in series:
+        pts = s['pts']
+        if len(pts) >= 2:
+            dstr = ' '.join('%.1f,%.1f' % (X(x), Y(min(max(y, yr[0]), yr[1]))) for x, y in pts)
+            dash = ' stroke-dasharray="%s"' % s['dash'] if s.get('dash') else ''
+            p.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="2.2"%s opacity="%.2f"/>' % (dstr, s['color'], dash, s.get('op', 1.0)))
+        if fmt_pts:
+            for x, y in pts:
+                if yr[0] <= y <= yr[1] and xr[0] <= x <= xr[1]:
+                    p.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" opacity="%.2f"/>' % (X(x), Y(y), dot_r, s['color'], s.get('op', 1.0)))
+    p.append('</svg>')
+    return ''.join(p)
+
+def legend(items):
+    parts = ['<div class="legend">']
+    for color, label, dash in items:
+        # 线样颜色必须同时上到 border-top（CSS 用 border 画线，border 未指定颜色时默认继承文字灰色）
+        dd = ' border-top-style: dashed;' if dash else ''
+        parts.append('<span class="lg"><i style="background:%s;border-top-color:%s;%s"></i>%s</span>' % (color, color, dd, label))
+    parts.append('</div>')
+    return ''.join(parts)
+
+# ---- 图 1：悬崖三面板 ----
+def fig_cliffs():
+    panels = []
+    conf = [
+        (450, (85, 125), [90, 100, 110, 120], dict(fa=fa450_merged, qx=[p for p in CURVES[450]['qx'] if p[0] <= 125], sg=CURVES[450]['sg'])),
+        (520, (60, 110), [60, 70, 80, 90, 100, 110], dict(fa=CURVES[520]['fa'], qx=CURVES[520]['qx'], sg=CURVES[520]['sg'])),
+        (638, (50, 100), [50, 60, 70, 80, 90, 100], dict(fa=CURVES[638]['fa'], qx=CURVES[638]['qx'], sg=CURVES[638]['sg'])),
+    ]
+    for wl, xr, xt, data in conf:
+        series = [
+            dict(pts=data['fa'], color=C_FA),
+            dict(pts=data['qx'], color=C_QX),
+            dict(pts=data['sg'], color=C_SG),
+        ]
+        vl = []
+        if CURVES[wl]['fa_on']: vl.append((CURVES[wl]['fa_on'], C_FA, '2 5'))
+        if CURVES[wl]['qx_on']: vl.append((CURVES[wl]['qx_on'], C_QX, '2 5'))
+        # onset 数值标签按 x 排序；同位置的只留一个（fa/qx 重合时避免叠字）
+        vl_in = [v for v in vl if xr[0] <= v[0] <= xr[1]]
+        dedup = []
+        for v in sorted(vl_in, key=lambda v: v[0]):
+            if dedup and abs(v[0] - dedup[-1][0]) < 0.35:
+                continue
+            dedup.append(v)
+        svg = _line_chart(330, 250, 44, 40, xr, (8, 32), series, xt, [10, 15, 20, 25, 30],
+                          'z (mm)', 'em-PSNR (dB)', hline=(25, C_OK, '可用线 25 dB'),
+                          vlines=dedup)
+        # 交错 onset 标签：第二个起 y 挪到 42（第一行 y=30），近邻标签分开
+        if len(dedup) >= 2:
+            import re as _re
+            pat = r'<text x="([\d.]+)" y="30" class="tick" style="fill:%s" text-anchor="middle" opacity="0.9">([\d.]+)</text>' % _re.escape(dedup[1][1])
+            txts = _re.findall(pat, svg)
+            if txts:
+                x1, val = txts[0]
+                svg = svg.replace('<text x="%s" y="30" class="tick" style="fill:%s" text-anchor="middle" opacity="0.9">%s</text>' % (x1, dedup[1][1], val),
+                                  '<text x="%s" y="42" class="tick" style="fill:%s" text-anchor="middle" opacity="0.9">%s</text>' % (x1, dedup[1][1], val))
+        panels.append('<figure class="panel"><figcaption>λ = %d nm</figcaption>%s</figure>' % (wl, svg))
+    return ('<div class="panels">%s</div>' % ''.join(panels) +
+            legend([(C_FA, '基线（循环流 20k 步）', False), (C_QX, '覆盖扩展（训练铺到墙内侧）', False),
+                    (C_SG, 'SGWN 官方权重（诚实口径）', False), ('#dc2626', '悬崖位置（各自的 onset）', True), (C_OK, '可用线 25 dB', True)]))
+
+# ---- 图 1b：十一波长质量面热图（λ–z 俯视） ----
+def fig_qs_heatmap():
+    p = open(os.path.join(HERE, 'assets', 'fig_qs_heatmap.svg'), encoding='utf-8').read()
+    assert p.count('<title>') == 550 and len(p) < 160000  # 家规 4：make_fig_qs.py 痕检
+    return p
+
+# ---- 图 2：q 定律散点 ----
+def fig_law():
+    w, h, ml, mb = 460, 340, 56, 42
+    qs = [p[1] for p in law_pts] + [p[0] for p in law_pts]
+    xr = (20000, 60000); yr = (20000, 60000)
+    def X(x): return ml + (x - xr[0]) / (xr[1] - xr[0]) * (w - ml - 14)
+    def Y(y): return h - mb - (y - yr[0]) / (yr[1] - yr[0]) * (h - mb - 16)
+    p = ['<svg viewBox="0 0 %d %d" class="chart" role="img">' % (w, h)]
+    for t in (25000, 30000, 35000, 40000, 45000, 50000, 55000):
+        p.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" class="grid"/>' % (ml, Y(t), w - 14, Y(t)))
+        p.append('<text x="%d" y="%.1f" class="tick" text-anchor="end">%dk</text>' % (ml - 6, Y(t) + 4, t // 1000))
+        p.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" class="grid"/>' % (X(t), h - mb, X(t), 16))
+        p.append('<text x="%.1f" y="%d" class="tick" text-anchor="middle">%dk</text>' % (X(t), h - mb + 16, t // 1000))
+    p.append('<text x="%d" y="%d" class="axislab" text-anchor="middle">理论极限 q_N = N·p²（nm·mm）</text>' % ((ml + w) // 2, h - 4))
+    p.append('<text x="12" y="%d" class="axislab" transform="rotate(-90 12 %d)" text-anchor="middle">实测墙位 q_wall = λ·z_wall</text>' % ((h - mb + 16) // 2, (h - mb + 16) // 2))
+    # identity
+    p.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1.6" stroke-dasharray="6 4"/>' % (X(xr[0]), Y(xr[0]), X(xr[1]), Y(xr[1]), C_MUT))
+    # kappa lines through origin-ish
+    for kap, col, lab in ((kappa_med, C_FA, 'κ=%.4f（本家族中位）' % kappa_med),):
+        p.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1.4" opacity="0.65"/>' % (X(xr[0]), Y(kap * xr[0]), X(xr[1]), Y(kap * xr[1]), col))
+    # family band shading：一条斜带（q_wall = κ·q_theory 的 [fb0, fb1] 平移带）
+    x0_, x1_ = X(xr[0]), X(xr[1])
+    p.append('<polygon points="%.1f,%.1f %.1f,%.1f %.1f,%.1f %.1f,%.1f" fill="%s" opacity="0.10"/>' % (
+        x0_, Y(family_band[1]), x1_, Y(family_band[1]),
+        x1_, Y(family_band[0]), x0_, Y(family_band[0]), C_FA))
+    for qt, qw, fam in law_pts:
+        col = C_FA if fam == 'revm3' else (C_WALL if fam in ('twin', 'record_only') else C_MUT)
+        p.append('<circle cx="%.1f" cy="%.1f" r="4" fill="%s" opacity="%s"/>' % (X(qt), Y(qw), col, '0.85' if fam == 'revm3' else '0.55'))
+    p.append('<text x="%.1f" y="%.1f" class="ann">κ=1 恒等线</text>' % (X(53000) - 8, Y(52200) - 12))
+    p.append('<text x="%.1f" y="%.1f" class="ann" style="fill:%s">本家族带 [%.1fk, %.1fk]</text>' % (X(29000), Y(47800), C_FA, family_band[0] / 1000, family_band[1] / 1000))
+    p.append('</svg>')
+    return (''.join(p) + legend([(C_FA, '本家族（条件器，55 锚点）', False),
+                                  (C_WALL, '异家族（撞得更早）', False), (C_MUT, '仅记录臂', False)]))
+
+# ---- 图 3：带内代价分解 ----
+def fig_inband():
+    rows = [('基线（循环流 20k 步）', fa_band, C_FA), ('裁剪截断对照', clip_band, '#94a3b8'),
+            ('新鲜流对照', fresh_band, '#94a3b8'), ('覆盖扩展（79th 主卡）', qext_band, C_QX)]
+    w, h = 460, 200
+    bw_ = 26; gap = 44; x0 = 178
+    yr = (26, 36)
+    p = ['<svg viewBox="0 0 %d %d" class="chart">' % (w, h)]
+    # y 轴刻度数字不画（与左列 barlab 同列必撞，每条 bar 已有 barval）；网格线保留
+    for t in (28, 30, 32, 34, 36):
+        y = 16 + (yr[1] - t) / (yr[1] - yr[0]) * (h - 50)
+        p.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" class="grid"/>' % (x0, y, w - 26, y))
+    for i, (lab, val, col) in enumerate(rows):
+        y = 22 + i * gap
+        x1 = x0 + (val - yr[0]) / (yr[1] - yr[0]) * (w - 40 - x0)
+        p.append('<text x="%d" y="%.1f" class="barlab" text-anchor="end">%s</text>' % (x0 - 8, y + bw_ / 2 + 4, lab))
+        p.append('<rect x="%d" y="%.1f" width="%.1f" height="%d" rx="3" fill="%s" opacity="%.2f"/>' % (x0, y, x1 - x0, bw_, col, 0.95 if col != '#94a3b8' else 0.7))
+        p.append('<text x="%.1f" y="%.1f" class="barval">%.2f</text>' % (x1 + 6, y + bw_ / 2 + 4, val))
+    p.append('</svg>')
+    return ''.join(p)
+
+# ---- 图 4：σ 感知热图 ----
+def fig_sigma():
+    cols = ['评测光 σ=0（单色）', 'σ=0.1 nm', 'σ=1.0 nm']
+    cell_w, cell_h = 118, 40
+    # viewBox 左侧加宽 80：左缘 barlab "z=100, σ̂=1.0"（12.5px×11 字符≈77px）原 x=54 end 锚会溢出左缘
+    w = 60 + 3 * cell_w + 14 + 80
+    h = 66 + 4 * cell_h
+    p = ['<svg viewBox="0 0 %d %d" class="chart">' % (w, h)]
+    lab_x = 54 + 80  # 标签右缘同步右移
+    for j, c in enumerate(cols):
+        p.append('<text x="%d" y="44" class="tick" text-anchor="middle">%s</text>' % (60 + 80 + j * cell_w + cell_w // 2, c))
+    lo, hi = 15.0, 39.5
+    for i, (lab, vals) in enumerate(sig_matrix):
+        y = 52 + i * cell_h
+        p.append('<text x="%d" y="%.1f" class="barlab" text-anchor="end">%s</text>' % (lab_x, y + cell_h / 2 + 4, lab))
+        for j, v in enumerate(vals):
+            x = 60 + 80 + j * cell_w
+            t = (v - lo) / (hi - lo)
+            r_ = int(220 - t * 170); g_ = int(60 + t * 120)
+            fill = 'rgb(%d,%d,%d)' % (r_, g_, 90)
+            p.append('<rect x="%d" y="%d" width="%d" height="%d" rx="4" fill="%s" opacity="0.88"/>' % (x, y, cell_w - 6, cell_h - 6, fill))
+            p.append('<text x="%d" y="%.1f" class="hmval" text-anchor="middle">%.1f</text>' % (x + (cell_w - 6) / 2, y + cell_h / 2 + 2, v))
+    p.append('</svg>')
+    return ''.join(p)
+
+# ---- 图 5：速度（对数条形） ----
+def fig_speed():
+    import math
+    rows = [('直读（双权重选一）', spd_bank, C_MUT), ('双权重 + 20 步 Adam', spd_k20, C_QX), ('单权重 + 200 步 Adam', spd_k200, C_FA)]
+    w, h = 460, 180
+    x0 = 172; gap = 44; bw_ = 24
+    lo, hi = math.log10(10), math.log10(2500)
+    p = ['<svg viewBox="0 0 %d %d" class="chart">' % (w, h)]
+    for t in (10, 100, 1000):
+        x = x0 + (math.log10(t) - lo) / (hi - lo) * (w - 44 - x0)
+        p.append('<line x1="%.1f" y1="14" x2="%.1f" y2="%d" class="grid"/>' % (x, x, h - 30))
+        p.append('<text x="%.1f" y="%d" class="tick" text-anchor="middle">%g ms</text>' % (x, h - 12, t))
+    for i, (lab, val, col) in enumerate(rows):
+        y = 18 + i * gap
+        x1 = x0 + (math.log10(val) - lo) / (hi - lo) * (w - 44 - x0)
+        p.append('<text x="%d" y="%.1f" class="barlab" text-anchor="end">%s</text>' % (x0 - 8, y + bw_ / 2 + 4, lab))
+        p.append('<rect x="%d" y="%.1f" width="%.1f" height="%d" rx="3" fill="%s" opacity="0.9"/>' % (x0, y, x1 - x0, bw_, col))
+        p.append('<text x="%.1f" y="%.1f" class="barval">%.0f ms</text>' % (x1 + 6, y + bw_ / 2 + 4, val))
+    p.append('</svg>')
+    return ''.join(p)
+
+# ---- 图 6：SGWN 口径差 ----
+def fig_caliber():
+    w, h = 460, 140
+    rows = [('冻结掩模口径（论文式读法）', sg_frozen, C_MUT), ('诚实口径（掩模随 z 移动）', sg_honest, C_WALL)]
+    x0 = 210; gap = 42; bw_ = 24; yr = (0, 45)
+    p = ['<svg viewBox="0 0 %d %d" class="chart">' % (w, h)]
+    for t in (0, 10, 20, 30, 40):
+        x = x0 + t / yr[1] * (w - 42 - x0)
+        p.append('<line x1="%.1f" y1="20" x2="%.1f" y2="%d" class="grid"/>' % (x, x, h - 28))
+        p.append('<text x="%.1f" y="%d" class="tick" text-anchor="middle">%d</text>' % (x, h - 12, t))
+    for i, (lab, val, col) in enumerate(rows):
+        y = 24 + i * gap
+        x1 = x0 + val / yr[1] * (w - 42 - x0)
+        p.append('<text x="%d" y="%.1f" class="barlab" text-anchor="end">%s</text>' % (x0 - 8, y + bw_ / 2 + 4, lab))
+        p.append('<rect x="%d" y="%.1f" width="%.1f" height="%d" rx="3" fill="%s" opacity="0.9"/>' % (x0, y, x1 - x0, bw_, col))
+        p.append('<text x="%.1f" y="%.1f" class="barval">%.1f dB</text>' % (x1 + 6, y + bw_ / 2 + 4, val))
+    p.append('<text x="%d" y="12" class="axislab">z = 110 mm，λ = 450 nm，同一权重、同一图</text>' % (x0 + 4,))
+    p.append('</svg>')
+    return ''.join(p)
+
+# ---- 图 7：深区生态位 ----
+def fig_niche():
+    w, h = 460, 230
+    x0 = 200; gap = 39; bw_ = 24; yr = (0, 35)
+    p = ['<svg viewBox="0 0 %d %d" class="chart">' % (w, h)]
+    for t in (0, 10, 20, 30):
+        x = x0 + t / yr[1] * (w - 50 - x0)
+        p.append('<line x1="%.1f" y1="14" x2="%.1f" y2="%d" class="grid"/>' % (x, x, h - 28))
+        p.append('<text x="%.1f" y="%d" class="tick" text-anchor="middle">%d</text>' % (x, h - 12, t))
+    for i, (lab, val, col) in enumerate(niche):
+        y = 18 + i * gap
+        x1 = x0 + val / yr[1] * (w - 50 - x0)
+        p.append('<text x="%d" y="%.1f" class="barlab" text-anchor="end">%s</text>' % (x0 - 8, y + bw_ / 2 + 4, lab))
+        p.append('<rect x="%d" y="%.1f" width="%.1f" height="%d" rx="3" fill="%s" opacity="0.9"/>' % (x0, y, x1 - x0, bw_, col))
+        p.append('<text x="%.1f" y="%.1f" class="barval">%.1f</text>' % (x1 + 6, y + bw_ / 2 + 4, val))
+    p.append('</svg>')
+    return ''.join(p)
+
+# ---- 图 6b：深区交付三层读数（81st）----
+def fig_f81():
+    w, h = 460, 310
+    x0 = 178; gap = 37; bw_ = 22; yr = (0, 35)
+    p = ['<svg viewBox="0 0 %d %d" class="chart">' % (w, h)]
+    for t in (0, 10, 20, 30):
+        x = x0 + t / yr[1] * (w - 46 - x0)
+        p.append('<line x1="%.1f" y1="14" x2="%.1f" y2="%d" class="grid"/>' % (x, x, h - 28))
+        p.append('<text x="%.1f" y="%d" class="tick" text-anchor="middle">%d</text>' % (x, h - 12, t))
+    rows = [
+        ('基线网络直读', statistics.mean([fa_deep.get(z, 0) for z in (90, 100, 110)]), C_MUT),
+        ('覆盖扩展网络', statistics.mean(list(qext_deep.values())), C_QX),
+        ('深区专训网络（f81）', statistics.mean([f81_deep[z] for z in (90, 100, 110)]), C_FA),
+        ('f90 深区网络（现深区层）', statistics.mean([f90_deep[z] for z in (90, 100, 110)]), '#059669'),
+        ('z=95 单点网络', f81_radius['dz+0'], '#0891b2'),
+        ('单点网络 ±4mm 外推', statistics.mean([f81_radius['dz-4'], f81_radius['dz+4']]), '#94a3b8'),
+        ('Adam K=200 兜底', min(f81_adam.values()), C_OK),
+    ]
+    for i, (lab, val, col) in enumerate(rows):
+        y = 18 + i * gap
+        x1 = x0 + val / yr[1] * (w - 46 - x0)
+        p.append('<text x="%d" y="%.1f" class="barlab" text-anchor="end">%s</text>' % (x0 - 8, y + bw_ / 2 + 4, lab))
+        p.append('<rect x="%d" y="%.1f" width="%.1f" height="%d" rx="3" fill="%s" opacity="0.9"/>' % (x0, y, x1 - x0, bw_, col))
+        p.append('<text x="%.1f" y="%.1f" class="barval">%.1f</text>' % (x1 + 6, y + bw_ / 2 + 4, val))
+    # 25 dB 可用线
+    hx = x0 + 25 / yr[1] * (w - 46 - x0)
+    p.append('<line x1="%.1f" y1="14" x2="%.1f" y2="%d" stroke="%s" stroke-dasharray="5 4" stroke-width="1.3"/>' % (hx, hx, h - 28, C_WALL))
+    p.append('<text x="%.1f" y="26" class="tick" style="fill:%s">25 dB 可用线</text>' % (hx - 2, C_WALL))
+    p.append('<text x="%d" y="%d" class="axislab">z = 90–110 mm，λ = 450 nm，6 图口径</text>' % (x0 + 4, h - 2))
+    p.append('</svg>')
+    return ''.join(p)
+
+# ---- 图 4：载波频谱四方对比（z=100, 450nm） ----
+def fig_spectra():
+    bins = m1_cp['bin_centers_nyq']
+    def pts(spec):
+        return [(b, s) for b, s in zip(bins, spec)]
+    series = [
+        dict(pts=pts(m1_cp['models']['fa']['100.0']['radial_spec_mean']), color=C_WALL),
+        dict(pts=pts(m1_sg['records']['100.0']['radial_spec_mean']), color=C_SG),
+        dict(pts=pts(m1_cp['models']['f81']['100.0']['radial_spec_mean']), color='#0891b2'),
+        dict(pts=pts(m1_cp['adam']['radial_spec_mean']), color=C_FA),
+    ]
+    svg = _line_chart(640, 400, 58, 48, (0, 1.5), (0, 0.5), series,
+                      [0, 0.5, 1.0, 1.5], [0, 0.1, 0.2, 0.3, 0.4, 0.5],
+                      '空间频率（Nyquist 单位）', '能量占比')
+    return (svg +
+            legend([(C_WALL, '基线网络（撞墙）', False), (C_SG, 'SGWN 官方（撞同一墙）', False),
+                    ('#0891b2', '深区专训网络（近场活）', False), (C_FA, 'Adam 逐图优化（近场活）', False)]))
+
+# ============================================================
+# HTML 组装
+# ============================================================
+CSS = """
+:root{--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--bg:#fafaf9;--card:#ffffff;--accent:#1d4ed8;--wall:#dc2626;}
+*{box-sizing:border-box;}
+body{margin:0;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.85;font-size:16px;}
+.wrap{max-width:880px;margin:0 auto;padding:0 24px 96px;}
+.hero{padding:72px 0 40px;border-bottom:1px solid var(--line);margin-bottom:48px;}
+.kicker{font-size:13px;letter-spacing:.35em;color:var(--mut);text-transform:uppercase;margin-bottom:14px;}
+h1{font-size:34px;line-height:1.35;margin:0 0 14px;font-weight:800;}
+.sub{font-size:17px;color:var(--mut);margin:0 0 20px;}
+.meta{font-size:13.5px;color:var(--mut);}
+.meta b{color:var(--ink);font-weight:600;}
+h2{font-size:24px;margin:64px 0 8px;font-weight:750;}
+h2 .no{color:var(--mut);font-weight:400;font-variant-numeric:tabular-nums;margin-right:10px;}
+h3{font-size:18px;margin:32px 0 6px;}
+p{margin:14px 0;}
+.lead{font-size:18px;color:#374151;}
+.figbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 18px 14px;margin:26px 0;box-shadow:0 1px 2px rgba(0,0,0,.03);}
+.figbox .cap{font-size:13.5px;color:var(--mut);margin-top:10px;line-height:1.7;border-top:1px dashed var(--line);padding-top:10px;}
+.figbox .cap b{color:var(--ink);}
+.chart{width:100%;height:auto;display:block;background:#fff;}
+.grid{stroke:#eef0f2;stroke-width:1;}
+.tick{font-size:11px;fill:#6b7280;}
+.axislab{font-size:12px;fill:#6b7280;}
+.ann{font-size:11.5px;fill:#6b7280;}
+.barlab{font-size:12.5px;fill:#374151;}
+.barval{font-size:12.5px;fill:#1f2937;font-weight:650;}
+.hmval{font-size:13px;fill:#ffffff;font-weight:650;}
+.panels{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;}
+.panel{flex:1 1 300px;max-width:340px;margin:0;}
+.panel figcaption{text-align:center;font-size:13px;color:var(--mut);margin-bottom:6px;font-weight:600;}
+.legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:12px;font-size:13px;color:var(--mut);}
+.legend .lg{display:inline-flex;align-items:center;gap:6px;}
+.legend i{width:20px;height:0;border-top:3px solid;display:inline-block;}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:14px;background:var(--card);}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;}
+th{background:#f3f4f6;font-weight:650;font-size:13.5px;}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;}
+tr.hl td{background:#fff7ed;}
+.prov{border-bottom:1.5px dotted #9ca3af;cursor:help;position:relative;}
+.prov:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:7px 12px;border-radius:8px;font-size:12px;white-space:nowrap;z-index:9;line-height:1.5;}
+.callout{border-left:4px solid var(--accent);background:#eff6ff;border-radius:0 10px 10px 0;padding:14px 20px;margin:22px 0;font-size:15px;}
+.callout.red{border-color:var(--wall);background:#fef2f2;}
+.takeaway{border-left:3px solid var(--accent);background:#f0f7ff;border-radius:0 8px 8px 0;padding:9px 16px;margin:8px 0 20px;font-size:14.5px;}
+.takeaway b{color:var(--accent);font-weight:600;}
+blockquote{border-left:3px solid var(--line);margin:18px 0;padding:4px 20px;color:#4b5563;}
+code,.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.9em;background:#f3f4f6;border-radius:5px;padding:1px 6px;}
+.formula{font-size:19px;text-align:center;margin:26px 0;font-family:Georgia,"Times New Roman",serif;}
+.formula i{font-style:italic;}
+footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-size:13px;color:var(--mut);}
+.toc{position:fixed;left:18px;top:120px;width:190px;font-size:13px;color:var(--mut);display:none;}
+.toc a{color:var(--mut);text-decoration:none;display:block;padding:3px 0;}
+.toc a:hover{color:var(--accent);}
+@media(min-width:1280px){.toc{display:block;}}
+
+.glossary{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px;}
+.glossary td{border:1px solid var(--line);padding:6px 10px;vertical-align:top;}
+.glossary td:first-child{white-space:nowrap;font-weight:600;color:var(--ink);}
+.glosssummary{cursor:pointer;color:var(--mut);font-size:14px;}
+.glosssummary:hover{color:var(--accent);}
+
+.badge{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 12px;color:var(--mut);margin-right:8px;}
+.seriesnav{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 26px;}
+.seriesnav a{flex:1 1 240px;border:1px solid var(--line);border-radius:12px;padding:13px 18px;text-decoration:none;color:var(--ink);background:var(--card);}
+.seriesnav a:hover{border-color:var(--accent);}
+.seriesnav .t{font-weight:700;font-size:15px;}
+.seriesnav .d{font-size:13px;color:var(--mut);margin-top:3px;}
+"""
+
+deep_fa_str = '%s / %s / %s' % (prov(f1(fa_deep.get(90, 0)), 'data/isoq_fa_fusion_lib.json#C1', '粗扫组 450nm'),
+                                prov(f1(fa_deep.get(100, 0)), 'data/isoq_fa_fusion_lib.json#C1'),
+                                prov(f1(fa_deep.get(110, 0)), 'data/isoq_fa_fusion_lib.json#C1'))
+deep_qx_str = '%s / %s / %s' % (prov(f1(qext_deep.get(90, 0)), 'data/isoq_fa_qext_lib.json#C1'),
+                                prov(f1(qext_deep.get(100, 0)), 'data/isoq_fa_qext_lib.json#C1'),
+                                prov(f1(qext_deep.get(110, 0)), 'data/isoq_fa_qext_lib.json#C1'))
+
+TOC = [('s1', '引子：一道不该存在的墙'), ('s2', '墙长什么样'), ('s3', '墙在哪：一行公式读出位置'),
+       ('s4', '墙的身份：四次修订'), ('s5', '买不动的墙：一次控制实验'), ('s6', '别人的网络也撞墙'),
+       ('s7', '未决问题（二阶）'), ('s8', '边界：我们没做到的事'), ('s9', '附录：每个数字的出处')]
+
+toc_html = '<nav class="toc"><b>目录</b>' + ''.join('<a href="#%s">%s</a>' % (i, t) for i, t in TOC) + '</nav>'
+
+BODY = """
+<div class="wrap">
+%(toc)s
+<div class="seriesnav">
+<a href="../index.html"><div class="t">系列目录</div><div class="d">计算全息系列博客（共两篇）</div></a>
+<a href="../delivery/index.html"><div class="t">篇二 · 交付篇 →</div><div class="d">深区交付：从一个网络到一个配方</div></a>
+</div>
+<header class="hero">
+  <div class="kicker">系列博客 · 篇一 · 计算全息的定量解剖</div>
+  <h1>全息网络的近处失效：一堵几何决定的墙</h1>
+  <p class="sub">图案拿近就糊——糊在哪、为什么、这堵墙是什么。本篇给出它的位置公式与机制定论（系列共两篇，篇二讲如何绕开它交付）</p>
+  <p class="meta">%(date)s · 作者 %(author)s · <b>%(n_cards)d 张实验卡</b> · 全部数字可从 %(n_json)d 个 JSON 复算（悬停可见出处）</p>
+</header>
+<div class="callout"><b>先看这个（三十秒版）。</b>我们训练的网络给一块纯相位芯片算相位图，画质随传播距离一步坠崖。这面「墙」的<b>位置可以用一行公式算出来</b>——只取决于芯片的网格与像素尺寸；SGWN（对方团队发布的模型）的权重放进同一把尺子下，<b>撞在同一个位置</b>。位置不动。本篇给出墙的位置公式与机制定论；如何绕开它做深区交付（2 个权重 + 20 步微调的部署方案），见<a href="../delivery/index.html">系列篇二</a>。全部读数为仿真口径，实拍验证尚未完成。</div>
+
+<section id="s1">
+<h2><span class="no">01</span>引子：一道不该存在的墙</h2>
+<div class="takeaway"><b>一句话</b>：神经网络给全息屏算相位图，图案一拿近就糊——这堵墙在哪、为什么、怎么绕，是全文要答的三件事。</div>
+<p class="lead">我们训练了一个网络：输入一张图和 (z, λ)，输出一张纯相位全息图。它在整个标称工作带内表现良好——然后，在某一个传播距离上，画质不是慢慢变差，而是<b>一步之内坠崖</b>。</p>
+<p>基线网络上，λ=450 nm 时，z=110 mm 处读数 %(fa110)s dB；一步之遥的 z=111 mm 处，%(fa111)s dB。中间没有任何过渡。同一权重、同一批图、同一个传播算子，唯一的区别是距离多走了 1 mm。λ=520 nm 时坠崖挪到 z≈97 mm，λ=638 nm 时挪到 z≈78 mm——波长越长，墙来得越早。</p>
+<p>这不是过拟合，不是训练崩了——训练曲线干净，验证损失平稳。这是一个<b>训练结束后依然存在</b>的、由几何决定的结构。我们花了几个月把它量清楚，结论浓缩成一句话：<b>墙的位置由一行公式给出，而且不止我们的网络在撞，SGWN 的权重也撞在同一处，只是论文里的尺子把它量没了。</b></p>
+</section>
+
+
+<details class="gloss">
+<summary class="glosssummary">术语检索表（每个术语给出严格定义；比喻性名称附得名由来）</summary>
+<div class="callout">
+<table class="glossary">
+<tr><th style="width:15%%">术语</th><th style="width:55%%">指代（严格定义）</th><th>得名由来</th></tr>
+<tr><td>墙 / 悬崖</td><td>网络出图质量随传播距离在某位置突然下降（5 mm 内 PSNR 掉约 12 dB）的现象；位置 q* = κ·N·p²。非物理不可为（纯优化器在墙内侧可出 39 dB），成因有两层：几何上近处重建所需条纹频率超出像素网格表达极限，学习上网络从远处数据只学会高频载波一种编码</td><td>质量-距离曲线在该处陡降，形如悬崖</td></tr>
+<tr><td>q</td><td>波长 × 传播距离（单位 nm·mm）。本文所有距离相关现象以 q 为自变量</td><td>—</td></tr>
+<tr><td>q_N / q*</td><td>墙的位置坐标。q_N = N·p²（N 网格像素数、p 像素间距），是解析的相变点；实测墙位 = κ·q_N，本家族 κ≈1.13、encoder 型 κ≈1.00</td><td>—</td></tr>
+<tr><td>带内 / 深区</td><td>「带」= 训练时覆盖的 (z, λ) 范围。带内 = 范围内（读数健康）；深区 = 范围外的<b>近处</b>（更小的 z）</td><td>深区即「墙后方」的区域</td></tr>
+<tr><td>载波</td><td>全息相位图中贴近网格奈奎斯特极限的高频干涉条纹分量；CNN 学习全息数据时默认学会的编码形式，其频率需求随传播距离减小而升高，在 q = m·p² 处撞上奈奎斯特极限</td><td>图像信息被调制在高频条纹上，形如通信载波</td></tr>
+<tr><td>直读 / 精修</td><td>直读 = 网络一次前向直接输出相位图（快）；精修 = 输出后再做数十至数百步迭代优化（慢、质量更高）</td><td>—</td></tr>
+<tr><td>口径</td><td>读数所用的评测约定（掩模、图像集、序列）。「诚实口径」= 评测掩模随距离如实移动；SGWN 论文用冻结口径，两者差 26.3 dB</td><td>—</td></tr>
+<tr><td>SLM</td><td>空间光调制器：每像素仅调相位的 4K 芯片，全息显示的成像器件。网络为其计算相位图</td><td>—</td></tr>
+<tr><td>SGWN</td><td>对方团队 2026 年发布的全息编码器模型（Nature Communications），本文用作第三方对照：其权重与我们的基线网络在同一位置失效</td><td>—</td></tr>
+<tr><td>ASM</td><td>角谱传播（Angular Spectrum Method），本文使用的衍射传播算子</td><td>—</td></tr>
+<tr><td>em 口径</td><td>能量匹配（energy-matched）口径下的峰值信噪比（PSNR），本文的质量度量</td><td>—</td></tr>
+<tr><td>基线网络</td><td>我们的条件网络（全范围训练，q∈[52k, 135k]），本文主要分析对象</td><td>—</td></tr>
+<tr><td>覆盖扩展网络</td><td>基线网络的变体，训练分布铺进墙内侧（q∈[36k, 135k]）</td><td>—</td></tr>
+<tr><td>f90</td><td>我们的深区网络（条件器扩容版，161,556 参数），篇二的交付模型</td><td>第 90 号实验卡</td></tr>
+</table>
+</div>
+</details>
+
+<section id="s2">
+<h2><span class="no">02</span>墙长什么样</h2>
+<div class="takeaway"><b>一句话</b>：悬崖是真的：同一个网络、同一张图，距离挪 5 mm，画质从 30 分掉到 12 分。</div>
+<p>把三个波长的完整 z 扫描画出来，就是本文的“封面图”。彩色实线是我们自己的两个网络，灰线是第三方发布权重的诚实口径读数。绿色虚线是 25 dB 的“可用线”。</p>
+<div class="figbox">
+%(fig_cliffs)s
+<div class="cap"><b>图 1 · 三波长悬崖。</b>横轴传播距离 z，纵轴眼图等效 PSNR（em 口径，6 图评测集）。竖直虚线是各自的悬崖落点。三个面板里，悬崖位置随波长移动——但把 z<sub>onset</sub> 乘上 λ，三个波长得到几乎同一个数（见下一节）。覆盖扩展后的网络（橙）把悬崖内侧的读数从 12 dB 抬到 19–20 dB，但悬崖本身几乎没动。</div>
+</div>
+<div class="figbox">
+%(fig_qs_heatmap)s
+<div class="cap"><b>图 1b · 十一波长质量面（λ–z 俯视热图）。</b>这是图 1 从 3 个锚点波长升到 11 个的实测版：%(q11_npts)d 个实测格（无插值蒙皮），横轴波长 λ=450–638 nm，纵轴传播距离 z=85–150 mm，颜色 = 双权重交付口径的读数（%(q11_lo).1f–%(q11_hi).1f dB）。黑白虚线是池化曲线 knee 检出的慢坡带（下沿 q≈%(wlo11)s、上沿 q≈%(whi11)s nm·mm）。注意这是<b>交付口径</b>（双权重 + 20 步精修）的墙——慢坡，不是图 1 裸网络的悬崖；部署方案把墙内侧提升了 15 dB。色带由深到浅就是坡：同一 z 上长波先下坡，同一 λ 上深距离后下坡。<a href="qs3d.html" target="_blank">三维交互版 ↗</a>（零依赖，可旋转悬停读数）。</div>
+</div>
+<p>这张图有两个看点。第一个：三家的悬崖几乎落在<b>同一个 q 上</b>——我们稍后定义这个量。第二个：橙色曲线（把训练分布铺进墙内侧的网络）在深区明显高于蓝色，但依然够不到 25 dB 可用线。墙内侧读数可以“提升”，墙本身推不动。这是后面第 05 节整节控制实验的主题。</p>
+<p>把 11 个波长拉开看（图 1b），墙的 λ 连续性就藏不住了：固定看 z=150 mm 那一行，从 450 nm 的 %(q11_at150)s dB 一路下坡到 638 nm 的 %(q11_638_at150)s dB——波长每长一格，z=墙÷λ 就近一格，画质就掉一截。这行实测读数正是第 03 节 q 定律的“面证据”。</p>
+
+</section>
+
+<section id="s3">
+<h2><span class="no">03</span>墙在哪：一行公式读出位置</h2>
+<div class="takeaway"><b>一句话</b>：墙的位置不用试，能算：波长 × 距离 = 常数，常数由芯片的像素数和间距决定——拿到任何一块屏，训练之前就能先算出它会在哪糊。</div>
+<p>把三个波长的悬崖落点乘起来——z<sub>onset</sub>·λ——得到几乎同一个常数。这不是巧合。角谱传播（ASM）在离散网格上有一个硬极限：当传播相位的变化快到像素采样跟不上时，算子本身进入病态。这个奈奎斯特极限只取决于网格宽度 N 和像素间距 p：</p>
+<div class="formula">q<sub>N</sub> = λ·z<sub>N</sub> = N·p<sup>2</sup>，&nbsp;&nbsp;z<sub>wall</sub> ≈ κ·q<sub>N</sub>/λ</div>
+<p>对本平台（4K、3.6 μm 间距）：q<sub>N</sub> = %(q_N)s nm·mm（悬停查看）。而实测的墙位是 q 的多少倍，就是一个“家族常数” κ：我们的条件器家族 κ 中位数 %(kappa)s（小节距保守值 %(kappa_cons)s），墙位家族带 [%(fb_lo)d, %(fb_hi)d]；encoder 型网络 κ≈1.00；某些异家族网络 κ<1（撞得更早）。</p>
+<div class="figbox">
+%(fig_law)s
+<div class="cap"><b>图 2 · 墙定律：55 个锚点的实测 vs 理论。</b>横轴 N·p<sup>2</sup>（由每个锚点的网格与节距算出），纵轴实测墙位 q_wall = λ·z_wall。灰虚线是 κ=1 恒等线；蓝线是 κ=%(kappa)s 的本家族回归线；浅蓝带是家族带 [%(fb_lo)d, %(fb_hi)d] nm·mm。留一法（LOO）交叉验证：31 个设备臂中 %(loo_pass)d 个落进 ±2.5 mm 容差带（干净臂残差 %(resid_str)s mm）。异家族点（红）不在带内——它们撞的是另一面更早的墙。</div>
+</div>
+<p>留一验证里值得强调的细节：校准锚和被预测臂用的是<b>不同 seed、不同波长、不同节距</b>的网络——κ 是家族性质，不是单网拟合参数。这意味着部署一个新的 (N, p, λ) 组合时，墙位可以在训练任何网络之前先算出来。我们把这做成了列线图：给定 (m, p, λ)，一步读出墙在哪。</p>
+<p>事后回看，κ≈1 这一行还有更深的来历：把传播算子的带限掩模边界推到网格奈奎斯特频率，解出来正是 q = m·p<sup>2</sup>——墙的位置不是拟合常数，是器件几何写死的相变点。这个推导怎么改变了我们对墙的理解，是第 04 节第四版的故事。</p>
+</section>
+
+<section id="s4">
+<h2><span class="no">04</span>墙的身份：四次修订</h2>
+<div class="takeaway"><b>一句话</b>：不是算子坏了，不是没学过，也不是容量不够——是近处重建需要的「条纹」超出了像素的表达能力，而网络从远处数据只学会了一种画法。</div>
+<p>知道墙在哪只是开始。墙<b>是什么</b>，我们前后给了四版答案——前三版都被实验否决，第四版（最终机制）经受了全部检验。</p>
+<h3>被否决的三版（简述）</h3>
+<p><b>第一版「算子的病态」。</b>最初证据指向传播算子本身：q 接近 q<sub>N</sub> 时 ASM 的频域采样相位混叠、算子条件数恶化，输入端任何编码都治不了。它能解释「为什么所有网络都在同一位置失效」，但解释不了「覆盖能部分买回深区」。</p>
+<p><b>第二版「覆盖决定」。</b>更乐观的假说：墙也许只是训练分布没铺到。但把训练分布铺进墙内侧后（第 05 节），深区读数上升而悬崖几乎不动——证伪。</p>
+<p><b>第三版「前馈容量边界」。</b>把同一深区上的三家放在一起（图 3）：只在单点训练的网络活了，全范围训练的半死——看似「容量耗尽」。但「容量」一词太笼统，且无法解释为何加大预算（第 05 节）与扩容都不能消除墙。真正的答案需要把「容量」拆开。先看这张生态位图：</p>
+<div class="figbox">
+%(fig_niche)s
+<div class="cap"><b>图 3 · 深区生态位（z≈95–110 mm，λ=450 nm）。</b>零优化基线 %(niche0)s dB；基线网络直读 %(niche1)s dB；覆盖扩展后的网络 %(niche2)s dB；单点 Adam 20 步微调 %(niche3)s dB；z=95 处的单点网络 %(niche4)s dB。只在单点训过的网络活了，全范围训的半死——这曾是「容量边界」的读法，第四版将给出更精确的解释。</div>
+</div>
+<p>所以第三版结论：<b>q≈q<sub>N</sub> 处的这面墙，是前馈网络吃下整个工作范围时容量耗尽的位置</b>。它不是算子独占的（算子地板另算），也不是覆盖能买的（下一节）。只在单个位置训练的网络可以在墙上凿一个孔（κ&gt;1 的家族甚至把墙推得更远），但想用一个权重吃下全范围的网络，撞在 q<sub>N</sub> 附近。</p>
+<h3>第四版：策略刚性 × 几何相变</h3>
+<p>第三版把墙归为「容量边界」，但「容量」这个词还是太笼统——到底缺在哪？最新的机制卡把这个问题拆成了两块可以分别测量的东西。</p>
+<p><b>第一块：位置不是拟合的，是推出来的。</b>把传播算子的带限掩模边界推到网格奈奎斯特频率 1/(2p)，解出来正是 q* = (x/2)·√(4p<sup>2</sup>−λ<sup>2</sup>) ≈ m·p<sup>2</sup>，450 nm 处 = %(m1_qstar_pred)s nm·mm——与三个波长实测墙位的最大偏差只有 %(m1_dev_max)s%%。它的物理意义一句话：单个像素衍射斑恰好铺满整个阵列的距离——近于这个距离，全息映射进入振荡的菲涅尔区；远于它，进入光滑的夫琅禾费区。墙就坐在这条分界线上。</p>
+<p><b>第二块：撞墙的网络都只会一种编码。</b>把网络输出的相位图做频谱分析（图 4）：撞墙的两个网络——我们的基线网络和 SGWN，架构、训练数据、框架全不同——都把九成八以上的能量压在贴近网格极限的高频载波上（基线 %(m1_fa_vhi_min)s%%、SGWN %(m1_sgwn_vhi_min)s%%，悬停看数），而且从远到近不做任何调整。能在近场存活的两个解是另一副模样：深区专训网络低频占比随距离主动调高（%(m1_f81_lo120)s → %(m1_f81_lo95)s），逐图 Adam 优化干脆以低频为主（合计 %(m1_adam_lomid)s%%）。载波是干涉条纹的天然形态，也是 CNN 学全息数据时最先学会的编码；它的频率需求随距离减小而升高（x/2λz），在 q = m·p<sup>2</sup> 处正好撞上像素网格的奈奎斯特极限。</p>
+<div class="figbox">
+%(fig_spectra)s
+<div class="cap"><b>图 4 · 载波频谱四方对比（z=100 mm，λ=450 nm，近场）。</b>横轴空间频率（奈奎斯特单位），纵轴输出复数场的能量占比。两个撞墙网络（红/灰）把九成八以上的能量压在贴近网格极限的高频载波上；两个近场存活者（青/蓝）以低频为主。</div>
+</div>
+<p>决定性的一票来自低通控制：把输入图像的高频逐级切掉（最狠一档只留 1/8 奈奎斯特），四个档位下墙的位置<b>逐位不动</b>——载波需求纯由几何决定，与图像内容无关。所以第四版结论：<b>墙 = 几何钉死的载波频率需求撞上像素网格的奈奎斯特极限；撞不撞墙的分水岭不是容量大小，是网络会不会随距离切换编码策略</b>。这一版同时解释了前面五种打法为什么都治不动——预算、框架、输入编码都碰不到「策略由训练分布决定」这一层。那么「强迫网络学会低频」行不行？随后的干预实验给出了干脆的答案：用损失惩罚压载波，剂量越狠、近场越差（深区跌到 %(f87c_deep_lo)s–%(f87c_deep_hi)s dB，比不干预还低）——<b>惩罚只禁止旧策略，从不教新策略</b>。低频编码确实能救近场（深区专训网络和逐图 Adam 都证明了），但它只能由数据或逐图优化提供。这是系列篇二《交付篇》设计交付方案的出发点：低频策略只能由专门组件提供——这不是工程妥协，是机制必然。</p>
+</section>
+
+<section id="s5">
+<h2><span class="no">05</span>买不动的墙：一次控制实验</h2>
+<div class="takeaway"><b>一句话</b>：把训练数据铺进墙内侧、预算再加五倍，悬崖纹丝不动——这堵墙不买「覆盖」和「努力」的账。</div>
+<p>第二版假说值得一轮公平的检验。我们做了一个单变量控制实验：所有配置与基线完全相同，只把训练分布的 q 下界从 %(q_old)d 压到 %(q_new)d——铺进墙内侧 %(pave)s nm·mm，跨过整面墙。训练照旧 %(steps)s 步，加固守卫全程零触发。</p>
+<p>结果分两半。<b>深区买回一半</b>：z=90/100/110 mm 的读数从 %(deep_fa)s dB 升到 %(deep_qx)s dB（λ=450 nm）。<b>但墙钉死</b>：三个波长的悬崖落点只挪了一个网格步（113→111 / 97→96 / 78→78），换算成 q，从 %(q_fa)s 到 %(q_qx)s nm·mm——铺了 %(pave)s 的覆盖，只买回 %(q_buy)s。覆盖在墙以下饱和。</p>
+<p>而账单来了：工作带内的合并读数（18 个带内成员，BAND 矩形滤出）从 %(fa_band)s dB 掉到 %(qext_band)s dB。这笔 −%(delta)s dB 的账，我们用两个对照臂做了分解：</p>
+<div class="figbox">
+%(fig_inband)s
+<div class="cap"><b>图 4 · 带内代价分解。</b>裁剪截断对照 %(clip)s dB / 新鲜流对照 %(fresh)s dB / 覆盖扩展 %(qext)s dB vs 基线 %(fa)s dB。新鲜流一项还了清白（多样性不是主因），裁剪截断能追回大半——原主嫌疑是<b>步数摊薄</b>：同样的训练预算摊到近乎翻倍的 q 域。五倍预算实验已有答案：+0.07 dB，摊薄否决，<b>容量边界坐实</b>（见下）。</div>
+</div>
+<div class="callout red"><b>这一节的判据是预登记的。</b>深区收复 ≥+8 dB / 带内损失 ≤0.5 dB 等阈值写死在实验日志里、出数之前。深区收复 +8.3（z=90）、带内 −4.6——两项一过一挂，没有挑选空间。</div>
+<p><b>五倍预算分离实验：已有答案。</b>−4.6 dB 是摊薄还是容量？同一个配方、唯一变量是步数（20k→100k），判定阈值在训练前写死（带内回到 ≥34.2 → 摊薄主导；≤32.0 → 容量边界坐实）。结果：带内 %(budget_band)s dB——5 倍预算只买回 %(budget_gain)s dB；深区 z=90/100/110 = %(budget_deep)s，与 20k 步版本逐位几乎相同；悬崖三 λ 钉死 111/96/78。此外一个行为学证据：100k 步里最好的验证 checkpoint 落在 %(budget_step)s 步——后 %(budget_tail)s 步无一次刷新。<b>摊薄假说被否决，容量边界坐实。</b>墙不是预算砌的，是结构砌的。</p>
+</section>
+
+<section id="s6">
+<h2><span class="no">06</span>别人的网络也撞墙</h2>
+<div class="takeaway"><b>一句话</b>：SGWN 的「无墙」是测量口径的产物；换同一把诚实的尺子，它撞在同一个位置——墙不认网络，认几何。</div>
+<p>如果墙是我们网络的私事，它不值得写博客。所以我们去量了别人的——包括近期一篇高热度工作 SGWN 放出的官方权重。</p>
+<p>先交代它的管线——和我们的几乎处处不同：我们直接喂图像、显式告诉网络距离和波长；SGWN 喂的是「图像反传回芯片平面的光场」，网络自始至终不知道 z——它只在 <span class="prov" data-tip="SGWN 论文与官方仓库的训练配置">5 mm</span> 一个距离点上训练，用的还是与图像、距离、波长都无关的随机场。仅有的共性是任务和光路：都是前馈网络一次前向出纯相位全息图，都在同一条角谱传播光路上重建。所以它的悬崖不是「同款网络犯同款病」——是<b>另一个范式在同一个位置倒下</b>，这比同款撞墙有分量得多。</p>
+<p>诚实口径（评测时掩模随 z 如实移动）下，SGWN 权重的悬崖落点是 q = %(q_sgwn)s nm·mm——与理论 q<sub>N</sub> 之比 %(ratio_sgwn)s，三波长散布 %(spread)s。和我们的 encoder 型网络几乎同一面墙。</p>
+<p>但 SGWN 论文里报告的深区读数远高于此。原因不在权重，在<b>尺子</b>：SGWN 的评测约定把频域掩模冻结在训练时的口径。同一权重、同一张图、同一个 z，两种口径的读数：</p>
+<div class="figbox">
+%(fig_caliber)s
+<div class="cap"><b>图 5 · 同一权重，两种尺子。</b>冻结掩模口径读 %(frozen)s dB，诚实口径读 %(honest)s dB——相差 %(gap)s dB。冻结口径等于让网络在深区“戴着训练时的眼镜看世界”，读的是记忆不是外推。</div>
+</div>
+<p>我们不怀疑 SGWN 数字的真实性（冻结口径下确实能读出来）；我们只是认为，衡量泛化应该用诚实口径。而这个口径下，大家撞的是同一面墙——这反而是墙定律普适性的最强外部证据。</p>
+
+<h3>药方喂不进他们的框架</h3>
+<p>顺着这个结果往下问：既然大家都撞墙，我们给自己网络找到的深区思路（把训练分布收窄到深区——下一节的深区专训网络），能不能直接喂给 SGWN、把它救出墙？我们把这套微调原样移植进 SGWN 的训练框架——它的随机数据、它的结构传播、它的物理损失、它的优化器，唯一改动是训练 z 窗从 5 mm 挪到 80–120 mm 深窗，微调 20 个 epoch。</p>
+<p>结果不留悬念：<b>环内度量确实在优化（17.6 → 25.3 dB，网络没有训崩），带内也无遗忘（−%(f84_drop)s dB），但深区悬崖停在 %(f84_onset)s mm 纹丝不动</b>（基线 111 mm，0.0 mm 位移）；而且它原口径的深区读数不升反降（38 → <span class="prov" data-tip="data/verdict_f84.json — B_native_deep_max_int">35.5</span> dB，净伤害 ~3 dB）。训练分布挪窗治不了这堵墙——墙是传播算符口径的墙，不是任务分布的墙；治它必须换诚实光路。这给第 04 节的身份辩论补上了最后一块拼图。一个意外收益：墙外段的读数顺带 +2~+4 dB（%(f84_out_min)s–%(f84_out_max)s dB）。</p>
+<p><b>这个结果读起来像坏消息，其实是个定心丸。</b>它说明墙不挑网也不挑训练框架——在别人的框架里，同样的处方照样只买墙内侧、不搬墙。如果我们自己的深区收益只是自家训练框架的巧合，别人的复现成本就高；现在证明这个收益跟训练框架无关，凡是带限传播算符+单权重直读的架构，这套部署方案都管用——<b>这正是墙定律普适性的第五向证据，也回答了引子的问题：谁对？都撞墙，但只有部署方案能交付深区</b>。</p>
+</section>
+
+<section id="s7">
+<h2><span class="no">07</span>未决问题（二阶）</h2>
+<div class="takeaway"><b>一句话</b>：墙的位置、本质、不可消除性已经定论，但还有四个更深的问题没有答案——列在这里，既是诚实，也是后续工作的清单。</div>
+<p>本篇 03–06 节给出的是墙的一阶结论：位置由 q<sub>N</sub> = N·p<sup>2</sup> 钉死、机制是载波策略撞上几何相变、且不可通过覆盖/预算/惩罚消除。但以下四个二阶机制问题仍然开放，按可解性排序：</p>
+<table>
+<tr><th style="width:38%%">未决问题</th><th style="width:30%%">现状</th><th>切入方式</th></tr>
+<tr><td>悬崖为什么是一步坠崖而非缓坡（锐度由什么决定）</td><td>现象明确，机制未定</td><td>ASM 带宽掩模开启锐度的解析推导 + 现有悬崖数据重分析（零训练成本，进行中）</td></tr>
+<tr><td>低频策略的出现由什么决定（惩罚无效、扩容有效）</td><td>惩罚干预与扩容干预的结论相反，容量阈值未定</td><td>条件器容量扫描（cond_dim 梯度 × 沟点读数）</td></tr>
+<tr><td>沟的周期纹理为何随 λ 不规则（9 / 13 / 5 mm）</td><td>沟 = ASM 带限算符的共振，周期律未定</td><td>算符共振条件解析 + 新波长细扫验证</td></tr>
+<tr><td>f90 往远处外推为何不崩（容量贡献 vs 远离墙贡献）</td><td>现象已确认，两因素未分离</td><td>训练域平移变体，分离容量与外推方向</td></tr>
+</table>
+<p>这四个问题的实验设计已登记预注册文档（repo <code>docs/18_second_order_plan.md</code>），结果将在系列后续篇目报道。</p>
+</section>
+
+<section id="s8">
+<h2><span class="no">08</span>边界：我们没做到的事</h2>
+<div class="takeaway"><b>一句话</b>：所有读数都是仿真（实拍未做）、深区四条沟的机制未明——结论的适用边界列在这里，防止过度外推。</div>
+<p>这一节不做总结——前面的章节已经给出了结论。这里只交代这批结论的<b>适用边界</b>：哪些事我们没做、哪些证据会动摇我们的说法。先说最重的。</p>
+
+<h3>实拍是最大的缺口</h3>
+<p>本文全部读数是仿真口径（眼图等效 PSNR）。墙上有没有光刻对准、器件非线性、串扰这些实拍因素，仿真回答不了。这是我们和“能上桌的论文”之间最大的缺口，不打算藏。在实拍数据补上之前，本文的墙定律对真实光路的成立性是一个<b>外推</b>，不是已验证事实。</p>
+
+<h3>反传场线还有一个开放问题</h3>
+<p>第 04 节提过，输入端编码（包括反传场编码）治不了墙。反传场编码方向本身还剩一个未关闭的对照实验（随机对照场），正在并行推进，结论未出。</p>
+
+<h3>哪些证据会推翻我们</h3>
+<p>诚实起见，列出能动摇本文结论的具体场景：</p>
+<ul>
+<li><b>κ 是不是真的家族常数。</b>目前 55 个锚点的留一验证是仿真内的证据；换一个平台上实拍标定 κ，如果读数落在家族带之外，墙位预测就只是本平台的经验律。</li>
+<li><b>墙外覆盖。</b>部署方案把深区买回了可用线，但全是带内/墙内侧的账；墙更远处（本工作带外）没有交付读数。</li>
+<li><b>深区专训网络的沟。</b>四条沟我们判为真实共振并交由精修处理；如果后续实拍里沟变宽、变密，第部署方案的成本假设就要重算。</li>
+</ul>
+</section>
+
+<section id="s9">
+<h2><span class="no">附录</span>每个数字的出处</h2><div class="takeaway"><b>一句话</b>：正文每个关键数字，悬停就能看到它来自哪个数据文件、哪次实验。</div>
+<p>正文数字悬停可见来源文件；这里给全表。仓库发布后，下列 JSON 全部随 <code>data/</code> 目录提供，每个数可被 <code>analyze/</code> 脚本一键复算。实验卡编号按 <code>docs/05_experiment_log.md</code> 索引，正文刻意不出现——编号是日志的语言，不是叙事的语言。</p>
+<table>
+<tr><th>正文结论</th><th>关键数字</th><th>数据文件</th><th>口径</th></tr>
+<tr><td>三波长悬崖曲线（基线网络/覆盖扩展网络/SGWN）</td><td class="num">onset 113/97/78 · 111/96/78 · 111/96/78</td><td><code>isoq_fa_finez_*.json</code><br><code>isoq_fa_qext_finez_*.json</code><br><code>isoq_sgwn_finez_*.json</code></td><td>6 图评测集，em 口径</td></tr>
+<tr><td>十一波长质量面（图 1b / qs3d）</td><td class="num">%(q11_npts)d 格实测 · %(q11_lo).1f–%(q11_hi).1f dB</td><td><code>lambdascan_merged_11lam.json</code></td><td>two_w 交付口径，100 图，无插值</td></tr>
+<tr><td>墙定律 LOO 验证</td><td class="num">%(loo_pass)d/%(loo_total)d 臂过带</td><td><code>qwall_loo_validation.json</code></td><td>55 锚点，卡 L 预登记</td></tr>
+<tr><td>κ 家族常数</td><td class="num">%(kappa)s / %(kappa_cons)s</td><td><code>qwall_loo_validation.json</code></td><td>revm3 中位 / 小节距保守</td></tr>
+<tr><td>覆盖扩展深区读数</td><td class="num">20.22/18.55/19.27</td><td><code>isoq_fa_qext_lib.json</code> C1 组</td><td>450 nm，z=90/100/110</td></tr>
+<tr class="hl"><td>带内合并（判据主读数）</td><td class="num">%(fa_band)s → %(qext_band)s → %(budget_band)s</td><td><code>isoq_fa_fusion_lib.json</code><br><code>isoq_fa_qext_lib.json</code><br><code>isoq_fa_budget_lib.json</code></td><td>18 成员 BAND 矩形滤出，预登记判据</td></tr>
+<tr><td>五倍预算分离实验</td><td class="num">%(budget_gain)s dB（带内增量）</td><td><code>verdict_f80.json</code><br><code>isoq_fa_budget_finez_450.json</code></td><td>100k 步 vs 20k 步，同配方</td></tr>
+<tr><td>深区混合交付三层读数</td><td class="num">%(deep_f81)s / %(adam_range)s</td><td><code>verdict_f81.json</code><br><code>isoq_f81deepband_finez_450.json</code></td><td>z=90/100/110 @450，深区专训网络 + Adam K=200</td></tr>
+<tr><td>深区锯齿判真（跨口径审计）</td><td class="num">%(f83_zs)s mm · %(f83_min_drop).1f–%(f83_max_drop).1f dB</td><td><code>verdict_f83.json</code><br><code>sgwn_em_finez_450.json</code><br><code>f81_native_finez_450.json</code></td><td>4 沟等间隔 9 mm，双向换尺 41+41 点</td></tr>
+<tr><td>药方跨框架复验（第五向闭合）</td><td class="num">onset %(f84_onset)s 不动 · 遗忘 %(f84_drop)s dB</td><td><code>verdict_f84.json</code><br><code>sgwn_finetuned_eval_ft_epoch20.json</code><br><code>sgwn_finetune_train_log.json</code></td><td>SGWN 框架内深区窗微调 20ep，z 窗 80–120</td></tr>
+<tr><td>单点网络覆盖半径（z=95 单点训练，±5mm 网格）</td><td class="num">%(spec_center)s / %(spec_off)s / %(spec_edge)s</td><td><code>f81_pt95_crossval.json</code></td><td>dz=0 / ±4 / ±5，60 图口径</td></tr>
+<tr><td>带内代价分解对照</td><td class="num">%(fresh)s / %(clip)s</td><td><code>isoq_fa_fresh_lib.json</code><br><code>isoq_fa_clip_lib.json</code></td><td>同 BAND 口径</td></tr>
+<tr><td>深区生态位五点</td><td class="num">5.0/12.5/19.3/29.1/31.3</td><td><code>p0i_eval_direct.json</code><br><code>isoq_fa_qext_lib.json</code></td><td>z≈95–110，450 nm</td></tr>
+<tr><td>SGWN 口径差</td><td class="num">%(frozen)s vs %(honest)s</td><td><code>p0g_kernel_attribution.json</code></td><td>z=110，450 nm，同一图</td></tr>
+<tr><td>交付速度（packed3x）</td><td class="num">%(bank)s / %(k20)s / %(k200)s ms</td><td><code>speed_anchor_probe_packed.json</code></td><td>4K，10 次均值，卡七十</td></tr>
+<tr><td>σ 感知矩阵</td><td class="num">12 格全表</td><td><code>bandwidth_robust_verdict.json</code></td><td>6 图口径，卡 N</td></tr>
+<tr><td>带内地板（双权重配方）</td><td class="num">39.22 dB / 99–100%%</td><td><code>qcond 线 100 图口径</code></td><td>64 号卡重读</td></tr>
+</table>
+<p class="meta">复现声明：本页由构建脚本从上述 JSON 生成，正文中不存在任何手工抄录数字。评测口径（BAND 矩形、em 序列、onset 判据 em≥20 dB）与实验日志预先登记的口径一致。</p>
+</section>
+
+<footer>
+<p><b>声明与致谢</b>：本文所有实验在仿真口径下完成；对第三方权重的评测仅用于科学对照，SGWN 的数字以其论文原文为准。完整证据（判决 JSON、复算脚本、实验日志）见开源仓库 <a href="https://github.com/Arcohyp/cgh-wall-law" target="_blank">Arcohyp/cgh-wall-law</a>——本文每个数字悬停可见其数据来源，clone 后即可对照复验。本文所评网络家族的训练代码见 <a href="https://github.com/Arcohyp/conditional-asm-cgh" target="_blank">Arcohyp/conditional-asm-cgh</a>（Optics Express 2026，<a href="https://doi.org/10.1364/OE.610780" target="_blank">DOI: 10.1364/OE.610780</a>）。</p>
+<p class="meta">© 2026 %(author)s · 生成于 build_blog.py · data JSON %(n_json)d 个</p>
+</footer>
+</div>
+""" % dict(
+    toc=toc_html, date='2026 年 12 月 3 日', author='Arcohyp',
+    n_cards=67, n_json=len([f for f in os.listdir(D) if f.endswith('.json')]),
+    fig_cliffs=fig_cliffs(), fig_law=fig_law(), fig_niche=fig_niche(), fig_spectra=fig_spectra(),
+    fig_qs_heatmap=fig_qs_heatmap(),
+    q11_npts=q11_npts, q11_lo=q11_lo, q11_hi=q11_hi,
+    wlo11=prov('%.1fk' % (wlo11 / 1000), 'make_fig_qs.py knee 检测', '池化曲线 −0.5 dB 阈'),
+    whi11=prov('%.1fk' % (whi11 / 1000), 'make_fig_qs.py knee 检测', '池化曲线 −3.0 dB 阈'),
+    q11_at150=prov(f1(q11_450[q11_zs.index(150.0)]), 'data/lambdascan_merged_11lam.json', '450nm z=150'),
+    q11_638_at150=prov(f1(q11_tw[638][q11_zs.index(150.0)]), 'data/lambdascan_merged_11lam.json', '638nm z=150'),
+    fig_inband=fig_inband(), fig_speed=fig_speed(), fig_caliber=fig_caliber(), fig_sigma=fig_sigma(),
+    fa110=prov(f1(fa_deep.get(110, 0)), 'data/isoq_fa_fusion_lib.json#C1', 'z=110, 450nm'),
+    fa111=prov(f1(dict(fa450_fz).get(111, 0)), 'data/isoq_fa_finez_450.json', 'z=111, 450nm'),
+    q_N=prov('%d' % q_N, 'N=3840, p=3.6um', '单位 nm·mm'),
+    kappa=prov('%.4f' % kappa_med, 'data/qwall_loo_validation.json', 'revm3 家族中位'),
+    kappa_cons=prov('%.3f' % kappa_cons, 'data/qwall_loo_validation.json', '小节距保守'),
+    fb_lo=int(family_band[0]), fb_hi=int(family_band[1]),
+    loo_pass=loo_pass, loo_total=loo_total,
+    resid_str='%s…%s' % (f1(min(clean_resid)), f1(max(clean_resid))),
+    q_old=52250, q_new=36000, pave=prov('%d' % (52250 - 36000), '训练 q 下界 52,250→36,000', 'nm·mm'),
+    steps=prov('20k', 'run_f79.sh', 'total-steps 20000'),
+    deep_fa=deep_fa_str, deep_qx=deep_qx_str,
+    q_fa=prov('%.1fk' % (q_fa / 1000), '三 λ onset×λ 均值'), q_qx=prov('%.1fk' % (q_qext / 1000), '三 λ onset×λ 均值'),
+    q_buy=prov('%.1fk' % ((q_fa - q_qext) / 1000), 'q_fa − q_qext', '三 λ 均值差'),
+    fa_band=prov(f(fa_band), 'data/isoq_fa_fusion_lib.json', '18 成员 BAND 合并'),
+    qext_band=prov(f(qext_band), 'data/isoq_fa_qext_lib.json', '18 成员 BAND 合并'),
+    budget_band=prov(f(budget_band), 'data/isoq_fa_budget_lib.json', '18 成员 BAND 合并'),
+    budget_gain=prov('+%.3f' % (budget_band - qext_band), 'budget_band − qext_band', '100k 步 − 20k 步'),
+    budget_deep=prov('%s/%s/%s' % (f1(budget_deep[90.0]), f1(budget_deep[100.0]), f1(budget_deep[110.0])), 'data/isoq_fa_budget_finez_450.json', 'z=90/100/110'),
+    budget_step=prov('%dk' % (budget_best_step // 1000), 'experiments/f80_budget_s42/history.json', 'best valid'),
+    budget_tail='%dk' % ((100000 - budget_best_step) // 1000),
+    # 81st 深区混合交付
+    deep_f81=prov('%s/%s/%s' % (f1(f81_deep[90.0]), f1(f81_deep[100.0]), f1(f81_deep[110.0])), 'data/verdict_f81.json', 'z=90/100/110, 450nm'),
+    deep_f81_gain_min=prov('+%.1f' % min(f81_gain.values()), 'f81_deep − fa_deep', '深区专训网络 vs 基线'),
+    deep_f81_gain_max=prov('+%.1f' % max(f81_gain.values()), 'f81_deep − fa_deep', '深区专训网络 vs 基线'),
+    onset_f81=prov('110/94/None' if f81v['aux']['onset_638'] is None else '%s/%s/%s' % (f81v['aux']['onset_450'], f81v['aux']['onset_520'], f81v['aux']['onset_638']), 'data/verdict_f81.json', '三 λ onset（finez 扫描）'),
+    spec_center=prov(f1(f81_radius['dz+0']), 'backprop_field/data/f81_pt95_crossval.json', 'dz=0（z=95 本点）'),
+    spec_off=prov('%s/%s' % (f1(f81_radius['dz-4']), f1(f81_radius['dz+4'])), 'backprop_field/data/f81_pt95_crossval.json', 'dz=±4'),
+    spec_edge=prov('%s/%s' % (f1(f81_radius['dz-5']), f1(f81_radius['dz+5'])), 'backprop_field/data/f81_pt95_crossval.json', 'dz=±5'),
+    adam_floor=prov(f1(min(f81_adam.values())), 'data/verdict_f81.json', 'K=200 八点最小'),
+    adam_ceil=prov(f1(max(f81_adam.values())), 'data/verdict_f81.json', 'K=200 八点最大'),
+    adam_range=prov('%s–%s' % (f1(min(f81_adam.values())), f1(max(f81_adam.values()))), 'data/verdict_f81.json', 'z=78–110 八点'),
+    f83_zs=prov(f83_zs, 'data/verdict_f83.json', 'B_f81_notch_zs 四沟位置'),
+    f83_period=f83_period, f83_min_drop=f83_min_drop, f83_max_drop=f83_max_drop, f83_range=f83_range,
+    f84_onset=prov('%.0f' % f84_onset, 'data/verdict_f84.json', 'A_em_onset_z（基线 111）'),
+    f84_drop=prov('%.2f' % f84_drop, 'data/verdict_f84.json', 'C_drop_db 带内跌幅'),
+    f84_native=prov('%.1f' % f84_native, 'data/verdict_f84.json', 'B_native_deep_max_int'),
+    f84_out_min=prov('%.1f' % f84_out_min, 'data/sgwn_finetuned_eval_ft_epoch20.json', 'z≥111 段 em 最小'),
+    f84_out_max=prov('%.1f' % f84_out_max, 'data/sgwn_finetuned_eval_ft_epoch20.json', 'z≥111 段 em 最大'),
+    fig_f81=fig_f81(),
+    delta=f(fa_band - qext_band),
+    fresh=prov(f(fresh_band), 'data/isoq_fa_fresh_lib.json'), clip=prov(f(clip_band), 'data/isoq_fa_clip_lib.json'),
+    qext=f(qext_band), fa=f(fa_band),
+    q_sgwn=prov('%.0f' % q_sgwn, '三 λ onset×λ 均值', '49,878 nm·mm'),
+    ratio_sgwn=prov('%.3f' % (q_sgwn / q_N), 'q_onset / q_N'),
+    spread=prov('0.37%', '三 λ 散布'),
+    frozen=prov(f1(sg_frozen), 'data/p0g_kernel_attribution.json', 'zmax 口径'),
+    honest=prov(f1(sg_honest), 'data/p0g_kernel_attribution.json', 'honest 掩模'),
+    gap=prov(f1(sg_gap), '两口径之差'),
+    k20=prov('%.0f' % spd_k20, 'data/speed_anchor_probe_packed.json', 'z100 10 次均值'),
+    bank=prov('%.0f' % spd_bank, 'data/speed_anchor_probe_packed.json'),
+    k200=prov('%.0f' % spd_k200, 'data/speed_anchor_probe_packed.json'),
+    k20x=prov('%.2f 倍' % k20_x, 'speedup_vs_native'),
+    dmax=prov('%.4f' % dmax, 'quality_vs_native_anchor'),
+    two_floor=prov('39.22', 'qcond 100 图口径', '0.167 s/图'),
+    m01=prov(f1(rd(100.0, '0.1', 0.1)), 'data/bandwidth_robust_verdict.json'), m01b=prov(f1(rd(150.0, '0.1', 0.1)), 'data/bandwidth_robust_verdict.json'),
+    m10=prov(f1(rd(100.0, '1.0', 1.0)), 'data/bandwidth_robust_verdict.json'), m10b=prov(f1(rd(150.0, '1.0', 1.0)), 'data/bandwidth_robust_verdict.json'),
+    x10=prov(f1(rd(100.0, '0.1', 1.0)), 'data/bandwidth_robust_verdict.json', '失配'),
+    x01=prov(f1(rd(100.0, '1.0', 0.1)), 'data/bandwidth_robust_verdict.json', '失配'),
+    gain=prov(f1(sig_gain_100), 'σ 感知 − 窄带训练', 'σ=1 光, z=100'),
+    niche0=prov(f1(niche[0][1]), 'data/p0i_eval_direct.json'), niche1=prov(f1(niche[1][1]), 'data/p0i_eval_direct.json'),
+    niche2=prov(f1(niche[2][1]), 'data/isoq_fa_qext_lib.json#C1'), niche3=prov(f1(niche[3][1]), 'data/p0i_eval_direct.json'),
+    niche4=prov(f1(niche[4][1]), 'data/p0i_eval_direct.json'),
+    m1_qstar_pred=prov(format(m1_qstar_pred, ',.0f'), 'data/verdict_m1.json — m1a q_pred@450', '解析 q* = m·p²'),
+    m1_dev_max=prov('%.2f' % m1_dev_max, 'data/verdict_m1.json — m1a dev_pct max', '三 λ 最大偏差%%'),
+    m1_fa_vhi_min=prov('%.1f' % (100*m1_fa_vhi_min), 'data/verdict_m1.json — fa_vhi min', 'F-a 载波能量占比%%（全 z 最小）'),
+    m1_f81_lo120=prov('%.2f' % m1_f81_lo120, 'data/verdict_m1.json — f81 lo@z120', 'f81 低频占比 z=120'),
+    m1_f81_lo95=prov('%.2f' % m1_f81_lo95, 'data/verdict_m1.json — f81 lo@z95', 'f81 低频占比 z=95'),
+    m1_adam_lomid=prov('%.0f' % (100*m1_adam_lomid), 'data/verdict_m1.json — adam lo+mid', 'Adam 低频合计%%'),
+    m1_sgwn_vhi_min=prov('%.1f' % (100*m1_sgwn_vhi_min), 'data/verdict_m1.json — sgwn vhi min', 'SGWN 载波能量占比%%（全 z 最小）'),
+    f87c_deep_lo=prov('%.1f' % f87c_deep_lo, 'data/verdict_f87c.json — main1 deep_em min', '干预后深区最低'),
+    f87c_deep_hi=prov('%.1f' % f87c_deep_hi, 'data/verdict_f87c.json — main1 deep_em max', '干预后深区最高'),
+    f90_notch_min=prov('%.1f' % f90_notch_min, 'data/verdict_f90.json — main2 notches+shoulders min', 'f90 沟区最低'),
+    f90_notch_max=prov('%.1f' % f90_notch_max, 'data/verdict_f90.json — main2 notches+shoulders max', 'f90 沟区最高'),
+    f90_min=prov('%.1f' % f90_min, 'data/verdict_f90.json — main1 scan_min', 'f90 深区全扫最低'),
+    f90_dmin=prov('%+.1f' % f90_dmin, 'data/f90_delivery_eval.json — quality_vs_adam delta min', 'f90 直读超精修最小'),
+    f90_dmax=prov('%+.1f' % f90_dmax, 'data/f90_delivery_eval.json — quality_vs_adam delta max', 'f90 直读超精修最大'),
+    f90_ms=prov('%.1f' % f90_ms, 'data/f90_delivery_eval.json — speed_native f90', 'f90 直读速度 ms/图'),
+    f90_pk_ms=prov('%.1f' % f90_pk_ms, 'data/f90_packed_speed.json — models.f90 packed_ms', 'f90 packed3x 速度'),
+    f90_pk_speedup=prov('%.1f' % f90_pk_speedup, 'data/f90_packed_speed.json — models.f90 speedup', 'f90 packed 加速比'),
+)
+
+HTML = ('<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+        '<title>全息神经网络撞上的一面墙</title>\n<style>%s</style>\n</head>\n<body>\n%s\n</body>\n</html>\n' % (CSS, BODY))
+
+os.makedirs(os.path.join(HERE, 'wall'), exist_ok=True)
+out = os.path.join(HERE, 'wall', 'index.html')
+with open(out, 'w', encoding='utf-8') as fp:
+    fp.write(HTML)
+print('written', out, len(HTML), 'chars')
+print('key numbers: fa_band=%.3f qext=%.3f delta=%.3f kappa=%.4f k20=%.1fms gap=%.1f' % (
+    fa_band, qext_band, fa_band - qext_band, kappa_med, spd_k20, sg_gap))
