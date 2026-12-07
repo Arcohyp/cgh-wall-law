@@ -517,6 +517,54 @@ def fig_spectra():
             legend([(C_WALL, '基线网络（撞墙）', False), (C_SG, 'SGWN 官方（撞同一墙）', False),
                     ('#0891b2', '深区专训网络（近场活）', False), (C_FA, 'Adam 逐图优化（近场活）', False)]))
 
+def fig_dataflow():
+    """两个模型的数据流对比（输入→处理→输出），直观展示 z/λ 是否进入网络。"""
+    W, H = 660, 320
+    p = ['<svg viewBox="0 0 %d %d" class="chart">' % (W, H)]
+
+    def box(x, y, w, h, text, fill, tcol='#fff', fs=12.5, sub=None):
+        p.append('<rect x="%d" y="%d" width="%d" height="%d" rx="7" fill="%s"/>' % (x, y, w, h, fill))
+        if sub:
+            p.append('<text x="%d" y="%d" font-size="%s" fill="%s" text-anchor="middle" font-weight="650">%s</text>' % (x + w // 2, y + h // 2 - 2, fs, tcol, text))
+            p.append('<text x="%d" y="%d" font-size="10.5" fill="%s" text-anchor="middle">%s</text>' % (x + w // 2, y + h // 2 + 13, tcol, sub))
+        else:
+            p.append('<text x="%d" y="%d" font-size="%s" fill="%s" text-anchor="middle" font-weight="650">%s</text>' % (x + w // 2, y + h // 2 + 4, fs, tcol, text))
+
+    def arrow(x1, y1, x2, y2, col='#6b7280', dash=None):
+        dd = ' stroke-dasharray="%s"' % dash if dash else ''
+        p.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="2"%s marker-end="url(#ah)"/>' % (x1, y1, x2, y2, col, dd))
+
+    p.append('<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6b7280"/></marker></defs>')
+
+    # ---- row 1: our model ----
+    p.append('<text x="14" y="26" class="barlab" font-weight="700" fill="#1f2937">我们的模型（基线 / f90）</text>')
+    box(14, 44, 92, 44, '输入图像', '#3b82f6')
+    box(140, 44, 108, 44, '反传回芯片面', '#60a5fa', sub='一次衍射传播')
+    box(282, 44, 118, 44, '卷积网络主干', '#1d4ed8', sub='CCNN ×2')
+    box(434, 44, 100, 44, '输出相位图', '#059669')
+    arrow(106, 66, 138, 66); arrow(248, 66, 280, 66); arrow(400, 66, 432, 66)
+    # conditioner branch
+    box(140, 118, 108, 40, 'z、λ 条件器', '#7c3aed', sub='编码距离与波长')
+    arrow(194, 118, 194, 92, col='#7c3aed')
+    arrow(248, 138, 320, 92, col='#7c3aed')
+    p.append('<text x="330" y="128" font-size="11" fill="#7c3aed">条件器把 z、λ 注入主干（网络「知道」距离和波长）</text>')
+
+    # ---- row 2: SGWN ----
+    p.append('<text x="14" y="196" class="barlab" font-weight="700" fill="#1f2937">SGWN（对方模型）</text>')
+    box(14, 214, 92, 44, '输入图像', '#3b82f6')
+    box(140, 214, 108, 44, '反传回芯片面', '#60a5fa', sub='一次衍射传播')
+    box(282, 214, 118, 44, '小编码器', '#6b7280', sub='1,968 参数')
+    box(434, 214, 100, 44, '输出相位图', '#059669')
+    arrow(106, 236, 138, 236); arrow(248, 236, 280, 236); arrow(400, 236, 432, 236)
+    # no z/lambda
+    p.append('<rect x="560" y="214" width="88" height="44" rx="7" fill="none" stroke="#dc2626" stroke-dasharray="4 3" stroke-width="1.4"/>')
+    p.append('<text x="604" y="232" font-size="10.5" fill="#dc2626" text-anchor="middle">z、λ 不进入</text>')
+    p.append('<text x="604" y="246" font-size="10.5" fill="#dc2626" text-anchor="middle">网络</text>')
+    p.append('<text x="14" y="292" font-size="11.5" fill="#6b7280">关键差异：我们的 z、λ 经条件器显式进入网络（z 条件化）；SGWN 的 z、λ 不进入网络——它只在 5 mm 单点训练，网络不知道距离，距离信息只隐含在反传场里。</text>')
+    p.append('</svg>')
+    return ''.join(p)
+
+
 # ============================================================
 # HTML 组装
 # ============================================================
@@ -687,6 +735,7 @@ BODY = """
 </div>
 <p>留一验证里值得强调的细节：校准参考点和被预测组用的是<b>不同 seed、不同波长、不同节距</b>的网络——κ 是系列性质，不是单网拟合参数。这意味着部署一个新的 (N, p, λ) 组合时，墙位可以在训练任何网络之前先算出来。我们把这做成了列线图：给定 (m, p, λ)，一步读出墙在哪。</p>
 <p>事后回看，κ≈1 这一行还有更深的来历：把传播算子的带限掩模边界推到网格奈奎斯特频率，解出来正是 q = m·p<sup>2</sup>——墙的位置不是拟合常数，是器件几何写死的相变点。这个推导怎么改变了我们对墙的理解，是第 04 节第四版的故事。</p>
+<p>还有一个机制值得说清：<b>为什么墙用 q = z·λ 作坐标，而不是 z 或 λ 单独？</b>条件器（把 z、λ 注入网络的部件）拿到的其实是 z 和 λ 的<b>独立</b>信息——它的编码主相位正比于 z/λ，因此能区分「q 相同但 (z, λ) 不同」的两个点（例如 z=100 mm/λ=450 nm 与 z=90 mm/λ=500 nm，q 都是 45,000 nm·mm，但 z/λ 不同）。然而在 ASM 传播相位中，决定衍射程度与分辨率极限的分量正比于 z·λ·（频率）<sup>2</sup>——其系数正是 q。所以「墙只认 q」<b>不是</b>因为网络只能感知 q，而是因为<b>墙的物理（衍射极限）由 q 决定</b>：条件器嵌入的完整相位里，q 分量恰好是墙的决定因素。这也是三个波长撞在同一个 q 上的根本原因。</p>
 </section>
 
 <section id="s4">
@@ -732,6 +781,10 @@ BODY = """
 <div class="takeaway"><b>一句话</b>：SGWN 的「无墙」是测量口径的产物；换同一把诚实的尺子，它撞在同一个位置——墙不认网络，认几何。</div>
 <p>如果墙是我们网络的私事，它不值得写博客。所以我们去量了别人的——包括近期一篇高热度工作 SGWN 放出的官方权重。</p>
 <p>先交代它的管线——和我们的几乎处处不同：我们直接喂图像、显式告诉网络距离和波长；SGWN 喂的是「图像反传回芯片平面的光场」，网络自始至终不知道 z——它只在 <span class="prov" data-tip="SGWN 论文与官方仓库的训练配置">5 mm</span> 一个距离点上训练，用的还是与图像、距离、波长都无关的随机场。仅有的共性是任务和光路：都是前馈网络一次前向出纯相位全息图，都在同一条角谱传播光路上重建。所以它的悬崖不是「同款网络犯同款病」——是<b>另一个范式在同一个位置倒下</b>，这比同款撞墙有分量得多。</p>
+<div class="figbox">
+%(fig_dataflow)s
+<div class="cap"><b>图 4b · 两个模型的数据流对比。</b>我们的模型（上）：z、λ 经条件器显式注入卷积网络主干，网络「知道」当前距离与波长（z 条件化）。SGWN（下）：z、λ 不进入网络——它只在 5 mm 单点训练，网络不知道距离，距离信息只隐含在反传场中。数据流差异是「另一个范式」的具体含义。</div>
+</div>
 <p>诚实口径（评测时掩模随 z 如实移动）下，SGWN 权重的悬崖落点是 q = %(q_sgwn)s nm·mm——与理论 q<sub>N</sub> 之比 %(ratio_sgwn)s，三波长散布 %(spread)s。和我们的 encoder 型网络几乎同一面墙。</p>
 <p>但 SGWN 论文里报告的深区读数远高于此。原因不在权重，在<b>尺子</b>：SGWN 的评测约定把频域掩模冻结在训练时的口径。同一权重、同一张图、同一个 z，两种口径的读数：</p>
 <div class="figbox">
@@ -814,7 +867,7 @@ BODY = """
 """ % dict(
     toc=toc_html, date='2026 年 12 月 3 日', author='Arcohyp',
     n_cards=67, n_json=len([f for f in os.listdir(D) if f.endswith('.json')]),
-    fig_cliffs=fig_cliffs(), fig_law=fig_law(), fig_niche=fig_niche(), fig_spectra=fig_spectra(),
+    fig_dataflow=fig_dataflow(), fig_cliffs=fig_cliffs(), fig_law=fig_law(), fig_niche=fig_niche(), fig_spectra=fig_spectra(),
     fig_qs_heatmap=fig_qs_heatmap(),
     q11_npts=q11_npts, q11_lo=q11_lo, q11_hi=q11_hi,
     wlo11=prov('%.1fk' % (wlo11 / 1000), 'make_fig_qs.py knee 检测', '合并曲线 −0.5 dB 阈'),
