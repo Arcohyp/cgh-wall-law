@@ -146,6 +146,7 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-si
 </div>
 <h3>近端极限的归因：低频编码的固有 Nyquist 极限</h3>
 <p>f90 的覆盖近至 z=70 mm（q≈31.5k，比训练范围更近 41 mm）——这个近端极限<b>不是训练分布的边界，而是低频编码的固有 Nyquist 极限</b>。证据来自一个对照变体（把训练下沿从 q=36k 延伸到 q=28k）：若 z=70 是「训练外推耗尽」，极限应随训练下沿移到 z≈62；实测极限仅从 z=70 移到 z=68（几乎钉住）。机制：传播距离越小、重建所需最低频率越高——在 q≈30k 处，连最优低频编码所需频率也超出像素网格，低频编码失效。<b>墙因此按编码策略分层</b>：载波编码的墙在 q*=49.8k、低频编码的墙在 q≈30k——换编码策略把「能活的最近距离」推近约 40%，但每个策略都有自己的 Nyquist 极限，墙不可消除只能绕行。</p>
+<p><b>往远方向的主宰不同——是容量而非几何</b>。f90（条件器 128 维）往远（q&gt;54k）外推稳定，而条件器仅 64 维的 f81（训练域与 f90 相同）往远 min 19.2 dB 崩——若外推稳健性来自「远离墙」的几何效应，小容量也应稳；它崩了，说明往远外推的稳健性来自<b>条件器容量</b>（128 维是必需、不是富余）。f90 的外推双向分明：往近由物理（编码策略的 Nyquist 极限）决定、往远由工程（条件器容量）决定。</p>
 <h3>验证四 · 速度与旧模型相同（packed3x 优化实现）</h3>
 <p>f90 参数量是 f81 的 1.89 倍，但推理耗时与 f81 相同（原生实现 <span class="prov" data-tip="data/f90_packed_speed.json — f90 native_ms — f90 原生速度">50.4</span> ms/图，瓶颈在 FFT 传播而非参数量）；经 packed3x 优化实现后 <b><span class="prov" data-tip="data/f90_packed_speed.json — f90 packed_ms — f90 packed 速度">9.8</span> ms/图</b>（4K 分辨率，较原生 <span class="prov" data-tip="data/f90_packed_speed.json — f90 speedup — f90 packed 加速比">5.1</span> 倍，输出与原生逐位等价、质量偏差 ≤0.02 dB）。</p>
 <div class="figbox">
