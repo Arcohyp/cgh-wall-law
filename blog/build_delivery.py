@@ -329,7 +329,7 @@ def main():
     }
     body = body % kv
     n_json = 11
-    meta = ('%s · 作者 <USER> · <b>6 张实验卡</b> · 全部数字可从 %d 个 JSON 复算（悬停可见出处）'
+    meta = ('%s · 作者 Arcohyp · <b>6 张实验卡</b> · 全部数字可从 %d 个 JSON 复算（悬停可见出处）'
             % ('2026-12-07', n_json))
     out = os.path.join(HERE, 'delivery')
     os.makedirs(out, exist_ok=True)
