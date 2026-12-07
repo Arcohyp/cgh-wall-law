@@ -118,6 +118,50 @@ def fig_fullband():
     return svg
 
 
+def fig_delivery_flow():
+    """交付框架数据流（06 节）：输入 → 按 z 路由 → 基线/f90 → 输出（+Adam 可选）。
+    不暴露架构细节，只展示组件分工与数据流向。"""
+    W, H = 660, 330
+    p = ['<svg viewBox="0 0 %d %d" class="chart">' % (W, H)]
+
+    def box(x, y, w, h, text, fill, tcol='#fff', fs=12.5, sub=None, dash=None):
+        dd = ' stroke-dasharray="5 4" stroke-width="1.5" stroke="#94a3b8"' if dash else ''
+        p.append('<rect x="%d" y="%d" width="%d" height="%d" rx="8" fill="%s"%s/>' % (x, y, w, h, fill, dd))
+        if sub:
+            p.append('<text x="%d" y="%d" font-size="%s" fill="%s" text-anchor="middle" font-weight="650">%s</text>' % (x + w // 2, y + h // 2 - 3, fs, tcol, text))
+            p.append('<text x="%d" y="%d" font-size="10.5" fill="%s" text-anchor="middle">%s</text>' % (x + w // 2, y + h // 2 + 13, tcol, sub))
+        else:
+            p.append('<text x="%d" y="%d" font-size="%s" fill="%s" text-anchor="middle" font-weight="650">%s</text>' % (x + w // 2, y + h // 2 + 4, fs, tcol, text))
+
+    def arrow(x1, y1, x2, y2, col='#6b7280', dash=None):
+        dd = ' stroke-dasharray="%s"' % dash if dash else ''
+        p.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="2"%s marker-end="url(#ahd)"/>' % (x1, y1, x2, y2, col, dd))
+
+    p.append('<defs><marker id="ahd" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6b7280"/></marker></defs>')
+
+    # input
+    box(220, 18, 220, 42, '输入：图像 + (z, λ)', '#3b82f6')
+    # router
+    box(240, 88, 180, 42, '按 z 路由', '#7c3aed', sub='判断距离在哪个区域')
+    arrow(330, 60, 330, 86)
+    # two branches
+    box(60, 168, 200, 52, '基线网络', '#6b7280', sub='带内（远处）· 34.7 dB')
+    box(400, 168, 200, 52, 'f90 深区网络', '#059669', sub='深区（近处）· 30–31 dB · 无沟')
+    arrow(280, 130, 170, 166)   # router -> baseline (left)
+    arrow(380, 130, 490, 166)   # router -> f90 (right)
+    p.append('<text x="200" y="152" font-size="10.5" fill="#6b7280" text-anchor="middle">z 在带内</text>')
+    p.append('<text x="462" y="152" font-size="10.5" fill="#6b7280" text-anchor="middle">z 在深区</text>')
+    # output
+    box(230, 250, 200, 42, '输出：纯相位全息图', '#059669')
+    arrow(160, 220, 300, 248)   # baseline -> output
+    arrow(500, 220, 360, 248)   # f90 -> output
+    # Adam optional (dashed)
+    box(470, 250, 170, 42, 'Adam 逐图精修', '#f59e0b', sub='个别难图 · 可选', dash=True)
+    arrow(430, 271, 468, 271, dash='4 3')
+    p.append('</svg>')
+    return ''.join(p)
+
+
 def fig_speed():
     # quality (x) vs speed (y, log-ish) scatter
     pts_data = [
@@ -239,6 +283,10 @@ BODY = """
 <tr><td>两权重（基线网络 + f90）</td><td><b>%(fa_band)s dB（最高）</b></td><td>%(f90_live)s dB 无沟</td><td>z=80 mm</td><td>2</td><td>带内质量敏感</td></tr>
 <tr><td>f90 单权重全带</td><td>29–31 dB（低 3.7–5.8）</td><td>%(f90_live)s dB 无沟</td><td><b>z=70 mm</b></td><td><b>1</b></td><td>覆盖/简洁/鲁棒</td></tr>
 </table>
+<div class="figbox">
+%(fig_delivery_flow)s
+<div class="cap"><b>图 5 · 交付框架数据流。</b>输入图像与 (z, λ) 先按 z 路由：带内（远处）由基线网络负责（34.7 dB）、深区（近处）由 f90 负责（30–31 dB、无沟），汇合输出纯相位全息图；个别难图可再经 Adam 逐图精修（可选，非必需）。两权重形态含路由与两个组件；f90 单权重形态省略路由，全部由 f90 直出。</div>
+</div>
 <p>两种形态共享同一个深区层 f90。与篇一衔接：墙依然在那里（q* 不可消除），但 f90 用低频编码绕开了它——它把「网络能正常工作的最近距离」从几何墙的 z=111 mm 推进到 z=70 mm。这不是消除了墙，而是在墙的两侧都布置了可用的组件。</p>
 <blockquote>最终交付配置（2026-12 定型）：带内 → 基线网络直读（%(fa_band)s dB）；深区 → f90 直读（30–31 dB，四条沟已消除，三个波长全段通过 25 dB 线）；个别极难图 → Adam 逐图优化（可选，非必需——f90 直读已高于 Adam K=200 精修）。单权重场景可直接用 f90 覆盖全带。</blockquote>
 </section>
@@ -326,6 +374,7 @@ def main():
         'native_ms': prov('%.1f' % native_ms, 'data/f90_packed_speed.json — f90 native_ms', 'f90 原生速度'),
         'fig_notch': fig_notch(), 'fig_four': fig_four(),
         'fig_fullband': fig_fullband(), 'fig_speed': fig_speed(),
+        'fig_delivery_flow': fig_delivery_flow(),
     }
     body = body % kv
     n_json = 11
