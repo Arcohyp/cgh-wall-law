@@ -6,7 +6,7 @@
 数据源（与 README 数字表、博客图 6 严格同源）：
   - blog/data/isoq_fa_fusion_lib.json   C1 组   → F-a 基线（全带通才）
   - blog/data/isoq_fa_qext_finez_450.json members → 79th 覆盖扩展（q 扩展通才）
-  - blog/data/verdict_f81.json          mainA.deep_em_450 → 81st 窄域通才（深区交付）
+  - blog/data/isoq_f90_finez_450.json   members → f90 深区网络（条件器扩容版，交付模型）
   - blog/data/isoq_fa_qext_finez_450.json onset_z → 悬崖 onset（程序化读数）
 GitHub README 通过 <img src="blog/assets/wall_one_fig.svg"> 引用；SVG 用内联 style，
 不依赖外部 CSS（README 环境无样式表，全部自包含）。
@@ -29,8 +29,8 @@ qx_deep = {m['z']: m['psnr_em_mean'] for m in qx['members'] if m['wl_nm'] == 450
 onset_z = qx['onset_z']            # 111 mm（79th 读数）
 onset_th = qx['onset_threshold']   # 25 dB
 
-f81v = load('blog', 'data', 'verdict_f81.json')
-f81_deep = {float(z): v for z, v in f81v['mainA']['deep_em_450'].items()}
+f90z = load('blog', 'data', 'isoq_f90_finez_450.json')
+f90_deep = {m['z']: m['psnr_em_mean'] for m in f90z['members'] if m['wl_nm'] == 450}
 
 # ---- 画布 ----
 W, H = 720, 400
@@ -93,24 +93,24 @@ out.append(polyline(curve(fa_c1, 'fa'), '#2563eb', w=2.4))
 # 79th q 扩展：深区点（q≥36k，z≤111），橙色，实线圆点
 qx_deep_sorted = {z: v for z, v in sorted(qx_deep.items()) if z <= 140}
 out.append(polyline([(sx(z), sy(v)) for z, v in qx_deep_sorted.items()], '#ea580c', w=2.4))
-# 81st 窄域通才：z=90/100/110 三点（+z=120 处衔接带内），紫色
-f81_pts = {z: v for z, v in sorted(f81_deep.items())}
-out.append(polyline([(sx(z), sy(v)) for z, v in f81_pts.items()], '#9333ea', w=2.6))
+# f90 深区网络：z=84–115 全段 1mm 细扫（无沟，绿色）
+f90_pts = {z: v for z, v in sorted(f90_deep.items()) if 84 <= z <= 115}
+out.append(polyline([(sx(z), sy(v)) for z, v in f90_pts.items()], '#059669', w=2.6))
 
 # 数据点标记（每条曲线每点一个小圆，视觉锚定）
 for z, v in sorted(fa_c1.items()):
     out.append(f'<circle cx="{sx(z):.1f}" cy="{sy(v):.1f}" r="2.6" fill="#2563eb"/>')
 for z, v in qx_deep_sorted.items():
     out.append(f'<circle cx="{sx(z):.1f}" cy="{sy(v):.1f}" r="2.6" fill="#ea580c"/>')
-for z, v in f81_pts.items():
-    out.append(f'<circle cx="{sx(z):.1f}" cy="{sy(v):.1f}" r="3.2" fill="#9333ea"/>')
+for z, v in f90_pts.items():
+    out.append(f'<circle cx="{sx(z):.1f}" cy="{sy(v):.1f}" r="3.2" fill="#059669"/>')
 
 # 图例（左上空白区：x 70–212，y 46–82，避开 onset 竖线 x≈223 与曲线）
 LX, LY = 70, 46
 leg = [
     ('#2563eb', 'F-a 基线（全带通才）'),
     ('#ea580c', '79th q 扩展通才'),
-    ('#9333ea', '81st 窄域通才（深区）'),
+    ('#059669', 'f90 深区网络（交付）'),
 ]
 for i, (c, label) in enumerate(leg):
     yy = LY + i * 18
@@ -118,7 +118,7 @@ for i, (c, label) in enumerate(leg):
     out.append(text(LX + 26, yy + 4, label, size=10.5, fill='#374151'))
 
 # 深区读数锚（左下空白带：x 74–204，y 276–300，位于橙色曲线与蓝色基线之间）
-fa90 = fa_c1.get(90); qx90 = qx_deep.get(90); f90 = f81_deep.get(90)
+fa90 = fa_c1.get(90); qx90 = qx_deep.get(90); f90 = f90_deep.get(90)
 if fa90 and qx90 and f90:
     out.append(text(74, 284, 'z=90 三层读数：', size=10, fill='#374151'))
     out.append(text(74, 299, f'{fa90:.1f} → {qx90:.1f} → {f90:.1f} dB', size=10.5, fill='#111827', mono=True))
@@ -130,5 +130,5 @@ outpath = D('blog', 'assets', 'wall_one_fig.svg')
 with open(outpath, 'w', encoding='utf-8', newline='\n') as f:
     f.write(svg)
 print('written', outpath, len(svg), 'chars')
-print(f'  fa_c1: {len(fa_c1)} pts, qx_deep: {len(qx_deep)} pts (used {len(qx_deep_sorted)}), f81: {len(f81_deep)} pts')
-print(f'  onset_z={onset_z}, fa90={fa90:.2f}, qx90={qx90:.2f}, f81_90={f90:.2f}' if fa90 and qx90 and f90 else '  MISSING deep pts')
+print(f'  fa_c1: {len(fa_c1)} pts, qx_deep: {len(qx_deep)} pts (used {len(qx_deep_sorted)}), f90: {len(f90_deep)} pts')
+print(f'  onset_z={onset_z}, fa90={fa90:.2f}, qx90={qx90:.2f}, f90_90={f90:.2f}' if fa90 and qx90 and f90 else '  MISSING deep pts')

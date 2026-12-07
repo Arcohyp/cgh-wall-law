@@ -151,10 +151,10 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ {kappa_lo:.0f}–{kappa_hi:.0
 {len(legs)} 设备/构型腿 leave-one-out 验证，{n_pass}/{n_tot} 过阈，残差 < 1 mm）。
 
 <p align="center">
-  <img src="blog/assets/wall_one_fig.svg" width="660" alt="墙一图流：λ=450nm z 扫描，F-a 基线塌 12dB，79th 买回 20dB，81st 窄域守住 27.6dB">
+  <img src="blog/assets/wall_one_fig.svg" width="660" alt="墙一图流：λ=450nm z 扫描，F-a 基线塌 12dB，79th 买回 20dB，f90 深区网络 30+">
 </p>
-<p align="center"><sub><b>墙一图流</b>（λ=450 nm z 扫描，em-PSNR，60 图口径）：全范围网络在墙内侧塌到 12 dB → 79th q 扩展把深区买回一半（20.2）→ 81st 深区专训网络守住 27.6。
-紫线 z=95 单点沟已被 83rd 判真：4 条等间隔 9 mm 周期沟，跨口径全复现，非测量假象（博客第 7 节悬念段）。图由 <code>make_readme_fig.py</code> 从 3 个判决 JSON 程序化生成。</sub></p>
+<p align="center"><sub><b>墙一图流</b>（λ=450 nm z 扫描，em-PSNR，60 图口径）：全范围网络在墙内侧塌到 12 dB → 79th q 扩展把深区买回一半（20.2）→ f90 深区网络全段 30+（无沟，直读超精修）。
+绿线 f90 的四条周期沟已被条件器扩容（cond_dim 64→128）彻底消除（篇二「四种修复方法」）。图由 <code>make_readme_fig.py</code> 从判决 JSON 程序化生成。</sub></p>
 
 ## 90 秒看完
 
