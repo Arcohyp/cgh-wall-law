@@ -208,7 +208,7 @@ q11_vals = [v for a in q11_tw.values() for v in a]
 q11_lo, q11_hi = min(q11_vals), max(q11_vals)
 q11_450 = q11_tw[450]
 q11_npts = len(q11_wl) * len(q11_zs)
-# 慢坡带：池化曲线 knee（与 blog/make_fig_qs.py、服务器 fig_q_surface_tier1.py 同算法）
+# 慢坡带：合并曲线 knee（与 blog/make_fig_qs.py、服务器 fig_q_surface_tier1.py 同算法）
 _q11_pool = sorted((wl * z, p) for wl, arr in q11_tw.items() for z, p in zip(q11_zs, arr))
 _qa = [p[0] for p in _q11_pool]; _pa = [p[1] for p in _q11_pool]
 _span = (_qa[-1] - _qa[0]) / len(_qa)
@@ -221,7 +221,7 @@ _q11_plateau = statistics.median(_pa[:len(_pa) // 10])
 _f11 = [_q11_med(q) for q in _qa]
 wlo11 = _qa[next(i for i, v in enumerate(_f11) if v < _q11_plateau - 0.5)]
 whi11 = _qa[next(i for i, v in enumerate(_f11) if v < _q11_plateau - 3.0)]
-assert abs(wlo11 - 56547) < 300 and abs(whi11 - 72540) < 400  # 服务器 3D 图 wall band 锚点
+assert abs(wlo11 - 56547) < 300 and abs(whi11 - 72540) < 400  # 服务器 3D 图 wall band 实测参考点
 
 f = lambda x: '%.2f' % x
 f1 = lambda x: '%.1f' % x
@@ -346,7 +346,7 @@ def fig_law():
     # identity
     p.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1.6" stroke-dasharray="6 4"/>' % (X(xr[0]), Y(xr[0]), X(xr[1]), Y(xr[1]), C_MUT))
     # kappa lines through origin-ish
-    for kap, col, lab in ((kappa_med, C_FA, 'κ=%.4f（本家族中位）' % kappa_med),):
+    for kap, col, lab in ((kappa_med, C_FA, 'κ=%.4f（本系列中位）' % kappa_med),):
         p.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1.4" opacity="0.65"/>' % (X(xr[0]), Y(kap * xr[0]), X(xr[1]), Y(kap * xr[1]), col))
     # family band shading：一条斜带（q_wall = κ·q_theory 的 [fb0, fb1] 平移带）
     x0_, x1_ = X(xr[0]), X(xr[1])
@@ -357,10 +357,10 @@ def fig_law():
         col = C_FA if fam == 'revm3' else (C_WALL if fam in ('twin', 'record_only') else C_MUT)
         p.append('<circle cx="%.1f" cy="%.1f" r="4" fill="%s" opacity="%s"/>' % (X(qt), Y(qw), col, '0.85' if fam == 'revm3' else '0.55'))
     p.append('<text x="%.1f" y="%.1f" class="ann">κ=1 恒等线</text>' % (X(53000) - 8, Y(52200) - 12))
-    p.append('<text x="%.1f" y="%.1f" class="ann" style="fill:%s">本家族带 [%.1fk, %.1fk]</text>' % (X(29000), Y(47800), C_FA, family_band[0] / 1000, family_band[1] / 1000))
+    p.append('<text x="%.1f" y="%.1f" class="ann" style="fill:%s">本系列容差带 [%.1fk, %.1fk]</text>' % (X(29000), Y(47800), C_FA, family_band[0] / 1000, family_band[1] / 1000))
     p.append('</svg>')
-    return (''.join(p) + legend([(C_FA, '本家族（条件器，55 锚点）', False),
-                                  (C_WALL, '异家族（撞得更早）', False), (C_MUT, '仅记录臂', False)]))
+    return (''.join(p) + legend([(C_FA, '本系列（条件器，55 个实测参考点）', False),
+                                  (C_WALL, '其他架构（撞得更早）', False), (C_MUT, '仅记录组', False)]))
 
 # ---- 图 3：带内代价分解 ----
 def fig_inband():
@@ -632,7 +632,7 @@ BODY = """
 <tr><th style="width:15%%">术语</th><th style="width:55%%">指代（严格定义）</th><th>得名由来</th></tr>
 <tr><td>墙 / 悬崖</td><td>网络出图质量随传播距离在某位置突然下降（5 mm 内 PSNR 掉约 12 dB）的现象；位置 q* = κ·N·p²。非物理不可为（纯优化器在墙内侧可出 39 dB），成因有两层：几何上近处重建所需条纹频率超出像素网格表达极限，学习上网络从远处数据只学会高频载波一种编码</td><td>质量-距离曲线在该处陡降，形如悬崖</td></tr>
 <tr><td>q</td><td>波长 × 传播距离（单位 nm·mm）。本文所有距离相关现象以 q 为自变量</td><td>—</td></tr>
-<tr><td>q_N / q*</td><td>墙的位置坐标。q_N = N·p²（N 网格像素数、p 像素间距），是解析的相变点；实测墙位 = κ·q_N，本家族 κ≈1.13、encoder 型 κ≈1.00</td><td>—</td></tr>
+<tr><td>q_N / q*</td><td>墙的位置坐标。q_N = N·p²（N 网格像素数、p 像素间距），是解析的相变点；实测墙位 = κ·q_N，本系列 κ≈1.13、encoder 型 κ≈1.00</td><td>—</td></tr>
 <tr><td>带内 / 深区</td><td>「带」= 训练时覆盖的 (z, λ) 范围。带内 = 范围内（读数健康）；深区 = 范围外的<b>近处</b>（更小的 z）</td><td>深区即「墙后方」的区域</td></tr>
 <tr><td>载波</td><td>全息相位图中贴近网格奈奎斯特极限的高频干涉条纹分量；CNN 学习全息数据时默认学会的编码形式，其频率需求随传播距离减小而升高，在 q = m·p² 处撞上奈奎斯特极限</td><td>图像信息被调制在高频条纹上，形如通信载波</td></tr>
 <tr><td>直读 / 精修</td><td>直读 = 网络一次前向直接输出相位图（快）；精修 = 输出后再做数十至数百步迭代优化（慢、质量更高）</td><td>—</td></tr>
@@ -644,6 +644,16 @@ BODY = """
 <tr><td>基线网络</td><td>我们的条件网络（全范围训练，q∈[52k, 135k]），本文主要分析对象</td><td>—</td></tr>
 <tr><td>覆盖扩展网络</td><td>基线网络的变体，训练分布铺进墙内侧（q∈[36k, 135k]）</td><td>—</td></tr>
 <tr><td>f90</td><td>我们的深区网络（条件器扩容版，161,556 参数），篇二的交付模型</td><td>第 90 号实验卡</td></tr>
+<tr><td>实测参考点</td><td>用于校准和验证 κ 定律的实测数据点（55 组不同设备/波长/网络的墙位实测值）</td><td>原称「锚点」，取「锚定基准」之意</td></tr>
+<tr><td>条件器</td><td>把传播距离 z、波长 λ 编码后注入网络的部件（本系列网络的条件注入模块）</td><td>—</td></tr>
+<tr><td>条件器架构系列</td><td>使用同一类条件器架构的一系列网络（本系列基线网络、覆盖扩展网络等）</td><td>原称「条件器家族」</td></tr>
+<tr><td>掩模</td><td>ASM 传播算子在频域的带宽限制窗口（超出带宽的频率分量被置零）；诚实口径下随距离如实移动</td><td>形如「遮蔽」部分频谱的模具</td></tr>
+<tr><td>可用线</td><td>PSNR 25 dB 的质量阈值，低于此值视为不可用</td><td>图中以水平虚线标出</td></tr>
+<tr><td>反传场</td><td>将目标图像从像面反向传播回 SLM 平面得到的光场；本系列网络的输入形式之一</td><td>—</td></tr>
+<tr><td>带限</td><td>带宽限制：ASM 算子只允许低于某频率的分量通过</td><td>—</td></tr>
+<tr><td>生态位</td><td>不同方法各自适用的场景分布（覆盖哪个区域、在哪失效）</td><td>借自生态学「物种占据不同生态位」</td></tr>
+<tr><td>留一法（LOO）</td><td>留一交叉验证：每次留出一个参考点不参与拟合、用于预测验证</td><td>—</td></tr>
+<tr><td>摊薄</td><td>训练预算分配到更宽范围时，每处获得的实际训练量减少</td><td>形象说法，如「摊薄成本」</td></tr>
 </table>
 </div>
 </details>
@@ -651,14 +661,14 @@ BODY = """
 <section id="s2">
 <h2><span class="no">02</span>墙长什么样</h2>
 <div class="takeaway"><b>一句话</b>：悬崖是真的：同一个网络、同一张图，距离挪 5 mm，画质从 30 分掉到 12 分。</div>
-<p>把三个波长的完整 z 扫描画出来，就是本文的“封面图”。彩色实线是我们自己的两个网络，灰线是第三方发布权重的诚实口径读数。绿色虚线是 25 dB 的“可用线”。</p>
+<p>把三个波长的完整 z 扫描画出来，就是本文的主图。彩色实线是我们自己的两个网络，灰线是第三方发布权重的诚实口径读数。绿色虚线是 25 dB 的“可用线”。</p>
 <div class="figbox">
 %(fig_cliffs)s
 <div class="cap"><b>图 1 · 三波长悬崖。</b>横轴传播距离 z，纵轴眼图等效 PSNR（em 口径，6 图评测集）。竖直虚线是各自的悬崖落点。三个面板里，悬崖位置随波长移动——但把 z<sub>onset</sub> 乘上 λ，三个波长得到几乎同一个数（见下一节）。覆盖扩展后的网络（橙）把悬崖内侧的读数从 12 dB 抬到 19–20 dB，但悬崖本身几乎没动。</div>
 </div>
 <div class="figbox">
 %(fig_qs_heatmap)s
-<div class="cap"><b>图 1b · 十一波长质量面（λ–z 俯视热图）。</b>这是图 1 从 3 个锚点波长升到 11 个的实测版：%(q11_npts)d 个实测格（无插值蒙皮），横轴波长 λ=450–638 nm，纵轴传播距离 z=85–150 mm，颜色 = 双权重交付口径的读数（%(q11_lo).1f–%(q11_hi).1f dB）。黑白虚线是池化曲线 knee 检出的慢坡带（下沿 q≈%(wlo11)s、上沿 q≈%(whi11)s nm·mm）。注意这是<b>交付口径</b>（双权重 + 20 步精修）的墙——慢坡，不是图 1 裸网络的悬崖；部署方案把墙内侧提升了 15 dB。色带由深到浅就是坡：同一 z 上长波先下坡，同一 λ 上深距离后下坡。<a href="qs3d.html" target="_blank">三维交互版 ↗</a>（零依赖，可旋转悬停读数）。</div>
+<div class="cap"><b>图 1b · 十一波长质量面（λ–z 俯视热图）。</b>这是图 1 从 3 个参考波长升到 11 个的实测版：%(q11_npts)d 个实测格（无插值蒙皮），横轴波长 λ=450–638 nm，纵轴传播距离 z=85–150 mm，颜色 = 双权重交付口径的读数（%(q11_lo).1f–%(q11_hi).1f dB）。黑白虚线是合并曲线 knee 检出的慢坡带（下沿 q≈%(wlo11)s、上沿 q≈%(whi11)s nm·mm）。注意这是<b>交付口径</b>（双权重 + 20 步精修）的墙——慢坡，不是图 1 裸网络的悬崖；部署方案把墙内侧提升了 15 dB。色带由深到浅就是坡：同一 z 上长波先下坡，同一 λ 上深距离后下坡。<a href="qs3d.html" target="_blank">三维交互版 ↗</a>（零依赖，可旋转悬停读数）。</div>
 </div>
 <p>这张图有两个看点。第一个：三家的悬崖几乎落在<b>同一个 q 上</b>——我们稍后定义这个量。第二个：橙色曲线（把训练分布铺进墙内侧的网络）在深区明显高于蓝色，但依然够不到 25 dB 可用线。墙内侧读数可以“提升”，墙本身推不动。这是后面第 05 节整节控制实验的主题。</p>
 <p>把 11 个波长拉开看（图 1b），墙的 λ 连续性就藏不住了：固定看 z=150 mm 那一行，从 450 nm 的 %(q11_at150)s dB 一路下坡到 638 nm 的 %(q11_638_at150)s dB——波长每长一格，z=墙÷λ 就近一格，画质就掉一截。这行实测读数正是第 03 节 q 定律的“面证据”。</p>
@@ -670,12 +680,12 @@ BODY = """
 <div class="takeaway"><b>一句话</b>：墙的位置不用试，能算：波长 × 距离 = 常数，常数由芯片的像素数和间距决定——拿到任何一块屏，训练之前就能先算出它会在哪糊。</div>
 <p>把三个波长的悬崖落点乘起来——z<sub>onset</sub>·λ——得到几乎同一个常数。这不是巧合。角谱传播（ASM）在离散网格上有一个硬极限：当传播相位的变化快到像素采样跟不上时，算子本身进入病态。这个奈奎斯特极限只取决于网格宽度 N 和像素间距 p：</p>
 <div class="formula">q<sub>N</sub> = λ·z<sub>N</sub> = N·p<sup>2</sup>，&nbsp;&nbsp;z<sub>wall</sub> ≈ κ·q<sub>N</sub>/λ</div>
-<p>对本平台（4K、3.6 μm 间距）：q<sub>N</sub> = %(q_N)s nm·mm（悬停查看）。而实测的墙位是 q 的多少倍，就是一个“家族常数” κ：我们的条件器家族 κ 中位数 %(kappa)s（小节距保守值 %(kappa_cons)s），墙位家族带 [%(fb_lo)d, %(fb_hi)d]；encoder 型网络 κ≈1.00；某些异家族网络 κ<1（撞得更早）。</p>
+<p>对本平台（4K、3.6 μm 间距）：q<sub>N</sub> = %(q_N)s nm·mm（悬停查看）。而实测的墙位是 q 的多少倍，就是一个“系列常数” κ：我们的条件器架构系列（同一条件器架构的一系列网络）κ 中位数 %(kappa)s（小节距保守值 %(kappa_cons)s），墙位系列容差带 [%(fb_lo)d, %(fb_hi)d]；encoder 型网络 κ≈1.00；某些其他架构网络 κ<1（撞得更早）。</p>
 <div class="figbox">
 %(fig_law)s
-<div class="cap"><b>图 2 · 墙定律：55 个锚点的实测 vs 理论。</b>横轴 N·p<sup>2</sup>（由每个锚点的网格与节距算出），纵轴实测墙位 q_wall = λ·z_wall。灰虚线是 κ=1 恒等线；蓝线是 κ=%(kappa)s 的本家族回归线；浅蓝带是家族带 [%(fb_lo)d, %(fb_hi)d] nm·mm。留一法（LOO）交叉验证：31 个设备臂中 %(loo_pass)d 个落进 ±2.5 mm 容差带（干净臂残差 %(resid_str)s mm）。异家族点（红）不在带内——它们撞的是另一面更早的墙。</div>
+<div class="cap"><b>图 2 · 墙定律：55 个实测参考点的实测 vs 理论。</b>横轴 N·p<sup>2</sup>（由每个实测参考点的网格与节距算出），纵轴实测墙位 q_wall = λ·z_wall。灰虚线是 κ=1 恒等线；蓝线是 κ=%(kappa)s 的本系列回归线；浅蓝带是系列容差带 [%(fb_lo)d, %(fb_hi)d] nm·mm。留一法（LOO）交叉验证：31 个设备组中 %(loo_pass)d 个落进 ±2.5 mm 容差带（干净臂残差 %(resid_str)s mm）。其他架构的点（红）不在带内——它们撞的是另一面更早的墙。</div>
 </div>
-<p>留一验证里值得强调的细节：校准锚和被预测臂用的是<b>不同 seed、不同波长、不同节距</b>的网络——κ 是家族性质，不是单网拟合参数。这意味着部署一个新的 (N, p, λ) 组合时，墙位可以在训练任何网络之前先算出来。我们把这做成了列线图：给定 (m, p, λ)，一步读出墙在哪。</p>
+<p>留一验证里值得强调的细节：校准参考点和被预测组用的是<b>不同 seed、不同波长、不同节距</b>的网络——κ 是系列性质，不是单网拟合参数。这意味着部署一个新的 (N, p, λ) 组合时，墙位可以在训练任何网络之前先算出来。我们把这做成了列线图：给定 (m, p, λ)，一步读出墙在哪。</p>
 <p>事后回看，κ≈1 这一行还有更深的来历：把传播算子的带限掩模边界推到网格奈奎斯特频率，解出来正是 q = m·p<sup>2</sup>——墙的位置不是拟合常数，是器件几何写死的相变点。这个推导怎么改变了我们对墙的理解，是第 04 节第四版的故事。</p>
 </section>
 
@@ -684,14 +694,14 @@ BODY = """
 <div class="takeaway"><b>一句话</b>：不是算子坏了，不是没学过，也不是容量不够——是近处重建需要的「条纹」超出了像素的表达能力，而网络从远处数据只学会了一种画法。</div>
 <p>知道墙在哪只是开始。墙<b>是什么</b>，我们前后给了四版答案——前三版都被实验否决，第四版（最终机制）经受了全部检验。</p>
 <h3>被否决的三版（简述）</h3>
-<p><b>第一版「算子的病态」。</b>最初证据指向传播算子本身：q 接近 q<sub>N</sub> 时 ASM 的频域采样相位混叠、算子条件数恶化，输入端任何编码都治不了。它能解释「为什么所有网络都在同一位置失效」，但解释不了「覆盖能部分买回深区」。</p>
+<p><b>第一版「算子的病态」。</b>最初证据指向传播算子本身：q 接近 q<sub>N</sub> 时 ASM 的频域采样相位混叠、算子条件数恶化，输入端任何编码都治不了。它能解释「为什么所有网络都在同一位置失效」，但解释不了「覆盖能部分挽回深区」。</p>
 <p><b>第二版「覆盖决定」。</b>更乐观的假说：墙也许只是训练分布没铺到。但把训练分布铺进墙内侧后（第 05 节），深区读数上升而悬崖几乎不动——证伪。</p>
 <p><b>第三版「前馈容量边界」。</b>把同一深区上的三家放在一起（图 3）：只在单点训练的网络活了，全范围训练的半死——看似「容量耗尽」。但「容量」一词太笼统，且无法解释为何加大预算（第 05 节）与扩容都不能消除墙。真正的答案需要把「容量」拆开。先看这张生态位图：</p>
 <div class="figbox">
 %(fig_niche)s
 <div class="cap"><b>图 3 · 深区生态位（z≈95–110 mm，λ=450 nm）。</b>零优化基线 %(niche0)s dB；基线网络直读 %(niche1)s dB；覆盖扩展后的网络 %(niche2)s dB；单点 Adam 20 步微调 %(niche3)s dB；z=95 处的单点网络 %(niche4)s dB。只在单点训过的网络活了，全范围训的半死——这曾是「容量边界」的读法，第四版将给出更精确的解释。</div>
 </div>
-<p>所以第三版结论：<b>q≈q<sub>N</sub> 处的这面墙，是前馈网络吃下整个工作范围时容量耗尽的位置</b>。它不是算子独占的（算子地板另算），也不是覆盖能买的（下一节）。只在单个位置训练的网络可以在墙上凿一个孔（κ&gt;1 的家族甚至把墙推得更远），但想用一个权重吃下全范围的网络，撞在 q<sub>N</sub> 附近。</p>
+<p>所以第三版结论：<b>q≈q<sub>N</sub> 处的这面墙，是前馈网络吃下整个工作范围时容量耗尽的位置</b>。它不是算子独占的（算子地板另算），也不是覆盖能买的（下一节）。只在单个位置训练的网络可以在墙上凿一个孔（κ&gt;1 的系列甚至把墙推得更远），但想用一个权重吃下全范围的网络，撞在 q<sub>N</sub> 附近。</p>
 <h3>第四版：策略刚性 × 几何相变</h3>
 <p>第三版把墙归为「容量边界」，但「容量」这个词还是太笼统——到底缺在哪？最新的机制卡把这个问题拆成了两块可以分别测量的东西。</p>
 <p><b>第一块：位置不是拟合的，是推出来的。</b>把传播算子的带限掩模边界推到网格奈奎斯特频率 1/(2p)，解出来正是 q* = (x/2)·√(4p<sup>2</sup>−λ<sup>2</sup>) ≈ m·p<sup>2</sup>，450 nm 处 = %(m1_qstar_pred)s nm·mm——与三个波长实测墙位的最大偏差只有 %(m1_dev_max)s%%。它的物理意义一句话：单个像素衍射斑恰好铺满整个阵列的距离——近于这个距离，全息映射进入振荡的菲涅尔区；远于它，进入光滑的夫琅禾费区。墙就坐在这条分界线上。</p>
@@ -700,21 +710,21 @@ BODY = """
 %(fig_spectra)s
 <div class="cap"><b>图 4 · 载波频谱四方对比（z=100 mm，λ=450 nm，近场）。</b>横轴空间频率（奈奎斯特单位），纵轴输出复数场的能量占比。两个撞墙网络（红/灰）把九成八以上的能量压在贴近网格极限的高频载波上；两个近场存活者（青/蓝）以低频为主。</div>
 </div>
-<p>决定性的一票来自低通控制：把输入图像的高频逐级切掉（最狠一档只留 1/8 奈奎斯特），四个档位下墙的位置<b>逐位不动</b>——载波需求纯由几何决定，与图像内容无关。所以第四版结论：<b>墙 = 几何钉死的载波频率需求撞上像素网格的奈奎斯特极限；撞不撞墙的分水岭不是容量大小，是网络会不会随距离切换编码策略</b>。这一版同时解释了前面五种打法为什么都治不动——预算、框架、输入编码都碰不到「策略由训练分布决定」这一层。那么「强迫网络学会低频」行不行？随后的干预实验给出了干脆的答案：用损失惩罚压载波，剂量越狠、近场越差（深区跌到 %(f87c_deep_lo)s–%(f87c_deep_hi)s dB，比不干预还低）——<b>惩罚只禁止旧策略，从不教新策略</b>。低频编码确实能救近场（深区专训网络和逐图 Adam 都证明了），但它只能由数据或逐图优化提供。这是系列篇二《交付篇》设计交付方案的出发点：低频策略只能由专门组件提供——这不是工程妥协，是机制必然。</p>
+<p>决定性的一票来自低通控制：把输入图像的高频逐级切掉（最狠一档只留 1/8 奈奎斯特），四个档位下墙的位置<b>逐位不动</b>——载波需求纯由几何决定，与图像内容无关。所以第四版结论：<b>墙 = 几何决定的载波频率需求撞上像素网格的奈奎斯特极限；撞不撞墙的分水岭不是容量大小，是网络会不会随距离切换编码策略</b>。这一版同时解释了前面五种打法为什么都治不动——预算、框架、输入编码都碰不到「策略由训练分布决定」这一层。那么「强迫网络学会低频」行不行？随后的干预实验给出了干脆的答案：用损失惩罚压载波，剂量越狠、近场越差（深区跌到 %(f87c_deep_lo)s–%(f87c_deep_hi)s dB，比不干预还低）——<b>惩罚只禁止旧策略，从不教新策略</b>。低频编码确实能救近场（深区专训网络和逐图 Adam 都证明了），但它只能由数据或逐图优化提供。这是系列篇二《交付篇》设计交付方案的出发点：低频策略只能由专门组件提供——这不是工程妥协，是机制必然。</p>
 </section>
 
 <section id="s5">
 <h2><span class="no">05</span>买不动的墙：一次控制实验</h2>
 <div class="takeaway"><b>一句话</b>：把训练数据铺进墙内侧、预算再加五倍，悬崖纹丝不动——这堵墙不买「覆盖」和「努力」的账。</div>
 <p>第二版假说值得一轮公平的检验。我们做了一个单变量控制实验：所有配置与基线完全相同，只把训练分布的 q 下界从 %(q_old)d 压到 %(q_new)d——铺进墙内侧 %(pave)s nm·mm，跨过整面墙。训练照旧 %(steps)s 步，加固守卫全程零触发。</p>
-<p>结果分两半。<b>深区买回一半</b>：z=90/100/110 mm 的读数从 %(deep_fa)s dB 升到 %(deep_qx)s dB（λ=450 nm）。<b>但墙钉死</b>：三个波长的悬崖落点只挪了一个网格步（113→111 / 97→96 / 78→78），换算成 q，从 %(q_fa)s 到 %(q_qx)s nm·mm——铺了 %(pave)s 的覆盖，只买回 %(q_buy)s。覆盖在墙以下饱和。</p>
-<p>而账单来了：工作带内的合并读数（18 个带内成员，BAND 矩形滤出）从 %(fa_band)s dB 掉到 %(qext_band)s dB。这笔 −%(delta)s dB 的账，我们用两个对照臂做了分解：</p>
+<p>结果分两半。<b>深区挽回一半</b>：z=90/100/110 mm 的读数从 %(deep_fa)s dB 升到 %(deep_qx)s dB（λ=450 nm）。<b>但墙不动</b>：三个波长的悬崖落点只挪了一个网格步（113→111 / 97→96 / 78→78），换算成 q，从 %(q_fa)s 到 %(q_qx)s nm·mm——铺了 %(pave)s 的覆盖，只挽回 %(q_buy)s。覆盖在墙以下饱和。</p>
+<p>而账单来了：工作带内的合并读数（18 个带内评测点，BAND 矩形滤出）从 %(fa_band)s dB 掉到 %(qext_band)s dB。这笔 −%(delta)s dB 的账，我们用两个对照组做了分解：</p>
 <div class="figbox">
 %(fig_inband)s
-<div class="cap"><b>图 4 · 带内代价分解。</b>裁剪截断对照 %(clip)s dB / 新鲜流对照 %(fresh)s dB / 覆盖扩展 %(qext)s dB vs 基线 %(fa)s dB。新鲜流一项还了清白（多样性不是主因），裁剪截断能追回大半——原主嫌疑是<b>步数摊薄</b>：同样的训练预算摊到近乎翻倍的 q 域。五倍预算实验已有答案：+0.07 dB，摊薄否决，<b>容量边界坐实</b>（见下）。</div>
+<div class="cap"><b>图 4 · 带内代价分解。</b>裁剪截断对照 %(clip)s dB / 新鲜流对照 %(fresh)s dB / 覆盖扩展 %(qext)s dB vs 基线 %(fa)s dB。新鲜流一项还了清白（多样性不是主因），裁剪截断能追回大半——原主嫌疑是<b>步数摊薄</b>：同样的训练预算摊到近乎翻倍的 q 域。五倍预算实验已有答案：+0.07 dB，摊薄否决，<b>容量边界证实</b>（见下）。</div>
 </div>
 <div class="callout red"><b>这一节的判据是预登记的。</b>深区收复 ≥+8 dB / 带内损失 ≤0.5 dB 等阈值写死在实验日志里、出数之前。深区收复 +8.3（z=90）、带内 −4.6——两项一过一挂，没有挑选空间。</div>
-<p><b>五倍预算分离实验：已有答案。</b>−4.6 dB 是摊薄还是容量？同一个配方、唯一变量是步数（20k→100k），判定阈值在训练前写死（带内回到 ≥34.2 → 摊薄主导；≤32.0 → 容量边界坐实）。结果：带内 %(budget_band)s dB——5 倍预算只买回 %(budget_gain)s dB；深区 z=90/100/110 = %(budget_deep)s，与 20k 步版本逐位几乎相同；悬崖三 λ 钉死 111/96/78。此外一个行为学证据：100k 步里最好的验证 checkpoint 落在 %(budget_step)s 步——后 %(budget_tail)s 步无一次刷新。<b>摊薄假说被否决，容量边界坐实。</b>墙不是预算砌的，是结构砌的。</p>
+<p><b>五倍预算分离实验：已有答案。</b>−4.6 dB 是摊薄还是容量？同一训练配置、唯一变量是步数（20k→100k），判定阈值在训练前写死（带内回到 ≥34.2 → 摊薄主导；≤32.0 → 容量边界证实）。结果：带内 %(budget_band)s dB——5 倍预算只挽回 %(budget_gain)s dB；深区 z=90/100/110 = %(budget_deep)s，与 20k 步版本逐位几乎相同；悬崖三波长不动 111/96/78。此外一个行为学证据：100k 步里最好的验证 checkpoint 落在 %(budget_step)s 步——后 %(budget_tail)s 步无一次刷新。<b>摊薄假说被否决，容量边界证实。</b>墙不是预算砌的，是结构砌的。</p>
 </section>
 
 <section id="s6">
@@ -739,7 +749,7 @@ BODY = """
 <section id="s7">
 <h2><span class="no">07</span>未决问题（二阶）</h2>
 <div class="takeaway"><b>一句话</b>：墙的位置、本质、不可消除性已经定论，但还有四个更深的问题没有答案——列在这里，既是诚实，也是后续工作的清单。</div>
-<p>本篇 03–06 节给出的是墙的一阶结论：位置由 q<sub>N</sub> = N·p<sup>2</sup> 钉死、机制是载波策略撞上几何相变、且不可通过覆盖/预算/惩罚消除。但以下四个二阶机制问题仍然开放，按可解性排序：</p>
+<p>本篇 03–06 节给出的是墙的一阶结论：位置由 q<sub>N</sub> = N·p<sup>2</sup> 决定、机制是载波策略撞上几何相变、且不可通过覆盖/预算/惩罚消除。但以下四个二阶机制问题仍然开放，按可解性排序：</p>
 <table>
 <tr><th style="width:38%%">未决问题</th><th style="width:30%%">现状</th><th>切入方式</th></tr>
 <tr><td>悬崖为什么是一步坠崖而非缓坡（锐度由什么决定）</td><td>现象明确，机制未定</td><td>ASM 带宽掩模开启锐度的解析推导 + 现有悬崖数据重分析（零训练成本，进行中）</td></tr>
@@ -764,8 +774,8 @@ BODY = """
 <h3>哪些证据会推翻我们</h3>
 <p>诚实起见，列出能动摇本文结论的具体场景：</p>
 <ul>
-<li><b>κ 是不是真的家族常数。</b>目前 55 个锚点的留一验证是仿真内的证据；换一个平台上实拍标定 κ，如果读数落在家族带之外，墙位预测就只是本平台的经验律。</li>
-<li><b>墙外覆盖。</b>部署方案把深区买回了可用线，但全是带内/墙内侧的账；墙更远处（本工作带外）没有交付读数。</li>
+<li><b>κ 是不是真的系列常数。</b>目前 55 个实测参考点的留一验证是仿真内的证据；换一个平台上实拍标定 κ，如果读数落在系列容差带之外，墙位预测就只是本平台的经验律。</li>
+<li><b>墙外覆盖。</b>部署方案把深区挽回了可用线，但全是带内/墙内侧的账；墙更远处（本工作带外）没有交付读数。</li>
 <li><b>深区专训网络的沟。</b>四条沟我们判为真实共振并交由精修处理；如果后续实拍里沟变宽、变密，第部署方案的成本假设就要重算。</li>
 </ul>
 </section>
@@ -777,10 +787,10 @@ BODY = """
 <tr><th>正文结论</th><th>关键数字</th><th>数据文件</th><th>口径</th></tr>
 <tr><td>三波长悬崖曲线（基线网络/覆盖扩展网络/SGWN）</td><td class="num">onset 113/97/78 · 111/96/78 · 111/96/78</td><td><code>isoq_fa_finez_*.json</code><br><code>isoq_fa_qext_finez_*.json</code><br><code>isoq_sgwn_finez_*.json</code></td><td>6 图评测集，em 口径</td></tr>
 <tr><td>十一波长质量面（图 1b / qs3d）</td><td class="num">%(q11_npts)d 格实测 · %(q11_lo).1f–%(q11_hi).1f dB</td><td><code>lambdascan_merged_11lam.json</code></td><td>two_w 交付口径，100 图，无插值</td></tr>
-<tr><td>墙定律 LOO 验证</td><td class="num">%(loo_pass)d/%(loo_total)d 臂过带</td><td><code>qwall_loo_validation.json</code></td><td>55 锚点，卡 L 预登记</td></tr>
-<tr><td>κ 家族常数</td><td class="num">%(kappa)s / %(kappa_cons)s</td><td><code>qwall_loo_validation.json</code></td><td>revm3 中位 / 小节距保守</td></tr>
+<tr><td>墙定律 LOO 验证</td><td class="num">%(loo_pass)d/%(loo_total)d 臂过带</td><td><code>qwall_loo_validation.json</code></td><td>55 个实测参考点，卡 L 预登记</td></tr>
+<tr><td>κ 系列常数</td><td class="num">%(kappa)s / %(kappa_cons)s</td><td><code>qwall_loo_validation.json</code></td><td>revm3 中位 / 小节距保守</td></tr>
 <tr><td>覆盖扩展深区读数</td><td class="num">20.22/18.55/19.27</td><td><code>isoq_fa_qext_lib.json</code> C1 组</td><td>450 nm，z=90/100/110</td></tr>
-<tr class="hl"><td>带内合并（判据主读数）</td><td class="num">%(fa_band)s → %(qext_band)s → %(budget_band)s</td><td><code>isoq_fa_fusion_lib.json</code><br><code>isoq_fa_qext_lib.json</code><br><code>isoq_fa_budget_lib.json</code></td><td>18 成员 BAND 矩形滤出，预登记判据</td></tr>
+<tr class="hl"><td>带内合并（判据主读数）</td><td class="num">%(fa_band)s → %(qext_band)s → %(budget_band)s</td><td><code>isoq_fa_fusion_lib.json</code><br><code>isoq_fa_qext_lib.json</code><br><code>isoq_fa_budget_lib.json</code></td><td>18 评测点 BAND 矩形滤出，预登记判据</td></tr>
 <tr><td>五倍预算分离实验</td><td class="num">%(budget_gain)s dB（带内增量）</td><td><code>verdict_f80.json</code><br><code>isoq_fa_budget_finez_450.json</code></td><td>100k 步 vs 20k 步，同配方</td></tr>
 <tr><td>深区混合交付三层读数</td><td class="num">%(deep_f81)s / %(adam_range)s</td><td><code>verdict_f81.json</code><br><code>isoq_f81deepband_finez_450.json</code></td><td>z=90/100/110 @450，深区专训网络 + Adam K=200</td></tr>
 <tr><td>深区锯齿判真（跨口径审计）</td><td class="num">%(f83_zs)s mm · %(f83_min_drop).1f–%(f83_max_drop).1f dB</td><td><code>verdict_f83.json</code><br><code>sgwn_em_finez_450.json</code><br><code>f81_native_finez_450.json</code></td><td>4 沟等间隔 9 mm，双向换尺 41+41 点</td></tr>
@@ -797,7 +807,7 @@ BODY = """
 </section>
 
 <footer>
-<p><b>声明与致谢</b>：本文所有实验在仿真口径下完成；对第三方权重的评测仅用于科学对照，SGWN 的数字以其论文原文为准。完整证据（判决 JSON、复算脚本、实验日志）见开源仓库 <a href="https://github.com/Arcohyp/cgh-wall-law" target="_blank">Arcohyp/cgh-wall-law</a>——本文每个数字悬停可见其数据来源，clone 后即可对照复验。本文所评网络家族的训练代码见 <a href="https://github.com/Arcohyp/conditional-asm-cgh" target="_blank">Arcohyp/conditional-asm-cgh</a>（Optics Express 2026，<a href="https://doi.org/10.1364/OE.610780" target="_blank">DOI: 10.1364/OE.610780</a>）。</p>
+<p><b>声明与致谢</b>：本文所有实验在仿真口径下完成；对第三方权重的评测仅用于科学对照，SGWN 的数字以其论文原文为准。完整证据（判决 JSON、复算脚本、实验日志）见开源仓库 <a href="https://github.com/Arcohyp/cgh-wall-law" target="_blank">Arcohyp/cgh-wall-law</a>——本文每个数字悬停可见其数据来源，clone 后即可对照复验。本文所评网络系列的训练代码见 <a href="https://github.com/Arcohyp/conditional-asm-cgh" target="_blank">Arcohyp/conditional-asm-cgh</a>（Optics Express 2026，<a href="https://doi.org/10.1364/OE.610780" target="_blank">DOI: 10.1364/OE.610780</a>）。</p>
 <p class="meta">© 2026 %(author)s · 生成于 build_blog.py · data JSON %(n_json)d 个</p>
 </footer>
 </div>
@@ -807,15 +817,15 @@ BODY = """
     fig_cliffs=fig_cliffs(), fig_law=fig_law(), fig_niche=fig_niche(), fig_spectra=fig_spectra(),
     fig_qs_heatmap=fig_qs_heatmap(),
     q11_npts=q11_npts, q11_lo=q11_lo, q11_hi=q11_hi,
-    wlo11=prov('%.1fk' % (wlo11 / 1000), 'make_fig_qs.py knee 检测', '池化曲线 −0.5 dB 阈'),
-    whi11=prov('%.1fk' % (whi11 / 1000), 'make_fig_qs.py knee 检测', '池化曲线 −3.0 dB 阈'),
+    wlo11=prov('%.1fk' % (wlo11 / 1000), 'make_fig_qs.py knee 检测', '合并曲线 −0.5 dB 阈'),
+    whi11=prov('%.1fk' % (whi11 / 1000), 'make_fig_qs.py knee 检测', '合并曲线 −3.0 dB 阈'),
     q11_at150=prov(f1(q11_450[q11_zs.index(150.0)]), 'data/lambdascan_merged_11lam.json', '450nm z=150'),
     q11_638_at150=prov(f1(q11_tw[638][q11_zs.index(150.0)]), 'data/lambdascan_merged_11lam.json', '638nm z=150'),
     fig_inband=fig_inband(), fig_speed=fig_speed(), fig_caliber=fig_caliber(), fig_sigma=fig_sigma(),
     fa110=prov(f1(fa_deep.get(110, 0)), 'data/isoq_fa_fusion_lib.json#C1', 'z=110, 450nm'),
     fa111=prov(f1(dict(fa450_fz).get(111, 0)), 'data/isoq_fa_finez_450.json', 'z=111, 450nm'),
     q_N=prov('%d' % q_N, 'N=3840, p=3.6um', '单位 nm·mm'),
-    kappa=prov('%.4f' % kappa_med, 'data/qwall_loo_validation.json', 'revm3 家族中位'),
+    kappa=prov('%.4f' % kappa_med, 'data/qwall_loo_validation.json', 'revm3 系列中位'),
     kappa_cons=prov('%.3f' % kappa_cons, 'data/qwall_loo_validation.json', '小节距保守'),
     fb_lo=int(family_band[0]), fb_hi=int(family_band[1]),
     loo_pass=loo_pass, loo_total=loo_total,
@@ -825,9 +835,9 @@ BODY = """
     deep_fa=deep_fa_str, deep_qx=deep_qx_str,
     q_fa=prov('%.1fk' % (q_fa / 1000), '三 λ onset×λ 均值'), q_qx=prov('%.1fk' % (q_qext / 1000), '三 λ onset×λ 均值'),
     q_buy=prov('%.1fk' % ((q_fa - q_qext) / 1000), 'q_fa − q_qext', '三 λ 均值差'),
-    fa_band=prov(f(fa_band), 'data/isoq_fa_fusion_lib.json', '18 成员 BAND 合并'),
-    qext_band=prov(f(qext_band), 'data/isoq_fa_qext_lib.json', '18 成员 BAND 合并'),
-    budget_band=prov(f(budget_band), 'data/isoq_fa_budget_lib.json', '18 成员 BAND 合并'),
+    fa_band=prov(f(fa_band), 'data/isoq_fa_fusion_lib.json', '18 评测点 BAND 合并'),
+    qext_band=prov(f(qext_band), 'data/isoq_fa_qext_lib.json', '18 评测点 BAND 合并'),
+    budget_band=prov(f(budget_band), 'data/isoq_fa_budget_lib.json', '18 评测点 BAND 合并'),
     budget_gain=prov('+%.3f' % (budget_band - qext_band), 'budget_band − qext_band', '100k 步 − 20k 步'),
     budget_deep=prov('%s/%s/%s' % (f1(budget_deep[90.0]), f1(budget_deep[100.0]), f1(budget_deep[110.0])), 'data/isoq_fa_budget_finez_450.json', 'z=90/100/110'),
     budget_step=prov('%dk' % (budget_best_step // 1000), 'experiments/f80_budget_s42/history.json', 'best valid'),
