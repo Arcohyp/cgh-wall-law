@@ -71,6 +71,19 @@ f81_deep_gain = {z: f81_deep[z] - fa_deep.get(z, 0) for z in (90, 100, 110)}
 f81_min_gain = min(f81_deep_gain.values())
 f81_adam_floor = min(f81_adam.values())
 
+# ---- 90th f90 上岗（条件器扩容深区网络，取代 f81）----
+f90_v = load('blog', 'data', 'verdict_f90.json')
+f90_min = f90_v['main1_min']['scan_min']
+f90_ns = list(f90_v['main2_double']['notches'].values()) + list(f90_v['main2_double']['shoulders'].values())
+f90_live = sum(f90_v['main3_live']['live_em'][k] for k in ('90.0', '100.0', '110.0')) / 3
+f90d = load('blog', 'data', 'f90_delivery_eval.json')
+f90_dmin = min(q['delta_vs_adam'] for q in f90d['quality_vs_adam'])
+f90_dmax = max(q['delta_vs_adam'] for q in f90d['quality_vs_adam'])
+f90p = load('blog', 'data', 'f90_packed_speed.json')
+f90_pk_ms = f90p['models']['f90']['packed_ms']
+f90_lo = load('blog', 'data', 'isoq_f90_fullband_lo.json')
+f90_z70 = [m['psnr_em_mean'] for m in f90_lo['members'] if m['z'] == 70.0][0]
+
 # ---- 83rd 跨口径锯齿审计 ----
 f83_v = load('wall_law', 'data', 'verdict_f83.json')
 f83_range = f83_v['A_range_db']
@@ -151,15 +164,16 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ {kappa_lo:.0f}–{kappa_hi:.0
 | 同一任务带内 vs 覆盖扩展 | {fa_band:.3f} → {qext_band:.3f} dB（Δ{delta:+.3f}） | `blog/data/isoq_fa_fusion_lib.json` + `isoq_fa_qext_lib.json` |
 | 5× 预算也买不动墙（容量边界坐实） | {qext_band:.3f} → {budget_band:.3f} dB（{budget_gain:+.3f}），深区/onset 分毫未动，best ckpt @{budget_best_step // 1000}k | `blog/data/isoq_fa_budget_lib.json` + `verdict_f80.json` |
 | 深区不是死区 | z=90 买回 {deep_gain[90]:+.2f} dB（{fa_deep.get(90, 0):.1f} → {qx_deep.get(90, 0):.1f}） | `blog/data/isoq_fa_qext_finez_450.json` |
-| 深区交付：深区专训网络买回深区 | z=90/100/110 = {f81_deep[90]:.1f}/{f81_deep[100]:.1f}/{f81_deep[110]:.1f}（{f81_min_gain:+.1f}~{max(f81_deep_gain.values()):+.1f} dB），单点网络覆盖半径 < 4 mm | `blog/data/verdict_f81.json` |
-| 逐图 Adam 兜底全绿 | K=200 八点 {f81_adam_floor:.1f}–{max(f81_adam.values()):.1f} dB，无病态点 | `blog/data/verdict_f81.json` |
+| 深区交付：f90 深区网络直读 | z=90/100/110 均值 {f90_live:.1f} dB、全扫 min {f90_min:.1f}、四条周期沟全消除（沟点+右肩 30+） | `blog/data/verdict_f90.json` |
+| f90 直读超 Adam 精修 | 8 深区点全部超过 K=200 精修 {f90_dmin:+.1f}~{f90_dmax:+.1f} dB——Adam 从必需降为可选 | `blog/data/f90_delivery_eval.json` |
+| f90 单权重全带 + 速度 | q∈[31.5k,135k] 全段 ≥25（近至 z=70 读 {f90_z70:.1f}）、packed3x {f90_pk_ms:.1f} ms/图 | `blog/data/isoq_f90_fullband_lo.json` + `f90_packed_speed.json` |
 | 锯齿判真（跨口径审计） | 它的模型我方口径 {len(f83_notches)} 沟全零（range {f83_range:.1f} dB）；我方窄域网 4 条等间隔 9 mm 沟（{f83_min_drop:.1f}–{f83_max_drop:.1f} dB）四重口径全复现 | `wall_law/data/verdict_f83.json` |
 | 药方跨框架不奏效 | 窄域微调喂进它的训练框架：em-onset {f84_onset:.0f} 纹丝不动（基线 111）、深区 {f84_deep:.1f} dB、带内遗忘 {f84_drop:.2f} dB；其原口径深区反掉 ~3 dB | `wall_law/data/verdict_f84.json` |
 | 速度不掉 | 20 步 Adam ≈ {k20:.0f} ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
 
-> 完整故事线（9 节中文博客，{n_prov} 个悬停溯源点，每个数字悬停可见数据出处）：
-> **[在线阅读 · GitHub Pages](https://arcohyp.github.io/cgh-wall-law/)**（点开即看，无需 clone）
-> 源文件：[blog/index.html](blog/index.html)（仓库内）
+> 完整故事线（系列中文博客：篇一《墙篇》+ 篇二《交付篇》，{n_prov} 个悬停溯源点，每个数字悬停可见数据出处）：
+> **[在线阅读 · GitHub Pages](https://arcohyp.github.io/cgh-wall-law/)**（系列目录页，点开即看）
+> 篇一《墙篇》[blog/wall/](blog/wall/index.html) · 篇二《交付篇》[blog/delivery/](blog/delivery/index.html)
 
 ## 结论速查
 
@@ -171,6 +185,11 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ {kappa_lo:.0f}–{kappa_hi:.0
 - **C5 推墙失败**：窗口 / base / 损失 / 初始化 / 采样 / 条件器 / pitch 九个旋钮全部实测排除
 - **C33/C37 算符地板**：z_wall = 1.135·S·p_img/λ，无源光路在固定像尺寸下移不动墙
 - **C52 交付口径**：照明 σ_λ 未知时唯一稳赢形态是 bank（phased bank vs 精修的最终判决）
+- **C59 载波说**：墙 = 几何相变（q* = m·p²）× 高频载波策略——撞墙网络把 98%+ 能量压在载波上，分水岭是会不会随距离切换编码
+- **C60 惩罚不提供策略**：频谱正则压载波，剂量越大深区越差——低频策略只能由数据或逐图优化驱动
+- **C63 容量破零和**：沟 = 条件器路径容量不足，净增加容量（f90）打破零和，四条周期沟真正消除
+- **C65 单权重全带**：f90 一个权重覆盖 q∈[31.5k, 135k] 全段 ≥25、无沟、近至 z=70
+- **C66 低频固有极限**：低频编码的墙在 q≈30k——换策略把墙推近 40% 但不能消除（各编码策略各有 Nyquist 极限）
 
 ## 复算
 
@@ -182,13 +201,13 @@ python wall_law/analyze/bandwidth_robust_verdict.py
 # 3. 11 波长扫描合并
 python wall_law/analyze/lambdascan_merge_verdict.py
 # 4. README/博客数字重注入（家规 4）
-python make_readme_fig.py && python build_readme.py && python blog/make_fig_qs.py && python blog/build_blog.py
+python make_readme_fig.py && python build_readme.py && python blog/build_wall.py && python blog/build_delivery.py && python blog/build_index.py
 ```
 
 ## 仓库结构
 
 ```
-blog/            中文技术博客（GitHub Pages 门面）+ {n_json} 个判决 JSON + 单命令重建脚本
+blog/            系列中文博客（目录 + 篇一 wall + 篇二 delivery，GitHub Pages 门面）+ {n_json} 个判决 JSON + 重建脚本
 wall_law/        墙定律线：data（{wl_json} 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论 + 07 代号表 + 09 结论金字塔 + 10 卡池 + 13 交付）
 backprop_field/  反传场线：code（{bp_code} 训练评测脚本，含 run_f79/f80/f81 预登记卡 + f82/f83/f84 审计卡）+ data（{bp_json} JSON）+ experiments
 ```

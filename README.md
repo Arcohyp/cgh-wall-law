@@ -20,15 +20,16 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1
 | 同一任务带内 vs 覆盖扩展 | 34.699 → 30.098 dB（Δ+4.600） | `blog/data/isoq_fa_fusion_lib.json` + `isoq_fa_qext_lib.json` |
 | 5× 预算也买不动墙（容量边界坐实） | 30.098 → 30.165 dB（+0.066），深区/onset 分毫未动，best ckpt @32k | `blog/data/isoq_fa_budget_lib.json` + `verdict_f80.json` |
 | 深区不是死区 | z=90 买回 +7.52 dB（12.7 → 20.2） | `blog/data/isoq_fa_qext_finez_450.json` |
-| 深区交付：深区专训网络买回深区 | z=90/100/110 = 27.6/27.7/27.8（+14.9~+15.9 dB），单点网络覆盖半径 < 4 mm | `blog/data/verdict_f81.json` |
-| 逐图 Adam 兜底全绿 | K=200 八点 28.4–28.9 dB，无病态点 | `blog/data/verdict_f81.json` |
+| 深区交付：f90 深区网络直读 | z=90/100/110 均值 30.5 dB、全扫 min 29.9、四条周期沟全消除（沟点+右肩 30+） | `blog/data/verdict_f90.json` |
+| f90 直读超 Adam 精修 | 8 深区点全部超过 K=200 精修 +1.7~+3.3 dB——Adam 从必需降为可选 | `blog/data/f90_delivery_eval.json` |
+| f90 单权重全带 + 速度 | q∈[31.5k,135k] 全段 ≥25（近至 z=70 读 25.8）、packed3x 9.8 ms/图 | `blog/data/isoq_f90_fullband_lo.json` + `f90_packed_speed.json` |
 | 锯齿判真（跨口径审计） | 它的模型我方口径 4 沟全零（range 1.4 dB）；我方窄域网 4 条等间隔 9 mm 沟（7.2–9.0 dB）四重口径全复现 | `wall_law/data/verdict_f83.json` |
 | 药方跨框架不奏效 | 窄域微调喂进它的训练框架：em-onset 111 纹丝不动（基线 111）、深区 11.9 dB、带内遗忘 0.38 dB；其原口径深区反掉 ~3 dB | `wall_law/data/verdict_f84.json` |
 | 速度不掉 | 20 步 Adam ≈ 167 ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
 
-> 完整故事线（9 节中文博客，112 个悬停溯源点，每个数字悬停可见数据出处）：
-> **[在线阅读 · GitHub Pages](https://arcohyp.github.io/cgh-wall-law/)**（点开即看，无需 clone）
-> 源文件：[blog/index.html](blog/index.html)（仓库内）
+> 完整故事线（系列中文博客：篇一《墙篇》+ 篇二《交付篇》，0 个悬停溯源点，每个数字悬停可见数据出处）：
+> **[在线阅读 · GitHub Pages](https://arcohyp.github.io/cgh-wall-law/)**（系列目录页，点开即看）
+> 篇一《墙篇》[blog/wall/](blog/wall/index.html) · 篇二《交付篇》[blog/delivery/](blog/delivery/index.html)
 
 ## 结论速查
 
@@ -40,6 +41,11 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1
 - **C5 推墙失败**：窗口 / base / 损失 / 初始化 / 采样 / 条件器 / pitch 九个旋钮全部实测排除
 - **C33/C37 算符地板**：z_wall = 1.135·S·p_img/λ，无源光路在固定像尺寸下移不动墙
 - **C52 交付口径**：照明 σ_λ 未知时唯一稳赢形态是 bank（phased bank vs 精修的最终判决）
+- **C59 载波说**：墙 = 几何相变（q* = m·p²）× 高频载波策略——撞墙网络把 98%+ 能量压在载波上，分水岭是会不会随距离切换编码
+- **C60 惩罚不提供策略**：频谱正则压载波，剂量越大深区越差——低频策略只能由数据或逐图优化驱动
+- **C63 容量破零和**：沟 = 条件器路径容量不足，净增加容量（f90）打破零和，四条周期沟真正消除
+- **C65 单权重全带**：f90 一个权重覆盖 q∈[31.5k, 135k] 全段 ≥25、无沟、近至 z=70
+- **C66 低频固有极限**：低频编码的墙在 q≈30k——换策略把墙推近 40% 但不能消除（各编码策略各有 Nyquist 极限）
 
 ## 复算
 
@@ -51,15 +57,15 @@ python wall_law/analyze/bandwidth_robust_verdict.py
 # 3. 11 波长扫描合并
 python wall_law/analyze/lambdascan_merge_verdict.py
 # 4. README/博客数字重注入（家规 4）
-python make_readme_fig.py && python build_readme.py && python blog/make_fig_qs.py && python blog/build_blog.py
+python make_readme_fig.py && python build_readme.py && python blog/build_wall.py && python blog/build_delivery.py && python blog/build_index.py
 ```
 
 ## 仓库结构
 
 ```
-blog/            中文技术博客（GitHub Pages 门面）+ 51 个判决 JSON + 单命令重建脚本
+blog/            系列中文博客（目录 + 篇一 wall + 篇二 delivery，GitHub Pages 门面）+ 55 个判决 JSON + 重建脚本
 wall_law/        墙定律线：data（142 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论 + 07 代号表 + 09 结论金字塔 + 10 卡池 + 13 交付）
-backprop_field/  反传场线：code（26 训练评测脚本，含 run_f79/f80/f81 预登记卡 + f82/f83/f84 审计卡）+ data（53 JSON）+ experiments
+backprop_field/  反传场线：code（26 训练评测脚本，含 run_f79/f80/f81 预登记卡 + f82/f83/f84 审计卡）+ data（58 JSON）+ experiments
 ```
 
 ## 预登记纪律
