@@ -90,6 +90,11 @@ m1_cp = load('m1c_carrier_probe.json')
 m1_sg = load('m1d_sgwn_spectrum.json')
 f90v = load('verdict_f90.json')
 f90d = load('f90_delivery_eval.json')
+f90fz = load('isoq_f90_finez_450.json')
+f90_deep = {m['z']: m['psnr_em_mean'] for m in f90fz['members']}
+f90_packed = load('f90_packed_speed.json')['models']['f90']
+f90_pk_ms = f90_packed['packed_ms']
+f90_pk_speedup = f90_packed['speedup']
 f90_vs_adam = [q['delta_vs_adam'] for q in f90d['quality_vs_adam']]
 f90_dmin = min(f90_vs_adam)
 f90_dmax = max(f90_vs_adam)
@@ -475,6 +480,7 @@ def fig_f81():
         ('基线网络直读', statistics.mean([fa_deep.get(z, 0) for z in (90, 100, 110)]), C_MUT),
         ('覆盖扩展网络', statistics.mean(list(qext_deep.values())), C_QX),
         ('深区专训网络（f81）', statistics.mean([f81_deep[z] for z in (90, 100, 110)]), C_FA),
+        ('f90 深区网络（现上岗）', statistics.mean([f90_deep[z] for z in (90, 100, 110)]), '#059669'),
         ('z=95 单点网络', f81_radius['dz+0'], '#0891b2'),
         ('单点网络 ±4mm 外推', statistics.mean([f81_radius['dz-4'], f81_radius['dz+4']]), '#94a3b8'),
         ('Adam K=200 兜底', min(f81_adam.values()), C_OK),
@@ -733,7 +739,7 @@ BODY = """
 %(fig_f81)s
 <div class="cap"><b>图 6b · 深区交付的三层读数（z=90–110 mm，λ=450 nm，6 图口径）。</b>基线网络直读（上左角）/%(deep_f81)s dB（深区专训网络）；单点网络只保住圆心；逐图 Adam K=200 八点 %(adam_floor)s–%(adam_ceil)s dB 兜底。带内用双权重，墙内侧深区用深区专训网络直读、逐图精修提纯——三层配方，两个权重库。</div>
 </div>
-<blockquote>配方（2026-12-06 定型）：带内 → 基线网络直读（%(fa_band)s dB 档）；深区 → <b>f90 深区网络直读</b>（30–31 dB，无沟，三波长全段过线）；极难图 → 逐图 Adam（<b>可选保险</b>，非必需——f90 直读已超 K=200 精修 %(f90_dmin)s~%(f90_dmax)s dB）。原「深区专训网络 + 每沟点 Adam 兜底」的三层形态已被 f90 取代。</blockquote>
+<blockquote>配方（2026-12-06 定型）：带内 → 基线网络直读（%(fa_band)s dB 档）；深区 → <b>f90 深区网络直读</b>（30–31 dB，无沟，三波长全段过线）；极难图 → 逐图 Adam（<b>可选保险</b>，非必需——f90 直读已超 K=200 精修 %(f90_dmin)s~%(f90_dmax)s dB）。原「深区专训网络 + 每沟点 Adam 兜底」的三层形态已被 f90 取代。f90 的 packed3x 速度 %(f90_pk_ms)s ms/图（4K，较原生 %(f90_pk_speedup)s 倍，输出与原生逐位等价）——质量与速度同时优于旧深区层。</blockquote>
 <p>Adam K=200 在全部八个 z 点（78–110 mm）上无病态点：算子在任何位置都健康，<b>真正撑不住的是「一个权重吃下全范围」这个想法</b>。</p>
 
 <h3>深区读数的最后一道质检</h3>
@@ -887,6 +893,8 @@ BODY = """
     f90_dmin=prov('%+.1f' % f90_dmin, 'data/f90_delivery_eval.json — quality_vs_adam delta min', 'f90 直读超精修最小'),
     f90_dmax=prov('%+.1f' % f90_dmax, 'data/f90_delivery_eval.json — quality_vs_adam delta max', 'f90 直读超精修最大'),
     f90_ms=prov('%.1f' % f90_ms, 'data/f90_delivery_eval.json — speed_native f90', 'f90 直读速度 ms/图'),
+    f90_pk_ms=prov('%.1f' % f90_pk_ms, 'data/f90_packed_speed.json — models.f90 packed_ms', 'f90 packed3x 速度'),
+    f90_pk_speedup=prov('%.1f' % f90_pk_speedup, 'data/f90_packed_speed.json — models.f90 speedup', 'f90 packed 加速比'),
 )
 
 HTML = ('<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n'
