@@ -79,8 +79,8 @@ def fig_notch():
 
 
 def fig_four():
-    labels = ['f81\n(原深区网络)', '招一·惩罚\n压载波', '招二·蒸馏\n抄 Adam 答案',
-              '招三·过采样\n沟点加练', '招四·扩容\n条件器加宽']
+    labels = ['f81\n(原深区网络)', '方法一·惩罚\n压载波', '方法二·蒸馏\n抄 Adam 答案',
+              '方法三·过采样\n沟点加练', '方法四·扩容\n条件器加宽']
     vals = [f81_z95, pen_z95, dis_z95, ovs_z95, cap_z95]
     cols = [C_F81, C_PEN, C_DIS, C_OVS, C_CAP]
     w, h = 640, 300
@@ -152,7 +152,7 @@ def fig_speed():
 TOC = [('d1', '问题：墙不可消除，但深区必须交付'),
        ('d2', '第一版方案：三层部署方案'),
        ('d3', '裂缝：f81 的四条周期沟'),
-       ('d4', '修复四招（三败一成）'),
+       ('d4', '四种修复方法（三次失败、一次成功）'),
        ('d5', 'f90 的四项交付验证'),
        ('d6', '最终交付配置'),
        ('d7', '边界：本篇的适用范围'),
@@ -191,20 +191,20 @@ BODY = """
 </section>
 
 <section id="d4">
-<h2><span class="no">04</span>修复四招（三败一成）</h2>
+<h2><span class="no">04</span>四种修复方法（三次失败、一次成功）</h2>
 <div class="takeaway"><b>一句话</b>：我们试了四种修复沟的方法——惩罚、蒸馏、过采样、扩容。前三种都失败（其中两种反而更差），只有第四种（给条件器扩容）真正消除了沟。</div>
 <p>修复沟的尝试按「对机制的理解深度」排列，恰好构成一个递进的排除过程：</p>
-<h3>招一 · 惩罚：逼网络少用高频载波（失败，且更差）</h3>
+<h3>方法一 · 惩罚：逼网络少用高频载波（失败，且更差）</h3>
 <p>思路：既然沟与高频载波有关，就在训练损失里加一项惩罚，压低网络输出的高频成分。结果：惩罚剂量越大，深区画质越差（z=95 从 f81 的 %(f81_z95)s dB 跌到 %(pen_z95)s dB）。原因：高频载波是近处重建的<b>必要成分</b>（近处条纹天然致密），不是「错误策略」——惩罚只禁止了旧编码，却教不会新编码。剂量加大后网络「放弃重建、只求合规」，画质崩塌。<b>结论：惩罚不提供策略。</b></p>
-<h3>招二 · 蒸馏：让 Adam 做出标准答案给网络抄（失败）</h3>
+<h3>方法二 · 蒸馏：让 Adam 做出标准答案给网络抄（失败）</h3>
 <p>思路：Adam 逐图优化能在沟点做出 28 dB 的解，把这些解作为训练目标让网络模仿。结果：网络学到了 Adam 解的「频谱形状」（低频占比 0.745），却学不到「逐像素相位精度」，重建只有 %(dis_z95)s dB。原因：Adam 的解来自逐像素优化，其精度超出卷积网络的表达能力——模仿只能逼近统计形状，不可达重建精度。<b>结论：学目标（怎样算好）不学答案（照抄谁）；f81 的成功恰在于它学的是重建目标而非某个具体解。</b></p>
-<h3>招三 · 过采样：在沟的位置重点加练（部分有效，但有代价）</h3>
+<h3>方法三 · 过采样：在沟的位置重点加练（部分有效，但有代价）</h3>
 <p>思路：沟点训练样本少，那就把沟点邻域的采样密度提高 15 倍。结果：沟点确实从 %(f81_z95)s dB 提升到 %(ovs_z95)s dB（过了可用线）——但原本健康的相邻点（z=87/96/105/114）反而从 27 dB 跌到 21–23 dB。原因：在总容量固定时，提升沟点只能挪用邻近点的容量——「填平沟点」必然「挖坏邻点」。<b>结论：过采样是容量的零和再分配，不能净增加。</b></p>
-<h3>招四 · 扩容：给条件器净增加容量（成功）</h3>
+<h3>方法四 · 扩容：给条件器净增加容量（成功）</h3>
 <p>思路：既然零和的根源是容量固定，那就净增加容量——把 f81 的条件器（负责按 z 调制输出的部件）维度从 64 扩到 128、基座分辨率从 128 扩到 256（参数量从 85,588 增至 161,556，1.89 倍）。结果：沟点、相邻点、活区<b>全部</b>升到 %(cap_z95)s dB 量级，且互不影响——净增加的容量打破了零和。<b>结论：沟是条件器路径的容量不足，净增加容量即可消除。</b></p>
 <div class="figbox">
 %(fig_four)s
-<div class="cap"><b>图 2 · 修复四招在 z=95 mm 沟点的读数对比。</b>f81 原网络 %(f81_z95)s dB；招一惩罚 %(pen_z95)s dB（更差）、招二蒸馏 %(dis_z95)s dB（更差）、招三过采样 %(ovs_z95)s dB（过线但挖坏邻点）、招四扩容 %(cap_z95)s dB（真正消除）。绿色虚线为 25 dB 可用线。</div>
+<div class="cap"><b>图 2 · 四种修复方法在 z=95 mm 沟点的读数对比。</b>f81 原网络 %(f81_z95)s dB；方法一惩罚 %(pen_z95)s dB（更差）、方法二蒸馏 %(dis_z95)s dB（更差）、方法三过采样 %(ovs_z95)s dB（过线但挖坏邻点）、方法四扩容 %(cap_z95)s dB（真正消除）。绿色虚线为 25 dB 可用线。</div>
 </div>
 </section>
 
@@ -263,7 +263,7 @@ BODY = """
 <table>
 <tr><th>数据文件</th><th>内容</th></tr>
 <tr><td><code>isoq_f81notch_ctrl_finez_450.json</code></td><td>f81 深区 1 mm 细扫（四条沟的原始读数）</td></tr>
-<tr><td><code>verdict_f86b.json / verdict_f88.json / verdict_f89.json / verdict_f90.json</code></td><td>修复四招（惩罚/蒸馏/过采样/扩容）的判读结论</td></tr>
+<tr><td><code>verdict_f86b.json / verdict_f88.json / verdict_f89.json / verdict_f90.json</code></td><td>四种修复方法（惩罚/蒸馏/过采样/扩容）的判读结论</td></tr>
 <tr><td><code>isoq_f90_finez_450.json</code></td><td>f90 深区 1 mm 全扫（验证一）</td></tr>
 <tr><td><code>f90_delivery_eval.json</code></td><td>f90 直读 vs Adam 精修对比（验证二）+ 原生速度</td></tr>
 <tr><td><code>isoq_f90_fullband_lo.json / isoq_f90_fullband_hi.json</code></td><td>f90 单权重全带极端段（验证三）</td></tr>
@@ -308,10 +308,10 @@ def main():
         'f81_notch_max': prov('%.1f' % max(f81_notch), 'data/isoq_f81notch_ctrl_finez_450.json — notch max', 'f81 沟点最高'),
         'notch_period': prov('9', 'data/isoq_f81notch_ctrl_finez_450.json — notch spacing', '沟周期 mm'),
         'f81_z95': prov('%.1f' % f81_z95, 'data/isoq_f81notch_ctrl_finez_450.json — z=95', 'f81 z95 沟点'),
-        'pen_z95': prov('%.1f' % pen_z95, 'data/verdict_f86b.json — deep z=95', '招一惩罚 z95'),
-        'dis_z95': prov('%.1f' % dis_z95, 'data/verdict_f88.json — notch z=95', '招二蒸馏 z95'),
-        'ovs_z95': prov('%.1f' % ovs_z95, 'data/verdict_f89.json — f89 notch z=95', '招三过采样 z95'),
-        'cap_z95': prov('%.1f' % cap_z95, 'data/verdict_f90.json — notch z=95', '招四扩容 z95'),
+        'pen_z95': prov('%.1f' % pen_z95, 'data/verdict_f86b.json — deep z=95', '方法一惩罚 z95'),
+        'dis_z95': prov('%.1f' % dis_z95, 'data/verdict_f88.json — notch z=95', '方法二蒸馏 z95'),
+        'ovs_z95': prov('%.1f' % ovs_z95, 'data/verdict_f89.json — f89 notch z=95', '方法三过采样 z95'),
+        'cap_z95': prov('%.1f' % cap_z95, 'data/verdict_f90.json — notch z=95', '方法四扩容 z95'),
         'f90_min': prov('%.1f' % f90_min, 'data/verdict_f90.json — scan_min', 'f90 全扫最低'),
         'f90_notch_min': prov('%.1f' % min(f90_notches), 'data/verdict_f90.json — notches+shoulders min', 'f90 沟区最低'),
         'f90_notch_max': prov('%.1f' % max(f90_notches), 'data/verdict_f90.json — notches+shoulders max', 'f90 沟区最高'),
@@ -336,7 +336,7 @@ def main():
     render_page(
         title='深区交付：从一个网络到一个配方',
         kicker='系列博客 · 篇二 · 计算全息的工程交付',
-        sub='墙不可消除，但深区必须交付——从一个有缺陷的专用网络，到四种修复方案的三败一成，再到直读超过精修的 f90',
+        sub='墙不可消除，但深区必须交付——从一个有缺陷的专用网络，到四种修复方案的三次失败、一次成功，再到直读超过精修的 f90',
         meta=meta, toc=TOC, body=body,
         series_nav=series_nav_html('delivery'),
         out_path=os.path.join(out, 'index.html'),

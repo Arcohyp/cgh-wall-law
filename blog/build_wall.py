@@ -543,7 +543,7 @@ def fig_dataflow_ours():
     box(146, 128, 112, 40, 'z、λ 条件器', '#7c3aed', sub='编码距离与波长')
     arrow(202, 128, 202, 106, col='#7c3aed')
     arrow(258, 148, 330, 106, col='#7c3aed')
-    p.append('<text x="344" y="140" font-size="11" fill="#7c3aed">条件器把 z、λ 注入主干——网络由此「知道」当前距离与波长（z 条件化）</text>')
+    p.append('<text x="300" y="140" font-size="11" fill="#7c3aed">条件器注入 z、λ（网络由此知道距离与波长）</text>')
     p.append('<text x="14" y="26" class="barlab" font-weight="700" fill="#1f2937">我们的模型：图像 + (z, λ) → 纯相位全息图</text>')
     p.append('</svg>')
     return ''.join(p)
@@ -579,7 +579,7 @@ def fig_dataflow():
     box(140, 118, 108, 40, 'z、λ 条件器', '#7c3aed', sub='编码距离与波长')
     arrow(194, 118, 194, 92, col='#7c3aed')
     arrow(248, 138, 320, 92, col='#7c3aed')
-    p.append('<text x="330" y="128" font-size="11" fill="#7c3aed">条件器把 z、λ 注入主干（网络「知道」距离和波长）</text>')
+    p.append('<text x="320" y="128" font-size="11" fill="#7c3aed">条件器注入 z、λ（z 条件化）</text>')
 
     # ---- row 2: SGWN ----
     p.append('<text x="14" y="196" class="barlab" font-weight="700" fill="#1f2937">SGWN（对方模型）</text>')
@@ -592,7 +592,8 @@ def fig_dataflow():
     p.append('<rect x="560" y="214" width="88" height="44" rx="7" fill="none" stroke="#dc2626" stroke-dasharray="4 3" stroke-width="1.4"/>')
     p.append('<text x="604" y="232" font-size="10.5" fill="#dc2626" text-anchor="middle">z、λ 不进入</text>')
     p.append('<text x="604" y="246" font-size="10.5" fill="#dc2626" text-anchor="middle">网络</text>')
-    p.append('<text x="14" y="292" font-size="11.5" fill="#6b7280">关键差异：我们的 z、λ 经条件器显式进入网络（z 条件化）；SGWN 的 z、λ 不进入网络——它只在 5 mm 单点训练，网络不知道距离，距离信息只隐含在反传场里。</text>')
+    p.append('<text x="14" y="286" font-size="11" fill="#6b7280">关键差异：我们的 z、λ 经条件器显式进入网络（z 条件化）；</text>')
+    p.append('<text x="14" y="302" font-size="11" fill="#6b7280">SGWN 的 z、λ 不进入网络——只在 5 mm 单点训练，距离信息仅隐含在反传场中。</text>')
     p.append('</svg>')
     return ''.join(p)
 
