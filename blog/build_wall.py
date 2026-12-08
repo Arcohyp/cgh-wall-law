@@ -480,41 +480,42 @@ def fig_caliber_quad():
     p.append('</svg>')
     return ''.join(p)
 
-# ---- 图 9：三层极限在 z 轴上的位置与身份 ----
+# ---- 图 9：三层极限在 z 轴上的位置与身份（引线错层防重叠） ----
 def fig_three_walls():
     tw = _tw
     CARRIER, LOWFREQ, MASK, ADAM = '#dc2626', '#ea580c', '#7c3aed', '#059669'
-    w, h = 470, 210
+    w, h = 470, 235
     zmin, zmax = 30.0, 120.0
-    x0, x1, axey = 40, 440, 120
+    x0, x1, axey = 40, 440, 138
     def X(z): return x0 + (zmax - z) / (zmax - zmin) * (x1 - x0)
     p = ['<svg viewBox="0 0 %d %d" class="chart">' % (w, h)]
     p.append('<text x="%d" y="16" font-size="12" fill="#6b7280" text-anchor="middle">传播距离 z（mm）· 越往右越近 · 三个数值相近的「近场极限」身份不同</text>' % (w // 2))
     p.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#d1d5db" stroke-width="1.5"/>' % (x0, axey, x1, axey))
     for z in (120, 100, 80, 60, 40):
         p.append('<text x="%.0f" y="%d" font-size="10.5" fill="#9ca3af" text-anchor="middle">%d</text>' % (X(z), axey + 16, z))
-    walls = [
-        (tw['carrier_wall_z'], CARRIER, '载波编码墙', 'z=%.0f · 真墙（换口径也在）' % tw['carrier_wall_z'], True),
-        (tw['lowfreq_strategy_wall_z'], LOWFREQ, '低频策略墙', 'z=%.0f · 前馈极限（换口径也在）' % tw['lowfreq_strategy_wall_z'], True),
-        (tw['mask_knee_z'], MASK, '掩模断点', 'z=%.1f · 口径陷阱（em 下消失）' % tw['mask_knee_z'], False),
+
+    # (z, 颜色, 名称, z值, 身份, 标签x, 标签y, 文本锚)
+    items = [
+        (tw['carrier_wall_z'], CARRIER, '载波编码墙', 'z≈%d' % round(tw['carrier_wall_z']), '真墙', None, 46, 'middle'),
+        (tw['lowfreq_strategy_wall_z'], LOWFREQ, '低频策略墙', 'z≈%d' % round(tw['lowfreq_strategy_wall_z']), '前馈极限', 196, 60, 'middle'),
+        (tw['mask_knee_z'], MASK, '掩模断点', 'z≈%d' % round(tw['mask_knee_z']), '口径陷阱', None, None, 'middle'),
+        (tw['adam_reach_z'], ADAM, '逐图优化可达', 'z≈%d' % round(tw['adam_reach_z']), '物理无墙', 392, 60, 'middle'),
     ]
-    for i, (z, col, name, sub, up) in enumerate(walls):
+    for z, col, name, zv, sub, lx, ly, anch in items:
         x = X(z)
-        if up:
-            p.append('<line x1="%.0f" y1="%d" x2="%.0f" y2="%d" stroke="%s" stroke-width="2"/>' % (x, axey, x, axey - 44, col))
-            p.append('<circle cx="%.0f" cy="%d" r="5" fill="%s"/>' % (x, axey, col))
-            p.append('<text x="%.0f" y="%d" font-size="11.5" fill="%s" text-anchor="middle" font-weight="650">%s</text>' % (x, axey - 52, col, name))
-            p.append('<text x="%.0f" y="%d" font-size="10.5" fill="#6b7280" text-anchor="middle">%s</text>' % (x, axey - 66, sub))
-        else:
-            p.append('<line x1="%.0f" y1="%d" x2="%.0f" y2="%d" stroke="%s" stroke-width="2" stroke-dasharray="4 3"/>' % (x, axey, x, axey + 40, col))
-            p.append('<circle cx="%.0f" cy="%d" r="5" fill="%s"/>' % (x, axey, col))
+        if lx is None:
+            lx = x
+        p.append('<circle cx="%.0f" cy="%d" r="5" fill="%s"/>' % (x, axey, col))
+        if col == MASK:
+            # 掩模断点：标签放轴下方
+            p.append('<line x1="%.0f" y1="%d" x2="%.0f" y2="%d" stroke="%s" stroke-width="1" stroke-dasharray="3 3"/>' % (x, axey, x, axey + 40, col))
             p.append('<text x="%.0f" y="%d" font-size="11.5" fill="%s" text-anchor="middle" font-weight="650">%s</text>' % (x, axey + 56, col, name))
-            p.append('<text x="%.0f" y="%d" font-size="10.5" fill="#6b7280" text-anchor="middle">%s</text>' % (x, axey + 70, sub))
-    xa = X(tw['adam_reach_z'])
-    p.append('<circle cx="%.0f" cy="%d" r="5" fill="%s"/>' % (xa, axey, ADAM))
-    p.append('<line x1="%.0f" y1="%d" x2="%.0f" y2="%d" stroke="%s" stroke-width="2"/>' % (xa, axey, xa, axey - 44, ADAM))
-    p.append('<text x="%.0f" y="%d" font-size="11.5" fill="%s" text-anchor="middle" font-weight="650">逐图优化可达</text>' % (xa, axey - 52, ADAM))
-    p.append('<text x="%.0f" y="%d" font-size="10.5" fill="#6b7280" text-anchor="middle">z=%.0f 起平滑渐变 · 物理无墙</text>' % (xa, axey - 66, tw['adam_reach_z']))
+            p.append('<text x="%.0f" y="%d" font-size="10.5" fill="#6b7280" text-anchor="middle">%s · %s</text>' % (x, axey + 71, zv, sub))
+        else:
+            # 其余：引线拉到上方错层位置
+            p.append('<line x1="%.0f" y1="%d" x2="%.0f" y2="%d" stroke="%s" stroke-width="1" opacity="0.55"/>' % (x, axey, lx, ly + 14, col))
+            p.append('<text x="%.0f" y="%d" font-size="11.5" fill="%s" text-anchor="%s" font-weight="650">%s</text>' % (lx, ly, col, anch, name))
+            p.append('<text x="%.0f" y="%d" font-size="10.5" fill="#6b7280" text-anchor="%s">%s · %s</text>' % (lx, ly + 15, anch, zv, sub))
     p.append('</svg>')
     return ''.join(p)
 
