@@ -74,5 +74,16 @@
   "usable_25db_crossing_z": 40,
   "cliff": false,
   "note": "per-image Adam z=50->5 smooth monotone degradation, no cliff; usable 25 dB crosses at z~40"
+ },
+ "three_walls": {
+  "carrier_wall_z": 110.6,
+  "carrier_wall_q": 49766,
+  "lowfreq_strategy_wall_z": 68.0,
+  "lowfreq_strategy_wall_q": 30600,
+  "mask_knee_z": 62.1,
+  "mask_knee_q": 27945,
+  "adam_reach_z": 50.0,
+  "physics_grad_floor_z": 40.0,
+  "note": "carrier=真墙(换口径在); lowfreq=前馈策略极限(f91实测68); mask_knee=口径陷阱(em消失)"
  }
 }

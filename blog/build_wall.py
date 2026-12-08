@@ -445,6 +445,7 @@ cal_znyq    = calib['c33_z_nyq_mm']
 cal_adam_hi = calib['adam_nearfield']['z80_em']
 cal_adam_lo = calib['adam_nearfield']['z50_em']
 cal_ex = calib['adam_extreme_near']
+_tw = calib['three_walls']
 cal_adam_z5 = cal_ex['z5_em']
 cal_ex_cross = cal_ex['usable_25db_crossing_z']
 
@@ -476,6 +477,44 @@ def fig_caliber_quad():
     ly = h - 2
     p.append('<rect x="%d" y="%d" width="10" height="10" rx="2" fill="%s" opacity="0.9"/><text x="%d" y="%d" font-size="11" fill="#6b7280">允许曝光归一化</text>' % (w//2-90, ly-9, C_NORM, w//2-76, ly))
     p.append('<rect x="%d" y="%d" width="10" height="10" rx="2" fill="%s" opacity="0.9"/><text x="%d" y="%d" font-size="11" fill="#6b7280">锁死能量（过严）</text>' % (w//2+40, ly-9, C_RAW, w//2+54, ly))
+    p.append('</svg>')
+    return ''.join(p)
+
+# ---- 图 9：三层极限在 z 轴上的位置与身份 ----
+def fig_three_walls():
+    tw = _tw
+    CARRIER, LOWFREQ, MASK, ADAM = '#dc2626', '#ea580c', '#7c3aed', '#059669'
+    w, h = 470, 210
+    zmin, zmax = 30.0, 120.0
+    x0, x1, axey = 40, 440, 120
+    def X(z): return x0 + (zmax - z) / (zmax - zmin) * (x1 - x0)
+    p = ['<svg viewBox="0 0 %d %d" class="chart">' % (w, h)]
+    p.append('<text x="%d" y="16" font-size="12" fill="#6b7280" text-anchor="middle">传播距离 z（mm）· 越往右越近 · 三个数值相近的「近场极限」身份不同</text>' % (w // 2))
+    p.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#d1d5db" stroke-width="1.5"/>' % (x0, axey, x1, axey))
+    for z in (120, 100, 80, 60, 40):
+        p.append('<text x="%.0f" y="%d" font-size="10.5" fill="#9ca3af" text-anchor="middle">%d</text>' % (X(z), axey + 16, z))
+    walls = [
+        (tw['carrier_wall_z'], CARRIER, '载波编码墙', 'z=%.0f · 真墙（换口径也在）' % tw['carrier_wall_z'], True),
+        (tw['lowfreq_strategy_wall_z'], LOWFREQ, '低频策略墙', 'z=%.0f · 前馈极限（换口径也在）' % tw['lowfreq_strategy_wall_z'], True),
+        (tw['mask_knee_z'], MASK, '掩模断点', 'z=%.1f · 口径陷阱（em 下消失）' % tw['mask_knee_z'], False),
+    ]
+    for i, (z, col, name, sub, up) in enumerate(walls):
+        x = X(z)
+        if up:
+            p.append('<line x1="%.0f" y1="%d" x2="%.0f" y2="%d" stroke="%s" stroke-width="2"/>' % (x, axey, x, axey - 44, col))
+            p.append('<circle cx="%.0f" cy="%d" r="5" fill="%s"/>' % (x, axey, col))
+            p.append('<text x="%.0f" y="%d" font-size="11.5" fill="%s" text-anchor="middle" font-weight="650">%s</text>' % (x, axey - 52, col, name))
+            p.append('<text x="%.0f" y="%d" font-size="10.5" fill="#6b7280" text-anchor="middle">%s</text>' % (x, axey - 66, sub))
+        else:
+            p.append('<line x1="%.0f" y1="%d" x2="%.0f" y2="%d" stroke="%s" stroke-width="2" stroke-dasharray="4 3"/>' % (x, axey, x, axey + 40, col))
+            p.append('<circle cx="%.0f" cy="%d" r="5" fill="%s"/>' % (x, axey, col))
+            p.append('<text x="%.0f" y="%d" font-size="11.5" fill="%s" text-anchor="middle" font-weight="650">%s</text>' % (x, axey + 56, col, name))
+            p.append('<text x="%.0f" y="%d" font-size="10.5" fill="#6b7280" text-anchor="middle">%s</text>' % (x, axey + 70, sub))
+    xa = X(tw['adam_reach_z'])
+    p.append('<circle cx="%.0f" cy="%d" r="5" fill="%s"/>' % (xa, axey, ADAM))
+    p.append('<line x1="%.0f" y1="%d" x2="%.0f" y2="%d" stroke="%s" stroke-width="2"/>' % (xa, axey, xa, axey - 44, ADAM))
+    p.append('<text x="%.0f" y="%d" font-size="11.5" fill="%s" text-anchor="middle" font-weight="650">逐图优化可达</text>' % (xa, axey - 52, ADAM))
+    p.append('<text x="%.0f" y="%d" font-size="10.5" fill="#6b7280" text-anchor="middle">z=%.0f 起平滑渐变 · 物理无墙</text>' % (xa, axey - 66, tw['adam_reach_z']))
     p.append('</svg>')
     return ''.join(p)
 
@@ -936,6 +975,10 @@ BODY = """
 <tr><td><b>低频策略墙</b>（f90/f91 的近端极限）</td><td>q≈30k（z=68–70）</td><td>低频编码所需最低频率超网格</td><td><b>在</b>——前馈网络的真实策略极限</td></tr>
 <tr><td><b>掩模断点</b>（本节的例子）</td><td>q≈28k（z=%(cal_znyq)s）</td><td>带限算符开始丢弃频率的几何点</td><td><b>不在</b>——口径陷阱，允许归一化即消失</td></tr>
 </table>
+<div class="figbox">
+%(fig_three_walls)s
+<div class="cap"><b>图 9 · 三个「近场极限」在 z 轴上的位置与身份。</b>红=载波编码墙（z≈111，篇一主线的真墙，换评价标准也在）；橙=低频策略墙（z≈68，前馈网络用低频编码的真实极限，换评价标准也在）；紫虚线=掩模断点（z≈62，算符几何点，允许归一化即消失的口径陷阱）；绿=逐图优化可达（z≈50 起平滑渐变，物理上没有墙）。红与橙是「真的极限」，紫是「假墙」——三者数值相近、身份迥异。</div>
+</div>
 <p>特别要注意后两个：<b>掩模断点（z=%(cal_znyq)s）和低频策略墙（z=68–70）数值上只差几个毫米，却是一个是口径陷阱、一个是真实极限</b>。本节用掩模断点做例子，是要把「评价标准能凭空造出一堵假墙」这件事推到最极端的情形——它和篇一主线那堵真墙、以及 f90 的低频策略墙，都不是一回事。</p>
 
 <h3>哪个标准更接近真实</h3>
@@ -1025,7 +1068,7 @@ BODY = """
     toc=toc_html, date='2026 年 12 月 8 日', author='Arcohyp',
     n_cards=67, n_json=len([f for f in os.listdir(D) if f.endswith('.json')]),
     fig_dataflow_ours=fig_dataflow_ours(), fig_dataflow=fig_dataflow(), fig_cliffs=fig_cliffs(), fig_law=fig_law(), fig_niche=fig_niche(), fig_spectra=fig_spectra(),
-    fig_qs_heatmap=fig_qs_heatmap(), fig_caliber_quad=fig_caliber_quad(),
+    fig_qs_heatmap=fig_qs_heatmap(), fig_caliber_quad=fig_caliber_quad(), fig_three_walls=fig_three_walls(),
     cal_gap=prov('%.1f' % cal_gap, 'backprop_field/data/m1l_caliber_wall.json — raw_em−raw_raw @ z=62', '同一解两口径之差'),
     cal_raw_raw=prov('%.1f' % cal_raw_raw, 'backprop_field/data/m1l_caliber_wall.json', 'quadrant_z62.raw_opt__raw_read'),
     cal_raw_em=prov('%.1f' % cal_raw_em, 'backprop_field/data/m1l_caliber_wall.json', 'quadrant_z62.raw_opt__em_read'),
