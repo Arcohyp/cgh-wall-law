@@ -768,6 +768,7 @@ BODY = """
 <p>把三个波长的悬崖落点乘起来——z<sub>onset</sub>·λ——得到几乎同一个常数。这不是巧合。角谱传播（ASM）在离散网格上有一个硬极限：当传播相位的变化快到像素采样跟不上时，算子本身进入病态。这个奈奎斯特极限只取决于网格宽度 N 和像素间距 p：</p>
 <div class="formula">q<sub>N</sub> = λ·z<sub>N</sub> = N·p<sup>2</sup>，&nbsp;&nbsp;z<sub>wall</sub> ≈ κ·q<sub>N</sub>/λ</div>
 <p>对本平台（4K、3.6 μm 间距）：q<sub>N</sub> = %(q_N)s nm·mm（悬停查看）。而实测的墙位是 q 的多少倍，就是一个“系列常数” κ：我们的条件器架构系列（同一条件器架构的一系列网络）κ 中位数 %(kappa)s（小节距保守值 %(kappa_cons)s），墙位系列容差带 [%(fb_lo)d, %(fb_hi)d]；encoder 型网络 κ≈1.00；某些其他架构网络 κ<1（撞得更早）。</p>
+<p>这行公式是<b>解析推导</b>、不是拟合：SLM 频率 f 把光衍射到位置 x = q·f（q = z·λ），视场边缘 x = L/2 需 f = (L/2)/q，撞上编码上限（网格 Nyquist f = N/2L）解出 q<sub>N</sub> = N·p<sup>2</sup>——上面 55 组实测点（κ≈1.13）是这条定理的验证，不是它的来源。它同时解释了「为什么用 q 作坐标」：所有径向衍射关系里 z 与 λ 只以乘积 q 出现（λ 严格消去），三波长撞同一堵墙是理论结果而非巧合（推导全文见 repo <code>docs/19_diffraction_theory.md</code>）。</p>
 <div class="figbox">
 %(fig_law)s
 <div class="cap"><b>图 2 · 墙定律：55 个实测参考点的实测 vs 理论。</b>横轴 N·p<sup>2</sup>（由每个实测参考点的网格与节距算出），纵轴实测墙位 q_wall = λ·z_wall。灰虚线是 κ=1 恒等线；蓝线是 κ=%(kappa)s 的本系列回归线；浅蓝带是系列容差带 [%(fb_lo)d, %(fb_hi)d] nm·mm。留一法（LOO）交叉验证：31 个设备组中 %(loo_pass)d 个落进 ±2.5 mm 容差带（干净臂残差 %(resid_str)s mm）。其他架构的点（红）不在带内——它们撞的是另一面更早的墙。</div>
