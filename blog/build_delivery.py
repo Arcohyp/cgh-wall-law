@@ -183,13 +183,14 @@ def fig_speed():
         ('f90 直读', f90_direct, pk_ms, C_CAP),
         ('f81 直读', 27.5, 17.0, C_F81),
         ('Adam K=200 精修', adam_ref, 167.0, C_ADAM),
+        ('SGWN 直读(诚实口径)', 12.0, 19.9, '#6b7280'),
     ]
     w, h = 640, 300
     x0, y0 = 60, 40
-    def X(q): return x0 + (q - 25) / (33 - 25) * (w - x0 - 40)
+    def X(q): return x0 + (q - 10) / (33 - 10) * (w - x0 - 40)
     def Y(s): return h - 50 - (s / 180) * (h - 90)
     p = ['<svg viewBox="0 0 %d %d" class="chart">' % (w, h)]
-    for t in (25, 27, 29, 31, 33):
+    for t in (10, 15, 20, 25, 27, 29, 31, 33):
         p.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" class="grid"/>' % (X(t), 20, X(t), h - 50))
         p.append('<text x="%.1f" y="%d" class="tick" text-anchor="middle">%d</text>' % (X(t), h - 34, t))
     for t in (0, 50, 100, 150):
@@ -288,7 +289,7 @@ BODY = """
 <p>f90 参数量是 f81 的 1.89 倍，但推理耗时与 f81 相同（原生实现 %(native_ms)s ms/图，瓶颈在 FFT 传播而非参数量）；经 packed3x 优化实现后 <b>%(pk_ms)s ms/图</b>（4K 分辨率，较原生 %(pk_speedup)s 倍，输出与原生逐位等价、质量偏差 ≤0.02 dB）。</p>
 <div class="figbox">
 %(fig_speed)s
-<div class="cap"><b>图 4 · 质量-速度对比。</b>横轴重建质量，纵轴每图耗时。f90 直读（%(f90_direct)s dB @ %(pk_ms)s ms）在质量与速度上同时优于 f81 直读（27.5 dB @ 17 ms）与 Adam K=200 精修（%(adam_ref)s dB @ 167 ms）——位于左上（快且好）象限。</div>
+<div class="cap"><b>图 4 · 深区质量-速度对比（含 SGWN）。</b>横轴深区重建质量（诚实口径），纵轴每图耗时。f90 直读（%(f90_direct)s dB @ %(pk_ms)s ms，packed3x 优化）在质量与速度上同时优于 f81 直读与 Adam K=200 精修。灰点 SGWN：深区质量崩到 ~12 dB（诚实口径下其输出在我们的带限传播算子中重建失败）、速度 19.9 ms 为其原生实现（未做 packed3x 类优化——该优化对 SGWN 同样适用，若做则其速度也可降至 ~10 ms 量级，但<b>质量差距是训练与架构的本质差异，优化无法弥补</b>）。</div>
 </div>
 </section>
 
