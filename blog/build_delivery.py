@@ -24,9 +24,7 @@ v88 = load('verdict_f88.json')
 v89 = load('verdict_f89.json')
 v90 = load('verdict_f90.json')
 f90_far = load('isoq_f96_f90_far500_finez_450.json')
-sgwn_finez = load('sgwn_em_finez_450.json')
-sgwn_mid = load('sgwn_em_mid_450.json')
-sgwn_far = load('sgwn_em_far_450.json')
+sgwn_honest = load('isoq_f97_sgwn_honest_finez_450.json')
 f90d = load('f90_delivery_eval.json')
 f90p = load('f90_packed_speed.json')
 
@@ -124,10 +122,8 @@ def fig_fullband():
     f90_all.update(f90_hi_scan)
     f90_all.update(f90_far_scan)
     f90_pts = sorted((z, v) for z, v in f90_all.items() if 55 <= z <= 500)
-    # SGWN 80-500: finez + mid + far
-    sgwn_all = _scan(sgwn_finez)
-    sgwn_all.update(_scan(sgwn_mid))
-    sgwn_all.update(_scan(sgwn_far))
+    # SGWN honest caliber 80-500 (f97, our band-limited ASM): collapses inside the wall
+    sgwn_all = _scan(sgwn_honest)
     sgwn_pts = sorted((z, v) for z, v in sgwn_all.items() if 80 <= z <= 500)
     series = [dict(pts=f90_pts, color=C_CAP), dict(pts=sgwn_pts, color='#6b7280')]
     svg = _line_chart(640, 300, 52, 44, (55, 505), (5, 35), series,
@@ -283,7 +279,7 @@ BODY = """
 <p>f90 只在 q∈[36k, 54k] 上训练，但一个权重覆盖 z∈[70, 500] mm（q∈[31.5k, 225k]，训练域的 4 倍范围）全段、全程 ≥25 dB、无悬崖——近至 z=70 mm（比几何墙 q* 更近，读 %(f90_z70)s dB）、远至 z=500 mm（读 %(f90_z500)s dB）。作为对照（图 3 灰线）：SGWN 宣称覆盖 [5, 500] mm，但诚实口径下其近段（5 mm 到几何墙）崩在 q*、实际覆盖 [111, 500] mm——<b>f90 与其远端持平、近端推进 41 mm</b>（这 41 mm 正是低频编码绕过几何墙的部分，见篇一）。</p>
 <div class="figbox">
 %(fig_fullband)s
-<div class="cap"><b>图 3 · f90 与 SGWN 的单权重全带覆盖对比（λ=450 nm，1 mm 细扫）。</b>横轴传播距离（55–500 mm），纵轴重建质量。绿线 f90：从 z=70 mm（比几何墙 q* 更近）到 z=500 mm（q=225k，训练域 4 倍）全程 ≥25 dB、无悬崖。灰线 SGWN：墙内（z&lt;111）崩到 ~12 dB、墙外恢复，实际覆盖 [111, 500] mm。绿色虚线为 25 dB 可用线。</div>
+<div class="cap"><b>图 3 · f90 与 SGWN 的单权重全带覆盖对比（λ=450 nm，1 mm 细扫）。</b>横轴传播距离（55–500 mm），纵轴重建质量。绿线 f90：从 z=70 mm（比几何墙 q* 更近）到 z=500 mm（q=225k，训练域 4 倍）全程 ≥25 dB、无悬崖。灰线 SGWN（诚实口径——把我们的带限传播算子用于其输出）：墙内（z&lt;111）崩到 ~12 dB、墙外恢复，实际覆盖 [111, 500] mm。绿色虚线为 25 dB 可用线。</div>
 </div>
 <h3>近端极限的归因：低频编码的固有 Nyquist 极限</h3>
 <p>f90 的覆盖近至 z=70 mm（q≈31.5k，比训练范围更近 41 mm）——这个近端极限<b>不是训练分布的边界，而是低频编码的固有 Nyquist 极限</b>。证据来自一个对照变体（把训练下沿从 q=36k 延伸到 q=28k）：若 z=70 是「训练外推耗尽」，极限应随训练下沿移到 z≈62；实测极限仅从 z=70 移到 z=68（几乎钉住）。机制：传播距离越小、重建所需最低频率越高——在 q≈30k 处，连最优低频编码所需频率也超出像素网格，低频编码失效。<b>墙因此按编码策略分层</b>：载波编码的墙在 q*=49.8k、低频编码的墙在 q≈30k——换编码策略把「能活的最近距离」推近约 40%%，但每个策略都有自己的 Nyquist 极限，墙不可消除只能绕行。</p>
