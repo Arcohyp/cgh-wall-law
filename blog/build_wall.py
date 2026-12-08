@@ -306,7 +306,7 @@ def fig_cliffs():
                 continue
             dedup.append(v)
         svg = _line_chart(330, 250, 44, 40, xr, (8, 32), series, xt, [10, 15, 20, 25, 30],
-                          'z (mm)', 'em-PSNR (dB)', hline=(25, C_OK, '可用线 25 dB'),
+                          'z (mm)', 'PSNR (dB，允许曝光归一化)', hline=(25, C_OK, '可用线 25 dB'),
                           vlines=dedup)
         # 交错 onset 标签：第二个起 y 挪到 42（第一行 y=30），近邻标签分开
         if len(dedup) >= 2:
@@ -445,26 +445,34 @@ cal_znyq    = calib['c33_z_nyq_mm']
 cal_adam_hi = calib['adam_nearfield']['z80_em']
 cal_adam_lo = calib['adam_nearfield']['z50_em']
 
-# ---- 图 8：口径四象限 ----
+# ---- 图 8：两种评价标准下的同一结果 ----
 def fig_caliber_quad():
-    w, h = 470, 200
-    rows = [('raw 优化 → raw 读', cal_raw_raw, C_WALL),
-            ('raw 优化 → em 读', cal_raw_em, C_OK),
-            ('em 优化 → raw 读', cal_em_raw, C_WALL),
-            ('em 优化 → em 读', cal_em_em, C_OK)]
-    x0 = 178; gap = 40; bw_ = 24; ymax = 35
+    # 配色：允许曝光归一化 = 蓝（合理口径），锁死能量 = 灰（过严约束）
+    C_NORM, C_RAW = '#2563eb', '#94a3b8'
+    w, h = 520, 240
+    rows = [('锁死能量 → 锁死能量评价', cal_raw_raw, C_RAW),
+            ('锁死能量 → 允许归一化评价', cal_raw_em, C_NORM),
+            ('允许归一化 → 锁死能量评价', cal_em_raw, C_RAW),
+            ('允许归一化 → 允许归一化评价', cal_em_em, C_NORM)]
+    x0 = 190; gap = 38; bw_ = 26; ymax = 35
+    plot_w = w - x0 - 70  # 右侧留 barval 空间
     p = ['<svg viewBox="0 0 %d %d" class="chart">' % (w, h)]
+    # 标题放最上方居中
+    p.append('<text x="%d" y="16" font-size="12" fill="#6b7280" text-anchor="middle">同一组解（z=62.1 mm，λ=450 nm）· 四种评价方式读数</text>' % (w // 2))
     for t in (0, 10, 20, 30):
-        x = x0 + t / ymax * (w - 46 - x0)
-        p.append('<line x1="%.1f" y1="18" x2="%.1f" y2="%d" class="grid"/>' % (x, x, h - 30))
-        p.append('<text x="%.1f" y="%d" class="tick" text-anchor="middle">%d</text>' % (x, h - 15, t))
-    p.append('<text x="%d" y="12" class="axislab">z = %.1f mm（掩模未激活，算符严格酉） · 同一 K=200 解 · λ=450 nm</text>' % (x0, cal_znyq))
+        x = x0 + t / ymax * plot_w
+        p.append('<line x1="%.1f" y1="26" x2="%.1f" y2="%d" class="grid"/>' % (x, x, h - 26))
+        p.append('<text x="%.1f" y="%d" class="tick" text-anchor="middle">%d</text>' % (x, h - 12, t))
     for i, (lab, val, col) in enumerate(rows):
-        y = 24 + i * gap
-        x1 = x0 + val / ymax * (w - 46 - x0)
+        y = 34 + i * gap
+        x1 = x0 + val / ymax * plot_w
         p.append('<text x="%d" y="%.1f" class="barlab" text-anchor="end">%s</text>' % (x0 - 8, y + bw_/2 + 4, lab))
         p.append('<rect x="%d" y="%.1f" width="%.1f" height="%d" rx="3" fill="%s" opacity="0.9"/>' % (x0, y, x1 - x0, bw_, col))
         p.append('<text x="%.1f" y="%.1f" class="barval">%.1f dB</text>' % (x1 + 6, y + bw_/2 + 4, val))
+    # 图例
+    ly = h - 2
+    p.append('<rect x="%d" y="%d" width="10" height="10" rx="2" fill="%s" opacity="0.9"/><text x="%d" y="%d" font-size="11" fill="#6b7280">允许曝光归一化</text>' % (w//2-90, ly-9, C_NORM, w//2-76, ly))
+    p.append('<rect x="%d" y="%d" width="10" height="10" rx="2" fill="%s" opacity="0.9"/><text x="%d" y="%d" font-size="11" fill="#6b7280">锁死能量（过严）</text>' % (w//2+40, ly-9, C_RAW, w//2+54, ly))
     p.append('</svg>')
     return ''.join(p)
 
@@ -522,7 +530,7 @@ def fig_f81():
         ('f90 深区网络（现深区层）', statistics.mean([f90_deep[z] for z in (90, 100, 110)]), '#059669'),
         ('z=95 单点网络', f81_radius['dz+0'], '#0891b2'),
         ('单点网络 ±4mm 外推', statistics.mean([f81_radius['dz-4'], f81_radius['dz+4']]), '#94a3b8'),
-        ('Adam K=200 精修', min(f81_adam.values()), C_OK),
+        ('200 步 Adam 逐图精修', min(f81_adam.values()), C_OK),
     ]
     for i, (lab, val, col) in enumerate(rows):
         y = 18 + i * gap
@@ -908,26 +916,26 @@ BODY = """
 
 <section id="s7">
 <h2><span class="no">07</span>墙随口径走：哪把尺子说的是真的</h2>
-<div class="takeaway"><b>一句话</b>：同一张全息图、同一个传播距离，换一把尺子读数差 %(cal_gap)s dB——墙不在光里，在口径里。要让别人复现我们的结果，先得说清用哪把尺子、以及哪把更接近真实。</div>
-<p>第 06 节展示了 SGWN 的冻结掩模与诚实口径差 %(gap)s dB。这一节把这件事推到底：<b>连「算符墙」——那个一度被当成物理极限的 z=%(cal_znyq)s mm 断点——也是口径的产物</b>。做一个四象限实验：固定一个 K=200 的逐图纯相位解，只换「优化时用什么损失」和「读数时用什么损失」两件事。</p>
+<div class="takeaway"><b>一句话</b>：同一张全息图、同一个传播距离，换一套评价标准读数差 %(cal_gap)s dB。所以必须说清楚两件事——我们用什么标准量，以及这个标准是否反映真实系统的能力。</div>
+<p>第 06 节展示了 SGWN 的两种评价方式相差 %(gap)s dB。这一节把这个现象推到底：<b>连那个一度被当成理论极限的 z=%(cal_znyq)s mm 分辨率断点，也是评价方式的产物</b>。做一个四象限实验：固定一组 200 步逐图优化得到的纯相位解，只改「优化时用什么损失函数」和「读数时用什么评价标准」。</p>
 <div class="figbox">
 %(fig_caliber_quad)s
-<div class="cap"><b>图 8 · 口径四象限（z=%(cal_znyq)s mm，λ=450 nm，同一批 K=200 解）。</b>横轴是读数口径：raw-MSE 锁死总能量，em-PSNR 允许曝光归一化。四种组合里，raw 优化→raw 读只有 %(cal_raw_raw)s dB（复现当年报的 6.6），但<b>同一个解</b>换 em 尺子读是 %(cal_raw_em)s dB（+%(cal_gap)s）；em 优化→em 读 %(cal_em_em)s dB。掩模在 z=64 一激活（零元素占比 %(cal_mask_pct)s%%），raw 读数从 %(cal_jump_lo)s 一步跳到 %(cal_jump_hi)s dB——图像内容没变，变的是「能量能不能调」。</div>
+<div class="cap"><b>图 8 · 两种评价标准下的同一组解。</b>横轴是 PSNR 读数（dB，越高越好）。关键在于评价是否允许<b>曝光归一化</b>——即先对重建图像的整体亮度做缩放再算 PSNR。蓝条是允许归一化的读数，灰条是锁死能量的读数。同一组解，允许归一化时读 %(cal_raw_em)s dB，锁死能量时只读 %(cal_raw_raw)s dB——差 %(cal_gap)s dB。</div>
 </div>
-<p>为什么？z≤%(cal_znyq)s mm 时带限 ASM 的频域掩模零元素占比为 0——算符严格酉、能量守恒。raw-MSE 要求重建振幅<b>连整体亮度都对上</b>，等于把能量锁死；酉算符下这个约束无解，读数塌到 7 dB。em-PSNR 先做曝光归一化再算 PSNR，只要求<b>图像结构</b>对、亮度可调——同一个解立刻读到 %(cal_raw_em)s dB。掩模一激活，能量约束松绑，raw 读数自己就跳回来了。<b>所谓「算符墙」，是能量锁死的开关，不是信息丢失。</b></p>
+<p>为什么会有这个差别？在 z≤%(cal_znyq)s mm 的近距离，衍射算符的频域截止是<b>严格能量守恒</b>的（没有频率分量被丢弃）。锁死能量的评价标准要求重建结果<b>连整体亮度都要和目标完全一致</b>——在能量守恒的约束下这个条件无解，所以读数塌到 %(cal_raw_raw)s dB。允许归一化的评价标准只要求<b>图像结构</b>对、允许整体亮度可调——同一组解立刻读到 %(cal_raw_em)s dB。这不是信息丢失了，是「能量能不能调」的问题。</p>
 
-<h3>哪把尺子更接近真实</h3>
-<p>这不是「挑对自己有利的尺子」。真实光路里，SLM 的激光功率和相机曝光本来就是可调的——评估一块芯片「能不能把图像结构还原」，本就该用允许曝光归一化的 em 口径；要求全息图连绝对亮度都匹配（raw 口径）是仿真里的人为过严约束，真实系统不会这么量。所以：<b>衡量泛化与墙，em 口径（掩模随 z 移动 + 曝光归一化）是诚实口径，也是本文所有读数的口径</b>；SGWN 的冻结掩模读的是记忆，raw-MSE 读的是能量锁死，两者都不是泛化能力。这也是我们把 SGWN「冻结 vs 诚实」差 %(gap)s dB 和这里的「算符墙差 %(cal_gap)s dB」看成同源的原因——<b>墙随口径走</b>。</p>
+<h3>哪个标准更接近真实</h3>
+<p>真实显示系统中，光源功率和相机曝光本来就是可调的——评估一块芯片「能不能把图像结构还原出来」，本就该允许整体亮度归一化。要求全息图连绝对亮度都逐像素匹配，是仿真里的人为过严约束，真实系统不会这样测量。所以：<b>衡量网络的泛化能力，允许曝光归一化的评价是更诚实的标准，也是本文所有读数使用的口径</b>。这也是我们把 SGWN 两种评价方式差 %(gap)s dB 和这里的差 %(cal_gap)s dB 看成同源的原因——<b>墙随评价标准走</b>。</p>
 
 <h3>别人怎么复现这个结果</h3>
-<p>把口径写死，结果就是可复现的。三件事：</p>
+<p>把评价标准写死，结果就是可复现的：</p>
 <ul>
-<li><b>评测口径</b>：带限 ASM 传播（掩模随 z 如实移动，不冻结），重建振幅先做曝光归一化，再算 em-PSNR；网格 4K（2160×3840、3.6 μm），λ=450 nm，60 图评测集。</li>
-<li><b>逐图优化探针</b>：K=200 步 Adam（lr=0.05）逐图优化纯相位，脚本 <code>backprop_field/code/m1j_adam_nearwall.py</code> 与 <code>m1l_caliber_wall.py</code>；数据 <code>backprop_field/data/m1j_adam_nearwall.json</code>、<code>m1l_caliber_wall.json</code>。</li>
-<li><b>判据先于出数</b>：预登记写在 <code>backprop_field/docs/05_experiment_log.md</code>（本卡 m1j/m1k/m1l）——「raw 优化在 z&lt;z_nyq 塌、em 优化不塌」，出数后逐条对账。</li>
+<li><b>评价口径</b>：带限角谱法传播（频率截止随传播距离如实移动，不冻结），重建振幅先做曝光归一化，再算 PSNR；分辨率 4K（2160×3840、3.6 μm 像素间距），波长 λ=450 nm，60 张测试图。</li>
+<li><b>逐图优化</b>：200 步 Adam（学习率 0.05）逐图优化纯相位，脚本 <code>backprop_field/code/m1j_adam_nearwall.py</code> 与 <code>m1l_caliber_wall.py</code>；数据 <code>backprop_field/data/m1j_adam_nearwall.json</code>、<code>m1l_caliber_wall.json</code>。</li>
+<li><b>判据先于出数</b>：实验预期写在 <code>backprop_field/docs/05_experiment_log.md</code>（本组实验 m1j/m1k/m1l）——「锁死能量在 z&lt;62.1 mm 塌、允许归一化不塌」，出数后逐条对账。</li>
 </ul>
-<p>用这套口径，逐图 Adam 从 z=80 到 z=50 读数是 %(cal_adam_hi)s→%(cal_adam_lo)s dB，<b>平滑单调、没有悬崖</b>——f90/f91 的近端墙（66–68 mm）和 q* 墙（z=110.67 mm）对逐图优化都不成立，它们是<b>前馈策略墙</b>，逐图优化能穿。这也是「别人怎么拿到深区结果」的直接答案：逐图优化能穿墙，但代价是每图 K 步；把这份能力压回单权重直读、还不掉质量，正是篇二 f90 干的事。</p>
-<p>最后一句话说透边界：<b>真正不可动的只有 SBP≈像素数</b>。口径墙可以靠换尺子消失，策略墙可以靠逐图优化穿过，唯独像素数决定的空间带宽积要靠硬件/光路才能改。我们没做到的是最后这一层——那属于实拍与器件，不属于篇一。</p>
+<p>用这套标准，逐图优化从 z=80 到 z=50 读数是 %(cal_adam_hi)s→%(cal_adam_lo)s dB，<b>平滑单调、没有悬崖</b>——近距离的 66–68 mm 墙和 110.67 mm 的分辨率极限对逐图优化都不成立，它们是<b>前馈网络的策略局限</b>，逐图优化能穿过去。这也是「别人怎么拿到深区结果」的直接答案：逐图优化能穿墙，但代价是每图 200 步迭代；把这份能力压回单次前向推理、还不掉质量，正是篇二做的事。</p>
+<p>最后一句话说透边界：<b>真正不可动的只有像素数决定的空间带宽积</b>。评价标准墙可以靠换尺子消失，策略局限可以靠逐图优化穿过，唯独像素数决定的物理信息容量要靠硬件或光路才能改。我们没做到的是最后这一层——那属于实拍与器件，不属于篇一。</p>
 </section>
 
 <section id="s8">
@@ -972,7 +980,7 @@ BODY = """
 <p>正文数字悬停可见来源文件；这里给全表。仓库发布后，下列 JSON 全部随 <code>data/</code> 目录提供，每个数可被 <code>analyze/</code> 脚本一键复算。实验卡编号按 <code>wall_law/docs/05_experiment_log.md</code> 索引（墙定律线）；反传场线（80+ 次）见 <code>backprop_field/docs/05_experiment_log.md</code>，正文刻意不出现——编号是日志的语言，不是叙事的语言。</p>
 <table>
 <tr><th>正文结论</th><th>关键数字</th><th>数据文件</th><th>口径</th></tr>
-<tr><td>算符墙 = 口径墙（四象限）</td><td class="num">%(cal_raw_raw)s→%(cal_raw_em)s dB（+%(cal_gap)s）· 掩模 z=64 跳 %(cal_jump_hi)s</td><td><code>backprop_field/data/m1l_caliber_wall.json</code> + <code>m1j_adam_nearwall.json</code></td><td>raw-MSE vs em-PSNR 四象限</td></tr>
+<tr><td>同一结果换评价标准（四象限）</td><td class="num">%(cal_raw_raw)s→%(cal_raw_em)s dB（+%(cal_gap)s）· 频率截止 z=64 松绑后 raw 读 %(cal_jump_hi)s</td><td><code>backprop_field/data/m1l_caliber_wall.json</code> + <code>m1j_adam_nearwall.json</code></td><td>锁死能量 vs 允许曝光归一化</td></tr>
 <tr><td>三波长悬崖曲线（基线网络/覆盖扩展网络/SGWN）</td><td class="num">onset 113/97/78 · 111/96/78 · 111/96/78</td><td><code>isoq_fa_finez_*.json</code><br><code>isoq_fa_qext_finez_*.json</code><br><code>isoq_sgwn_finez_*.json</code></td><td>6 图评测集，em 口径</td></tr>
 <tr><td>十一波长质量面（图 1b / qs3d）</td><td class="num">%(q11_npts)d 格实测 · %(q11_lo).1f–%(q11_hi).1f dB</td><td><code>lambdascan_merged_11lam.json</code></td><td>two_w 交付口径，100 图，无插值</td></tr>
 <tr><td>墙定律 LOO 验证</td><td class="num">%(loo_pass)d/%(loo_total)d 臂过带</td><td><code>qwall_loo_validation.json</code></td><td>55 个实测参考点，卡 L 预登记</td></tr>
@@ -980,7 +988,7 @@ BODY = """
 <tr><td>覆盖扩展深区读数</td><td class="num">20.22/18.55/19.27</td><td><code>isoq_fa_qext_lib.json</code> C1 组</td><td>450 nm，z=90/100/110</td></tr>
 <tr class="hl"><td>带内合并（判据主读数）</td><td class="num">%(fa_band)s → %(qext_band)s → %(budget_band)s</td><td><code>isoq_fa_fusion_lib.json</code><br><code>isoq_fa_qext_lib.json</code><br><code>isoq_fa_budget_lib.json</code></td><td>18 评测点 BAND 矩形滤出，预登记判据</td></tr>
 <tr><td>五倍预算分离实验</td><td class="num">%(budget_gain)s dB（带内增量）</td><td><code>verdict_f80.json</code><br><code>isoq_fa_budget_finez_450.json</code></td><td>100k 步 vs 20k 步，同配方</td></tr>
-<tr><td>深区混合交付三层读数</td><td class="num">%(deep_f81)s / %(adam_range)s</td><td><code>verdict_f81.json</code><br><code>isoq_f81deepband_finez_450.json</code></td><td>z=90/100/110 @450，深区专训网络 + Adam K=200</td></tr>
+<tr><td>深区混合交付三层读数</td><td class="num">%(deep_f81)s / %(adam_range)s</td><td><code>verdict_f81.json</code><br><code>isoq_f81deepband_finez_450.json</code></td><td>z=90/100/110 @450，深区专训网络 + 200 步 Adam 逐图优化</td></tr>
 <tr><td>深区锯齿判真（跨口径审计）</td><td class="num">%(f83_zs)s mm · %(f83_min_drop).1f–%(f83_max_drop).1f dB</td><td><code>verdict_f83.json</code><br><code>sgwn_em_finez_450.json</code><br><code>f81_native_finez_450.json</code></td><td>4 沟等间隔 9 mm，双向换尺 41+41 点</td></tr>
 <tr><td>药方跨框架复验（第五向闭合）</td><td class="num">onset %(f84_onset)s 不动 · 遗忘 %(f84_drop)s dB</td><td><code>verdict_f84.json</code><br><code>sgwn_finetuned_eval_ft_epoch20.json</code><br><code>sgwn_finetune_train_log.json</code></td><td>SGWN 框架内深区窗微调 20ep，z 窗 80–120</td></tr>
 <tr><td>单点网络覆盖半径（z=95 单点训练，±5mm 网格）</td><td class="num">%(spec_center)s / %(spec_off)s / %(spec_edge)s</td><td><code>f81_pt95_crossval.json</code></td><td>dz=0 / ±4 / ±5，60 图口径</td></tr>
@@ -1048,8 +1056,8 @@ BODY = """
     spec_center=prov(f1(f81_radius['dz+0']), 'backprop_field/data/f81_pt95_crossval.json', 'dz=0（z=95 本点）'),
     spec_off=prov('%s/%s' % (f1(f81_radius['dz-4']), f1(f81_radius['dz+4'])), 'backprop_field/data/f81_pt95_crossval.json', 'dz=±4'),
     spec_edge=prov('%s/%s' % (f1(f81_radius['dz-5']), f1(f81_radius['dz+5'])), 'backprop_field/data/f81_pt95_crossval.json', 'dz=±5'),
-    adam_floor=prov(f1(min(f81_adam.values())), 'data/verdict_f81.json', 'K=200 八点最小'),
-    adam_ceil=prov(f1(max(f81_adam.values())), 'data/verdict_f81.json', 'K=200 八点最大'),
+    adam_floor=prov(f1(min(f81_adam.values())), 'data/verdict_f81.json', '200 步八点最小'),
+    adam_ceil=prov(f1(max(f81_adam.values())), 'data/verdict_f81.json', '200 步八点最大'),
     adam_range=prov('%s–%s' % (f1(min(f81_adam.values())), f1(max(f81_adam.values()))), 'data/verdict_f81.json', 'z=78–110 八点'),
     f83_zs=prov(f83_zs, 'data/verdict_f83.json', 'B_f81_notch_zs 四沟位置'),
     f83_period=f83_period, f83_min_drop=f83_min_drop, f83_max_drop=f83_max_drop, f83_range=f83_range,

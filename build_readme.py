@@ -176,7 +176,7 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ {kappa_lo:.0f}–{kappa_hi:.0
 | f90 单权重全带 + 速度 | q∈[31.5k,135k] 全段 ≥25（近至 z=70 读 {f90_z70:.1f}）、packed3x {f90_pk_ms:.1f} ms/图 | `blog/data/isoq_f90_fullband_lo.json` + `f90_packed_speed.json` |
 | 锯齿判真（跨口径审计） | 它的模型我方口径 {len(f83_notches)} 沟全零（range {f83_range:.1f} dB）；我方窄域网 4 条等间隔 9 mm 沟（{f83_min_drop:.1f}–{f83_max_drop:.1f} dB）四重口径全复现 | `wall_law/data/verdict_f83.json` |
 | 药方跨框架不奏效 | 窄域微调喂进它的训练框架：em-onset {f84_onset:.0f} 纹丝不动（基线 111）、深区 {f84_deep:.1f} dB、带内遗忘 {f84_drop:.2f} dB；其原口径深区反掉 ~3 dB | `wall_law/data/verdict_f84.json` |
-| 算符墙 = 口径墙（如何复现+哪个是真） | 同一 K=200 解：raw-MSE 读 {cal_raw_raw:.1f} dB、em-PSNR 读 {cal_raw_em:.1f} dB（差 {cal_gap:.1f}）；逐图 Adam z=80→50 平滑 {cal_adam_hi:.1f}→{cal_adam_lo:.1f} 无墙——em 口径（掩模随 z+曝光归一化）才是泛化真值 | `blog/data/verdict_caliber.json` + `backprop_field/data/m1l_caliber_wall.json` |
+| 同一结果换评价标准（如何复现+哪个是真） | 同一组 200 步逐图解：锁死能量读 {cal_raw_raw:.1f} dB、允许归一化读 {cal_raw_em:.1f} dB（差 {cal_gap:.1f}）；逐图优化 z=80→50 平滑 {cal_adam_hi:.1f}→{cal_adam_lo:.1f} 无墙——允许曝光归一化才是泛化真值 | `blog/data/verdict_caliber.json` + `backprop_field/data/m1l_caliber_wall.json` |
 | 速度不掉 | 20 步 Adam ≈ {k20:.0f} ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
 
 > 完整故事线（系列中文博客：篇一《墙篇》+ 篇二《交付篇》，{n_prov} 个悬停溯源点，每个数字悬停可见数据出处）：
