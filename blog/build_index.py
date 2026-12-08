@@ -53,9 +53,8 @@ PAGE = """<!DOCTYPE html>
 <table>
 <tr><th>档案</th><th>位置</th></tr>
 <tr><td>实验代码与复算脚本</td><td>repo <code>backprop_field/code/</code>、<code>analyze/</code></td></tr>
-<tr><td>完整实验日志（80+ 次，含判据与判决）</td><td>repo <code>docs/05_experiment_log.md</code></td></tr>
-<tr><td>结论总账（C49–C65）</td><td>repo <code>docs/06_key_conclusions.md</code></td></tr>
-<tr><td>二阶未决问题实验规划</td><td>repo <code>docs/18_second_order_plan.md</code></td></tr>
+<tr><td>完整实验日志（80+ 次，含判据与判决）</td><td>repo <code>backprop_field/docs/05_experiment_log.md</code></td></tr>
+<tr><td>结论总账（C49–C68）</td><td>repo <code>backprop_field/docs/06_key_conclusions.md</code></td></tr>
 <tr><td>全部数据 JSON（博客数字的来源）</td><td>repo <code>blog/data/</code>、<code>backprop_field/data/</code></td></tr>
 </table>
 

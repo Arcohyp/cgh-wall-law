@@ -183,14 +183,14 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-si
 <tr><td>仿真口径</td><td>全部读数来自数值仿真（ASM 传播 + 能量匹配 PSNR），实拍验证尚未完成——与篇一一致，这是当前最主要的边界</td></tr>
 <tr><td>f90 带内让渡</td><td>f90 单权重的带内读数（29–31 dB）低于基线网络（<span class="prov" data-tip="data/verdict_fa.json — band pooled — 基线网络带内">34.7</span> dB）3.7–5.8 dB——追求带内最高质量应选两权重形态</td></tr>
 <tr><td>评测口径</td><td>单种子（s42）、60 图评测集（DIV2K 验证集 801–860）、450 nm 为主；f90 单权重近端极限 z=70 mm 为 450 nm 口径，其他波长未细扫</td></tr>
-<tr><td>沟的残留问题</td><td>沟的周期纹理为何随 λ 不规则、f90 外推稳健性的机制来源，属二阶未决问题（见篇一第 07 节与 repo <code>docs/18_second_order_plan.md</code>）</td></tr>
+<tr><td>沟的残留问题</td><td>沟的周期纹理为何随 λ 不规则、f90 外推稳健性的机制来源，属二阶未决问题（见篇一第 07 节）</td></tr>
 </table>
 </section>
 
 <section id="d8">
 <h2><span class="no">08</span>附录：每个数字的出处</h2>
 <div class="takeaway"><b>一句话</b>：正文每个关键数字，悬停就能看到它来自哪个数据文件、哪次实验。</div>
-<p>正文数字悬停可见来源文件；下列 JSON 全部随 repo <code>data/</code> 目录提供，可被 <code>analyze/</code> 脚本一键复算。完整实验日志（80+ 次实验，含每次判据与判决）见 repo <code>docs/05_experiment_log.md</code>。</p>
+<p>正文数字悬停可见来源文件；下列 JSON 全部随 repo <code>data/</code> 目录提供，可被 <code>analyze/</code> 脚本一键复算。完整实验日志（80+ 次实验，含每次判据与判决）见 repo <code>backprop_field/docs/05_experiment_log.md</code>、结论总账见 <code>backprop_field/docs/06_key_conclusions.md</code>。</p>
 <table>
 <tr><th>数据文件</th><th>内容</th></tr>
 <tr><td><code>isoq_f81notch_ctrl_finez_450.json</code></td><td>f81 深区 1 mm 细扫（四条沟的原始读数）</td></tr>
