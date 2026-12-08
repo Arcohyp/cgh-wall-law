@@ -31,7 +31,7 @@ qext_band = pooled('isoq_fa_qext_lib.json')       # 覆盖扩展（79th）
 budget_band = pooled('isoq_fa_budget_lib.json')     # 80th 预算恢复
 budget_deep = {m['z']: m['psnr_em_mean'] for m in load('isoq_fa_budget_finez_450.json')['members'] if 90 <= m['z'] <= 110}
 budget_best_step = load('verdict_f80.json')['aux']['best_ckpt_step']
-fresh_band = pooled('isoq_fa_fresh_lib.json')     # 新鲜流对照
+fresh_band = pooled('isoq_fa_fresh_lib.json')     # 未见数据对照
 clip_band = pooled('isoq_fa_clip_lib.json')       # 裁剪截断对照
 
 def deep_c1(name, zmax=110, wl=450):
@@ -47,7 +47,7 @@ def deep_c1(name, zmax=110, wl=450):
 fa_deep   = deep_c1('isoq_fa_fusion_lib.json')
 qext_deep = deep_c1('isoq_fa_qext_lib.json')
 
-# 81st：深区混合交付（深区专训网络 + 逐图 Adam 兜底）
+# 81st：深区混合交付（深区专训网络 + 逐图 Adam 精修）
 f81v = load('verdict_f81.json')
 f81_deep = {float(z): v for z, v in f81v['mainA']['deep_em_450'].items()}
 f81_adam = {float(z): v for z, v in f81v['mainC']['adam_k200_6img'].items()}
@@ -365,7 +365,7 @@ def fig_law():
 # ---- 图 3：带内代价分解 ----
 def fig_inband():
     rows = [('基线（循环流 20k 步）', fa_band, C_FA), ('裁剪截断对照', clip_band, '#94a3b8'),
-            ('新鲜流对照', fresh_band, '#94a3b8'), ('覆盖扩展（79th 主卡）', qext_band, C_QX)]
+            ('未见数据对照', fresh_band, '#94a3b8'), ('覆盖扩展（79th 主卡）', qext_band, C_QX)]
     w, h = 460, 200
     bw_ = 26; gap = 44; x0 = 178
     yr = (26, 36)
@@ -483,7 +483,7 @@ def fig_f81():
         ('f90 深区网络（现深区层）', statistics.mean([f90_deep[z] for z in (90, 100, 110)]), '#059669'),
         ('z=95 单点网络', f81_radius['dz+0'], '#0891b2'),
         ('单点网络 ±4mm 外推', statistics.mean([f81_radius['dz-4'], f81_radius['dz+4']]), '#94a3b8'),
-        ('Adam K=200 兜底', min(f81_adam.values()), C_OK),
+        ('Adam K=200 精修', min(f81_adam.values()), C_OK),
     ]
     for i, (lab, val, col) in enumerate(rows):
         y = 18 + i * gap
@@ -502,20 +502,43 @@ def fig_f81():
 # ---- 图 4：载波频谱四方对比（z=100, 450nm） ----
 def fig_spectra():
     bins = m1_cp['bin_centers_nyq']
-    def pts(spec):
-        return [(b, s) for b, s in zip(bins, spec)]
-    series = [
-        dict(pts=pts(m1_cp['models']['fa']['100.0']['radial_spec_mean']), color=C_WALL),
-        dict(pts=pts(m1_sg['records']['100.0']['radial_spec_mean']), color=C_SG),
-        dict(pts=pts(m1_cp['models']['f81']['100.0']['radial_spec_mean']), color='#0891b2'),
-        dict(pts=pts(m1_cp['adam']['radial_spec_mean']), color=C_FA),
+    cells = [
+        ('基线网络（撞墙）', m1_cp['models']['fa']['100.0']['radial_spec_mean'], C_WALL),
+        ('SGWN 官方（撞同一墙）', m1_sg['records']['100.0']['radial_spec_mean'], C_SG),
+        ('深区专训网络（近场活）', m1_cp['models']['f81']['100.0']['radial_spec_mean'], '#0891b2'),
+        ('Adam 逐图优化（近场活）', m1_cp['adam']['radial_spec_mean'], C_FA),
     ]
-    svg = _line_chart(640, 400, 58, 48, (0, 1.5), (0, 0.5), series,
-                      [0, 0.5, 1.0, 1.5], [0, 0.1, 0.2, 0.3, 0.4, 0.5],
-                      '空间频率（Nyquist 单位）', '能量占比')
-    return (svg +
-            legend([(C_WALL, '基线网络（撞墙）', False), (C_SG, 'SGWN 官方（撞同一墙）', False),
-                    ('#0891b2', '深区专训网络（近场活）', False), (C_FA, 'Adam 逐图优化（近场活）', False)]))
+    W, H = 660, 420
+    CW, CH, OX, OY, GAP = 290, 170, 30, 40, 26
+    XMIN, XMAX, YMAX = 0.0, 1.5, 0.5
+    p = ['<svg viewBox="0 0 %d %d" class="chart">' % (W, H)]
+    p.append('<text x="%d" y="22" font-size="13" fill="#374151" text-anchor="middle" font-weight="600">四个模型的输出频谱（各自独立小图，统一坐标）</text>' % (W // 2))
+    for i, (name, spec, col) in enumerate(cells):
+        row, c = i // 2, i % 2
+        ox = OX + c * (CW + GAP)
+        oy = OY + row * (CH + GAP)
+        def X(v):
+            return ox + 40 + (v - XMIN) / (XMAX - XMIN) * (CW - 50)
+        def Y(v):
+            return oy + 12 + (1 - v / YMAX) * (CH - 34)
+        # title
+        p.append('<text x="%d" y="%d" font-size="11.5" fill="%s" text-anchor="middle" font-weight="650">%s</text>' % (ox + CW // 2 + 16, oy + 6, col, name))
+        # axes
+        p.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#d1d5db"/>' % (X(0), Y(0), X(XMAX), Y(0)))
+        p.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#d1d5db"/>' % (X(0), Y(0), X(0), Y(YMAX)))
+        # grid ticks
+        for tv in (0, 0.5, 1.0, 1.5):
+            p.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#e5e7eb" stroke-width="0.8"/>' % (X(tv), Y(0), X(tv), Y(YMAX)))
+            p.append('<text x="%d" y="%d" font-size="8.5" fill="#9ca3af" text-anchor="middle">%.1f</text>' % (X(tv), Y(0) + 12, tv))
+        for tv in (0.25, 0.5):
+            p.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#e5e7eb" stroke-width="0.8"/>' % (X(0), Y(tv), X(XMAX), Y(tv)))
+            p.append('<text x="%d" y="%d" font-size="8.5" fill="#9ca3af" text-anchor="end">%.2f</text>' % (X(0) - 4, Y(tv) + 3, tv))
+        # spectrum curve
+        pts = ' '.join('%.1f,%.1f' % (X(b), Y(min(s, YMAX))) for b, s in zip(bins, spec))
+        p.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="2"/>' % (pts, col))
+    p.append('</svg>')
+    return ''.join(p)
+
 
 def fig_dataflow_ours():
     """我们的模型数据流（单模型，01 节）：图像 + (z,λ) → 相位图。"""
@@ -805,12 +828,12 @@ BODY = """
 <section id="s5">
 <h2><span class="no">05</span>买不动的墙：一次控制实验</h2>
 <div class="takeaway"><b>一句话</b>：把训练数据铺进墙内侧、预算再加五倍，悬崖纹丝不动——这堵墙不买「覆盖」和「努力」的账。</div>
-<p>第二版假说值得一轮公平的检验。我们做了一个单变量控制实验：所有配置与基线完全相同，只把训练分布的 q 下界从 %(q_old)d 压到 %(q_new)d——铺进墙内侧 %(pave)s nm·mm，跨过整面墙。训练照旧 %(steps)s 步，加固守卫全程零触发。</p>
+<p>知道了墙在哪（03）、是什么（04），自然的问题来了——能直接<b>买通</b>它吗？我们把最直接的两条路都试了：买覆盖（训练数据铺进墙内侧）、买预算（训练时长翻五倍）。先买覆盖：一个单变量控制实验，所有配置与基线完全相同，只把训练分布的 q 下界从 %(q_old)d 压到 %(q_new)d——铺进墙内侧 %(pave)s nm·mm，跨过整面墙。训练照旧 %(steps)s 步，加固守卫全程零触发。</p>
 <p>结果分两半。<b>深区挽回一半</b>：z=90/100/110 mm 的读数从 %(deep_fa)s dB 升到 %(deep_qx)s dB（λ=450 nm）。<b>但墙不动</b>：三个波长的悬崖落点只挪了一个网格步（113→111 / 97→96 / 78→78），换算成 q，从 %(q_fa)s 到 %(q_qx)s nm·mm——铺了 %(pave)s 的覆盖，只挽回 %(q_buy)s。覆盖在墙以下饱和。</p>
 <p>而账单来了：工作带内的合并读数（18 个带内评测点，BAND 矩形滤出）从 %(fa_band)s dB 掉到 %(qext_band)s dB。这笔 −%(delta)s dB 的账，我们用两个对照组做了分解：</p>
 <div class="figbox">
 %(fig_inband)s
-<div class="cap"><b>图 4 · 带内代价分解。</b>裁剪截断对照 %(clip)s dB / 新鲜流对照 %(fresh)s dB / 覆盖扩展 %(qext)s dB vs 基线 %(fa)s dB。新鲜流一项还了清白（多样性不是主因），裁剪截断能追回大半——原主嫌疑是<b>步数摊薄</b>：同样的训练预算摊到近乎翻倍的 q 域。五倍预算实验已有答案：+0.07 dB，摊薄否决，<b>容量边界证实</b>（见下）。</div>
+<div class="cap"><b>图 5 · 带内代价分解。</b>裁剪截断对照 %(clip)s dB / 未见数据对照 %(fresh)s dB / 覆盖扩展 %(qext)s dB vs 基线 %(fa)s dB。未见数据一项还了清白（多样性不是主因），裁剪截断能追回大半——原主嫌疑是<b>步数摊薄</b>：同样的训练预算摊到近乎翻倍的 q 域。五倍预算实验已有答案：+0.07 dB，摊薄否决，<b>容量边界证实</b>（见下）。</div>
 </div>
 <div class="callout red"><b>这一节的判据是预登记的。</b>深区收复 ≥+8 dB / 带内损失 ≤0.5 dB 等阈值写死在实验日志里、出数之前。深区收复 +8.3（z=90）、带内 −4.6——两项一过一挂，没有挑选空间。</div>
 <p><b>五倍预算分离实验：已有答案。</b>−4.6 dB 是摊薄还是容量？同一训练配置、唯一变量是步数（20k→100k），判定阈值在训练前写死（带内回到 ≥34.2 → 摊薄主导；≤32.0 → 容量边界证实）。结果：带内 %(budget_band)s dB——5 倍预算只挽回 %(budget_gain)s dB；深区 z=90/100/110 = %(budget_deep)s，与 20k 步版本逐位几乎相同；悬崖三波长不动 111/96/78。此外一个行为学证据：100k 步里最好的验证 checkpoint 落在 %(budget_step)s 步——后 %(budget_tail)s 步无一次刷新。<b>摊薄假说被否决，容量边界证实。</b>墙不是预算砌的，是结构砌的。</p>
@@ -823,13 +846,13 @@ BODY = """
 <p>先交代它的管线——和我们的几乎处处不同：我们直接喂图像、显式告诉网络距离和波长；SGWN 喂的是「图像反传回芯片平面的光场」，网络自始至终不知道 z——它只在 <span class="prov" data-tip="SGWN 论文与官方仓库的训练配置">5 mm</span> 一个距离点上训练，用的还是与图像、距离、波长都无关的随机场。仅有的共性是任务和光路：都是前馈网络一次前向出纯相位全息图，都在同一条角谱传播光路上重建。所以它的悬崖不是「同款网络犯同款病」——是<b>另一个范式在同一个位置倒下</b>，这比同款撞墙有分量得多。往远方向则是另一幅景象：把评测拉到 z=500 mm（对方宣称的范围上限），SGWN 读 28.2 dB <b>确实稳</b>——它的「5–500 mm」宣称远段为真、近段（5 mm 到墙）为假，实际覆盖是 [111, 500] mm。</p>
 <div class="figbox">
 %(fig_dataflow)s
-<div class="cap"><b>图 4b · 两个模型的数据流对比。</b>我们的模型（上）：z、λ 经条件器显式注入卷积网络主干，网络「知道」当前距离与波长（z 条件化）。SGWN（下）：z、λ 不进入网络——它只在 5 mm 单点训练，网络不知道距离，距离信息只隐含在反传场中。数据流差异是「另一个范式」的具体含义。</div>
+<div class="cap"><b>图 6 · 两个模型的数据流对比。</b>我们的模型（上）：z、λ 经条件器显式注入卷积网络主干，网络「知道」当前距离与波长（z 条件化）。SGWN（下）：z、λ 不进入网络——它只在 5 mm 单点训练，网络不知道距离，距离信息只隐含在反传场中。数据流差异是「另一个范式」的具体含义。</div>
 </div>
 <p>诚实口径（评测时掩模随 z 如实移动）下，SGWN 权重的悬崖落点是 q = %(q_sgwn)s nm·mm——与理论 q<sub>N</sub> 之比 %(ratio_sgwn)s，三波长散布 %(spread)s。和我们的 encoder 型网络几乎同一面墙。</p>
 <p>但 SGWN 论文里报告的深区读数远高于此。原因不在权重，在<b>尺子</b>：SGWN 的评测约定把频域掩模冻结在训练时的口径。同一权重、同一张图、同一个 z，两种口径的读数：</p>
 <div class="figbox">
 %(fig_caliber)s
-<div class="cap"><b>图 5 · 同一权重，两种尺子。</b>冻结掩模口径读 %(frozen)s dB，诚实口径读 %(honest)s dB——相差 %(gap)s dB。冻结口径等于让网络在深区“戴着训练时的眼镜看世界”，读的是记忆不是外推。</div>
+<div class="cap"><b>图 7 · 同一权重，两种尺子。</b>冻结掩模口径读 %(frozen)s dB，诚实口径读 %(honest)s dB——相差 %(gap)s dB。冻结口径等于让网络在深区“戴着训练时的眼镜看世界”，读的是记忆不是外推。</div>
 </div>
 <p>我们不怀疑 SGWN 数字的真实性（冻结口径下确实能读出来）；我们只是认为，衡量泛化应该用诚实口径。而这个口径下，大家撞的是同一面墙——这反而是墙定律普适性的最强外部证据。</p>
 
