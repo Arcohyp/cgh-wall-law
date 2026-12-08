@@ -23,6 +23,10 @@ v86b = load('verdict_f86b.json')
 v88 = load('verdict_f88.json')
 v89 = load('verdict_f89.json')
 v90 = load('verdict_f90.json')
+f90_far = load('isoq_f96_f90_far500_finez_450.json')
+sgwn_finez = load('sgwn_em_finez_450.json')
+sgwn_mid = load('sgwn_em_mid_450.json')
+sgwn_far = load('sgwn_em_far_450.json')
 f90d = load('f90_delivery_eval.json')
 f90p = load('f90_packed_speed.json')
 
@@ -42,6 +46,8 @@ cap_z95 = v90['main2_double']['notches']['95.0']
 
 # f90 delivery
 f90_450_scan = {m['z']: m['psnr_em_mean'] for m in f90_fz['members']}
+f90_far_scan0 = {m['z']: m['psnr_em_mean'] for m in f90_far['members']}
+f90_z500 = f90_far_scan0[500.0]
 f90_min = v90['main1_min']['scan_min']
 f90_notches = list(v90['main2_double']['notches'].values()) + \
     list(v90['main2_double']['shoulders'].values())
@@ -105,14 +111,27 @@ def fig_four():
     return ''.join(p)
 
 
+def _scan(d):
+    key = 'members' if 'members' in d else 'rows'
+    return {m['z']: m['psnr_em_mean'] for m in d[key]}
+
+
 def fig_fullband():
-    lo = sorted((z, v) for z, v in f90_lo_scan.items())
-    mid = sorted((z, v) for z, v in f90_450_scan.items() if 80 <= z <= 120)
-    hi = sorted((z, v) for z, v in f90_hi_scan.items())
-    pts = lo + mid + hi
-    series = [dict(pts=pts, color=C_CAP)]
-    svg = _line_chart(640, 300, 52, 44, (55, 305), (5, 35), series,
-                      [60, 100, 150, 200, 250, 300], [5, 15, 25, 35],
+    # f90 full band 55-500: lo + finez + hi + far500
+    f90_far_scan = _scan(f90_far)
+    f90_all = dict(f90_lo_scan)
+    f90_all.update({z: v for z, v in f90_450_scan.items() if 80 <= z <= 120})
+    f90_all.update(f90_hi_scan)
+    f90_all.update(f90_far_scan)
+    f90_pts = sorted((z, v) for z, v in f90_all.items() if 55 <= z <= 500)
+    # SGWN 80-500: finez + mid + far
+    sgwn_all = _scan(sgwn_finez)
+    sgwn_all.update(_scan(sgwn_mid))
+    sgwn_all.update(_scan(sgwn_far))
+    sgwn_pts = sorted((z, v) for z, v in sgwn_all.items() if 80 <= z <= 500)
+    series = [dict(pts=f90_pts, color=C_CAP), dict(pts=sgwn_pts, color='#6b7280')]
+    svg = _line_chart(640, 300, 52, 44, (55, 505), (5, 35), series,
+                      [60, 150, 250, 350, 450, 500], [5, 15, 25, 35],
                       '传播距离 z (mm)（λ=450 nm）', 'PSNR (dB)',
                       hline=(25, '#059669', '可用线 25'))
     return svg
@@ -261,11 +280,10 @@ BODY = """
 <h3>验证二 · 直读质量超过 Adam 逐图精修</h3>
 <p>在 8 个深区点上与 Adam K=200 精修对比：f90 直读 %(f90_direct)s dB，比精修的 %(adam_ref)s dB 高 %(adam_delta_min)s–%(adam_delta_max)s dB——<b>直读（一次前向）比迭代 200 步的精修还好</b>。这意味着深区层不再需要逐图精修作为必需步骤，Adam 降级为个别极难图的可选补充。</p>
 <h3>验证三 · 单权重覆盖全带（训练域外推依然可用）</h3>
-<p>f90 只在 q∈[36k, 54k] 上训练，但往远（q→135k，训练域的 2.5 倍）外推读数 %(f90_z300)s dB、往近外推到 z=70 mm（q≈31.5k，比几何墙 q* 更近 41 mm）读数 %(f90_z70)s dB——<b>一个权重覆盖 q∈[31.5k, 135k] 全段、全程 ≥25 dB、无悬崖</b>。这是条件器扩容带来的额外外推稳健性。</p>
-<p>把评测继续往远推到 z=500 mm（q=225k，训练域 4 倍外推），f90 仍读 26.8 dB——<b>全程 ≥25 的覆盖实际是 [70, 500] mm</b>，往远极限甚至未到。作为对照：SGWN 宣称覆盖 [5, 500] mm，但诚实口径下其近段（5 mm 到几何墙）崩在 q*，实际覆盖是 [111, 500] mm——<b>f90 与其远端持平、近端推进 41 mm</b>（这 41 mm 正是低频编码绕过几何墙的部分，见篇一）。</p>
+<p>f90 只在 q∈[36k, 54k] 上训练，但一个权重覆盖 z∈[70, 500] mm（q∈[31.5k, 225k]，训练域的 4 倍范围）全段、全程 ≥25 dB、无悬崖——近至 z=70 mm（比几何墙 q* 更近，读 %(f90_z70)s dB）、远至 z=500 mm（读 %(f90_z500)s dB）。作为对照（图 3 灰线）：SGWN 宣称覆盖 [5, 500] mm，但诚实口径下其近段（5 mm 到几何墙）崩在 q*、实际覆盖 [111, 500] mm——<b>f90 与其远端持平、近端推进 41 mm</b>（这 41 mm 正是低频编码绕过几何墙的部分，见篇一）。</p>
 <div class="figbox">
 %(fig_fullband)s
-<div class="cap"><b>图 3 · f90 的单权重全带覆盖（λ=450 nm，1 mm 细扫拼接）。</b>横轴传播距离（55–300 mm），纵轴重建质量。f90 从 z=70 mm（q≈31.5k，比几何墙更近）到 z=300 mm（q=135k，训练域 2.5 倍外推）全程 ≥25 dB、无悬崖。绿色虚线为可用线。</div>
+<div class="cap"><b>图 3 · f90 与 SGWN 的单权重全带覆盖对比（λ=450 nm，1 mm 细扫）。</b>横轴传播距离（55–500 mm），纵轴重建质量。绿线 f90：从 z=70 mm（比几何墙 q* 更近）到 z=500 mm（q=225k，训练域 4 倍）全程 ≥25 dB、无悬崖。灰线 SGWN：墙内（z&lt;111）崩到 ~12 dB、墙外恢复，实际覆盖 [111, 500] mm。绿色虚线为 25 dB 可用线。</div>
 </div>
 <h3>近端极限的归因：低频编码的固有 Nyquist 极限</h3>
 <p>f90 的覆盖近至 z=70 mm（q≈31.5k，比训练范围更近 41 mm）——这个近端极限<b>不是训练分布的边界，而是低频编码的固有 Nyquist 极限</b>。证据来自一个对照变体（把训练下沿从 q=36k 延伸到 q=28k）：若 z=70 是「训练外推耗尽」，极限应随训练下沿移到 z≈62；实测极限仅从 z=70 移到 z=68（几乎钉住）。机制：传播距离越小、重建所需最低频率越高——在 q≈30k 处，连最优低频编码所需频率也超出像素网格，低频编码失效。<b>墙因此按编码策略分层</b>：载波编码的墙在 q*=49.8k、低频编码的墙在 q≈30k——换编码策略把「能活的最近距离」推近约 40%%，但每个策略都有自己的 Nyquist 极限，墙不可消除只能绕行。</p>
@@ -373,6 +391,7 @@ def main():
         'f90_direct': prov('%.1f' % f90_direct, 'data/f90_delivery_eval.json — f90_direct mean', 'f90 直读'),
         'adam_delta_min': prov('%+.1f' % min(vs_adam), 'data/f90_delivery_eval.json — delta min', '直读超精修最小'),
         'adam_delta_max': prov('%+.1f' % max(vs_adam), 'data/f90_delivery_eval.json — delta max', '直读超精修最大'),
+        'f90_z500': prov('%.1f' % f90_z500, 'data/isoq_f96_f90_far500_finez_450.json — z=500', 'f90 z500'),
         'f90_z70': prov('%.1f' % z70, 'data/isoq_f90_fullband_lo.json — z=70', 'f90 近端 z70'),
         'f90_z300': prov('%.1f' % z300, 'data/isoq_f90_fullband_hi.json — z=300', 'f90 远端 z300'),
         'pk_ms': prov('%.1f' % pk_ms, 'data/f90_packed_speed.json — f90 packed_ms', 'f90 packed 速度'),
