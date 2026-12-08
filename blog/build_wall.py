@@ -444,6 +444,9 @@ cal_mask64  = calib['mask_zero_frac']['64']
 cal_znyq    = calib['c33_z_nyq_mm']
 cal_adam_hi = calib['adam_nearfield']['z80_em']
 cal_adam_lo = calib['adam_nearfield']['z50_em']
+cal_ex = calib['adam_extreme_near']
+cal_adam_z5 = cal_ex['z5_em']
+cal_ex_cross = cal_ex['usable_25db_crossing_z']
 
 # ---- 图 8：两种评价标准下的同一结果 ----
 def fig_caliber_quad():
@@ -916,13 +919,24 @@ BODY = """
 
 <section id="s7">
 <h2><span class="no">07</span>墙随口径走：哪把尺子说的是真的</h2>
-<div class="takeaway"><b>一句话</b>：同一张全息图、同一个传播距离，换一套评价标准读数差 %(cal_gap)s dB。所以必须说清楚两件事——我们用什么标准量，以及这个标准是否反映真实系统的能力。</div>
-<p>第 06 节展示了 SGWN 的两种评价方式相差 %(gap)s dB。这一节把这个现象推到底：<b>连那个一度被当成理论极限的 z=%(cal_znyq)s mm 分辨率断点，也是评价方式的产物</b>。做一个四象限实验：固定一组 200 步逐图优化得到的纯相位解，只改「优化时用什么损失函数」和「读数时用什么评价标准」。</p>
+<div class="takeaway"><b>一句话</b>：同一张全息图、同一个传播距离，换一套评价标准读数差 %(cal_gap)s dB。这一节讲清两件事——这和篇一主线那堵墙不是一回事（那是一个评测口径问题），以及别人该用哪套标准复现我们的结果。</div>
+<p>先划清一条最容易混淆的线。<b>篇一主线的那堵墙（q*≈49.8k，z=110.7 mm）是真墙</b>：它源于高频载波编码撞上像素网格的奈奎斯特极限，换什么评价标准都在——f90 在带内读 34.7 dB、跨过墙就塌到 12 dB，买不动也推不动（第 05 节）。而<b>这一节讲的是另一个、更隐蔽的现象：同一个物理结果，用不同的评价标准去量，会读出截然不同的结论</b>。它不含新的物理，却直接关系到两件实际的事——我们的数字该怎么复现、别人的数字该怎么看。</p>
+<p>第 06 节展示了 SGWN 的两种评价方式相差 %(gap)s dB。这一节把这个现象推到极致情形：取一个一度被当成「理论极限」的断点 z=%(cal_znyq)s mm，固定一组 200 步逐图优化得到的纯相位解，只改「优化时用什么损失函数」和「读数时用什么评价标准」。</p>
 <div class="figbox">
 %(fig_caliber_quad)s
 <div class="cap"><b>图 8 · 两种评价标准下的同一组解。</b>横轴是 PSNR 读数（dB，越高越好）。关键在于评价是否允许<b>曝光归一化</b>——即先对重建图像的整体亮度做缩放再算 PSNR。蓝条是允许归一化的读数，灰条是锁死能量的读数。同一组解，允许归一化时读 %(cal_raw_em)s dB，锁死能量时只读 %(cal_raw_raw)s dB——差 %(cal_gap)s dB。</div>
 </div>
 <p>为什么会有这个差别？在 z≤%(cal_znyq)s mm 的近距离，衍射算符的频域截止是<b>严格能量守恒</b>的（没有频率分量被丢弃）。锁死能量的评价标准要求重建结果<b>连整体亮度都要和目标完全一致</b>——在能量守恒的约束下这个条件无解，所以读数塌到 %(cal_raw_raw)s dB。允许归一化的评价标准只要求<b>图像结构</b>对、允许整体亮度可调——同一组解立刻读到 %(cal_raw_em)s dB。这不是信息丢失了，是「能量能不能调」的问题。</p>
+
+<h3>三堵长得像的「墙」，别混为一谈</h3>
+<p>博客里出现了三个数值相近的「近场极限」，它们物理上同源（都是「z 越小、重建所需频率越高」），但身份截然不同——分清它们，才能不误读：</p>
+<table>
+<tr><th>极限</th><th>位置</th><th>本质</th><th>换评价标准还在吗</th></tr>
+<tr><td><b>载波编码墙</b>（篇一主线）</td><td>q*≈49.8k（z=110.7）</td><td>高频载波频率超像素网格奈奎斯特</td><td><b>在</b>——真墙，买不动推不动</td></tr>
+<tr><td><b>低频策略墙</b>（f90/f91 的近端极限）</td><td>q≈30k（z=68–70）</td><td>低频编码所需最低频率超网格</td><td><b>在</b>——前馈网络的真实策略极限</td></tr>
+<tr><td><b>掩模断点</b>（本节的例子）</td><td>q≈28k（z=%(cal_znyq)s）</td><td>带限算符开始丢弃频率的几何点</td><td><b>不在</b>——口径陷阱，允许归一化即消失</td></tr>
+</table>
+<p>特别要注意后两个：<b>掩模断点（z=%(cal_znyq)s）和低频策略墙（z=68–70）数值上只差几个毫米，却是一个是口径陷阱、一个是真实极限</b>。本节用掩模断点做例子，是要把「评价标准能凭空造出一堵假墙」这件事推到最极端的情形——它和篇一主线那堵真墙、以及 f90 的低频策略墙，都不是一回事。</p>
 
 <h3>哪个标准更接近真实</h3>
 <p>真实显示系统中，光源功率和相机曝光本来就是可调的——评估一块芯片「能不能把图像结构还原出来」，本就该允许整体亮度归一化。要求全息图连绝对亮度都逐像素匹配，是仿真里的人为过严约束，真实系统不会这样测量。所以：<b>衡量网络的泛化能力，允许曝光归一化的评价是更诚实的标准，也是本文所有读数使用的口径</b>。这也是我们把 SGWN 两种评价方式差 %(gap)s dB 和这里的差 %(cal_gap)s dB 看成同源的原因——<b>墙随评价标准走</b>。</p>
@@ -934,7 +948,7 @@ BODY = """
 <li><b>逐图优化</b>：200 步 Adam（学习率 0.05）逐图优化纯相位，脚本 <code>backprop_field/code/m1j_adam_nearwall.py</code> 与 <code>m1l_caliber_wall.py</code>；数据 <code>backprop_field/data/m1j_adam_nearwall.json</code>、<code>m1l_caliber_wall.json</code>。</li>
 <li><b>判据先于出数</b>：实验预期写在 <code>backprop_field/docs/05_experiment_log.md</code>（本组实验 m1j/m1k/m1l）——「锁死能量在 z&lt;62.1 mm 塌、允许归一化不塌」，出数后逐条对账。</li>
 </ul>
-<p>用这套标准，逐图优化从 z=80 到 z=50 读数是 %(cal_adam_hi)s→%(cal_adam_lo)s dB，<b>平滑单调、没有悬崖</b>——近距离的 66–68 mm 墙和 110.67 mm 的分辨率极限对逐图优化都不成立，它们是<b>前馈网络的策略局限</b>，逐图优化能穿过去。这也是「别人怎么拿到深区结果」的直接答案：逐图优化能穿墙，但代价是每图 200 步迭代；把这份能力压回单次前向推理、还不掉质量，正是篇二做的事。</p>
+<p>用这套标准，我们把逐图优化从 z=80 一路测到 z=5（极近场），读数从 %(cal_adam_hi)s 平滑降到 %(cal_adam_z5)s dB，<b>全程没有任何悬崖</b>——可用线 25 dB 在 z≈%(cal_ex_cross)s 附近平滑跌破。低频策略墙（z=68–70）和载波墙（z=110.7）对逐图优化都不成立，因为它们是前馈网络的策略局限：前馈网络在某个点突然「不会了」（突变），逐图优化则是 z 越小衍射越难的<b>物理渐变</b>——没有墙，只有渐变的难度。这也是「别人怎么拿到深区结果」的直接答案：逐图优化能穿墙，但代价是每图 200 步迭代；把这份能力压回单次前向推理、还不掉质量，正是篇二做的事。</p>
 <p>最后一句话说透边界：<b>真正不可动的只有像素数决定的空间带宽积</b>。评价标准墙可以靠换尺子消失，策略局限可以靠逐图优化穿过，唯独像素数决定的物理信息容量要靠硬件或光路才能改。我们没做到的是最后这一层——那属于实拍与器件，不属于篇一。</p>
 </section>
 
@@ -1022,6 +1036,8 @@ BODY = """
     cal_jump_hi=prov('%.1f' % cal_jump_hi, 'backprop_field/data/m1l_caliber_wall.json', 'z=64 raw 读'),
     cal_adam_hi=prov('%.1f' % cal_adam_hi, 'backprop_field/data/m1j_adam_nearwall.json', 'z=80 em'),
     cal_adam_lo=prov('%.1f' % cal_adam_lo, 'backprop_field/data/m1j_adam_nearwall.json', 'z=50 em'),
+    cal_adam_z5=prov('%.1f' % cal_adam_z5, 'backprop_field/data/m1n_adam_extreme_near.json', 'z=5 em，极近场'),
+    cal_ex_cross=prov('%d' % cal_ex_cross, 'backprop_field/data/m1n_adam_extreme_near.json', '可用线 25dB 平滑跌破处'),
     q11_npts=q11_npts, q11_lo=q11_lo, q11_hi=q11_hi,
     wlo11=prov('%.1fk' % (wlo11 / 1000), 'make_fig_qs.py knee 检测', '合并曲线 −0.5 dB 阈'),
     whi11=prov('%.1fk' % (whi11 / 1000), 'make_fig_qs.py knee 检测', '合并曲线 −3.0 dB 阈'),

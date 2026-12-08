@@ -236,13 +236,24 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-si
 
 <section id="s7">
 <h2><span class="no">07</span>墙随口径走：哪把尺子说的是真的</h2>
-<div class="takeaway"><b>一句话</b>：同一张全息图、同一个传播距离，换一套评价标准读数差 <span class="prov" data-tip="backprop_field/data/m1l_caliber_wall.json — raw_em−raw_raw @ z=62 — 同一解两口径之差">23.7</span> dB。所以必须说清楚两件事——我们用什么标准量，以及这个标准是否反映真实系统的能力。</div>
-<p>第 06 节展示了 SGWN 的两种评价方式相差 <span class="prov" data-tip="两口径之差">26.3</span> dB。这一节把这个现象推到底：<b>连那个一度被当成理论极限的 z=<span class="prov" data-tip="qcond C33 闭式 z_nyq = m·p² — 带限掩模激活断点">62.1</span> mm 分辨率断点，也是评价方式的产物</b>。做一个四象限实验：固定一组 200 步逐图优化得到的纯相位解，只改「优化时用什么损失函数」和「读数时用什么评价标准」。</p>
+<div class="takeaway"><b>一句话</b>：同一张全息图、同一个传播距离，换一套评价标准读数差 <span class="prov" data-tip="backprop_field/data/m1l_caliber_wall.json — raw_em−raw_raw @ z=62 — 同一解两口径之差">23.7</span> dB。这一节讲清两件事——这和篇一主线那堵墙不是一回事（那是一个评测口径问题），以及别人该用哪套标准复现我们的结果。</div>
+<p>先划清一条最容易混淆的线。<b>篇一主线的那堵墙（q*≈49.8k，z=110.7 mm）是真墙</b>：它源于高频载波编码撞上像素网格的奈奎斯特极限，换什么评价标准都在——f90 在带内读 34.7 dB、跨过墙就塌到 12 dB，买不动也推不动（第 05 节）。而<b>这一节讲的是另一个、更隐蔽的现象：同一个物理结果，用不同的评价标准去量，会读出截然不同的结论</b>。它不含新的物理，却直接关系到两件实际的事——我们的数字该怎么复现、别人的数字该怎么看。</p>
+<p>第 06 节展示了 SGWN 的两种评价方式相差 <span class="prov" data-tip="两口径之差">26.3</span> dB。这一节把这个现象推到极致情形：取一个一度被当成「理论极限」的断点 z=<span class="prov" data-tip="qcond C33 闭式 z_nyq = m·p² — 带限掩模激活断点">62.1</span> mm，固定一组 200 步逐图优化得到的纯相位解，只改「优化时用什么损失函数」和「读数时用什么评价标准」。</p>
 <div class="figbox">
 <svg viewBox="0 0 520 240" class="chart"><text x="260" y="16" font-size="12" fill="#6b7280" text-anchor="middle">同一组解（z=62.1 mm，λ=450 nm）· 四种评价方式读数</text><line x1="190.0" y1="26" x2="190.0" y2="214" class="grid"/><text x="190.0" y="228" class="tick" text-anchor="middle">0</text><line x1="264.3" y1="26" x2="264.3" y2="214" class="grid"/><text x="264.3" y="228" class="tick" text-anchor="middle">10</text><line x1="338.6" y1="26" x2="338.6" y2="214" class="grid"/><text x="338.6" y="228" class="tick" text-anchor="middle">20</text><line x1="412.9" y1="26" x2="412.9" y2="214" class="grid"/><text x="412.9" y="228" class="tick" text-anchor="middle">30</text><text x="182" y="51.0" class="barlab" text-anchor="end">锁死能量 → 锁死能量评价</text><rect x="190" y="34.0" width="53.5" height="26" rx="3" fill="#94a3b8" opacity="0.9"/><text x="249.5" y="51.0" class="barval">7.2 dB</text><text x="182" y="89.0" class="barlab" text-anchor="end">锁死能量 → 允许归一化评价</text><rect x="190" y="72.0" width="229.8" height="26" rx="3" fill="#2563eb" opacity="0.9"/><text x="425.8" y="89.0" class="barval">30.9 dB</text><text x="182" y="127.0" class="barlab" text-anchor="end">允许归一化 → 锁死能量评价</text><rect x="190" y="110.0" width="53.3" height="26" rx="3" fill="#94a3b8" opacity="0.9"/><text x="249.3" y="127.0" class="barval">7.2 dB</text><text x="182" y="165.0" class="barlab" text-anchor="end">允许归一化 → 允许归一化评价</text><rect x="190" y="148.0" width="208.2" height="26" rx="3" fill="#2563eb" opacity="0.9"/><text x="404.2" y="165.0" class="barval">28.0 dB</text><rect x="170" y="229" width="10" height="10" rx="2" fill="#2563eb" opacity="0.9"/><text x="184" y="238" font-size="11" fill="#6b7280">允许曝光归一化</text><rect x="300" y="229" width="10" height="10" rx="2" fill="#94a3b8" opacity="0.9"/><text x="314" y="238" font-size="11" fill="#6b7280">锁死能量（过严）</text></svg>
 <div class="cap"><b>图 8 · 两种评价标准下的同一组解。</b>横轴是 PSNR 读数（dB，越高越好）。关键在于评价是否允许<b>曝光归一化</b>——即先对重建图像的整体亮度做缩放再算 PSNR。蓝条是允许归一化的读数，灰条是锁死能量的读数。同一组解，允许归一化时读 <span class="prov" data-tip="backprop_field/data/m1l_caliber_wall.json — quadrant_z62.raw_opt__em_read">30.9</span> dB，锁死能量时只读 <span class="prov" data-tip="backprop_field/data/m1l_caliber_wall.json — quadrant_z62.raw_opt__raw_read">7.2</span> dB——差 <span class="prov" data-tip="backprop_field/data/m1l_caliber_wall.json — raw_em−raw_raw @ z=62 — 同一解两口径之差">23.7</span> dB。</div>
 </div>
 <p>为什么会有这个差别？在 z≤<span class="prov" data-tip="qcond C33 闭式 z_nyq = m·p² — 带限掩模激活断点">62.1</span> mm 的近距离，衍射算符的频域截止是<b>严格能量守恒</b>的（没有频率分量被丢弃）。锁死能量的评价标准要求重建结果<b>连整体亮度都要和目标完全一致</b>——在能量守恒的约束下这个条件无解，所以读数塌到 <span class="prov" data-tip="backprop_field/data/m1l_caliber_wall.json — quadrant_z62.raw_opt__raw_read">7.2</span> dB。允许归一化的评价标准只要求<b>图像结构</b>对、允许整体亮度可调——同一组解立刻读到 <span class="prov" data-tip="backprop_field/data/m1l_caliber_wall.json — quadrant_z62.raw_opt__em_read">30.9</span> dB。这不是信息丢失了，是「能量能不能调」的问题。</p>
+
+<h3>三堵长得像的「墙」，别混为一谈</h3>
+<p>博客里出现了三个数值相近的「近场极限」，它们物理上同源（都是「z 越小、重建所需频率越高」），但身份截然不同——分清它们，才能不误读：</p>
+<table>
+<tr><th>极限</th><th>位置</th><th>本质</th><th>换评价标准还在吗</th></tr>
+<tr><td><b>载波编码墙</b>（篇一主线）</td><td>q*≈49.8k（z=110.7）</td><td>高频载波频率超像素网格奈奎斯特</td><td><b>在</b>——真墙，买不动推不动</td></tr>
+<tr><td><b>低频策略墙</b>（f90/f91 的近端极限）</td><td>q≈30k（z=68–70）</td><td>低频编码所需最低频率超网格</td><td><b>在</b>——前馈网络的真实策略极限</td></tr>
+<tr><td><b>掩模断点</b>（本节的例子）</td><td>q≈28k（z=<span class="prov" data-tip="qcond C33 闭式 z_nyq = m·p² — 带限掩模激活断点">62.1</span>）</td><td>带限算符开始丢弃频率的几何点</td><td><b>不在</b>——口径陷阱，允许归一化即消失</td></tr>
+</table>
+<p>特别要注意后两个：<b>掩模断点（z=<span class="prov" data-tip="qcond C33 闭式 z_nyq = m·p² — 带限掩模激活断点">62.1</span>）和低频策略墙（z=68–70）数值上只差几个毫米，却是一个是口径陷阱、一个是真实极限</b>。本节用掩模断点做例子，是要把「评价标准能凭空造出一堵假墙」这件事推到最极端的情形——它和篇一主线那堵真墙、以及 f90 的低频策略墙，都不是一回事。</p>
 
 <h3>哪个标准更接近真实</h3>
 <p>真实显示系统中，光源功率和相机曝光本来就是可调的——评估一块芯片「能不能把图像结构还原出来」，本就该允许整体亮度归一化。要求全息图连绝对亮度都逐像素匹配，是仿真里的人为过严约束，真实系统不会这样测量。所以：<b>衡量网络的泛化能力，允许曝光归一化的评价是更诚实的标准，也是本文所有读数使用的口径</b>。这也是我们把 SGWN 两种评价方式差 <span class="prov" data-tip="两口径之差">26.3</span> dB 和这里的差 <span class="prov" data-tip="backprop_field/data/m1l_caliber_wall.json — raw_em−raw_raw @ z=62 — 同一解两口径之差">23.7</span> dB 看成同源的原因——<b>墙随评价标准走</b>。</p>
@@ -254,7 +265,7 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-si
 <li><b>逐图优化</b>：200 步 Adam（学习率 0.05）逐图优化纯相位，脚本 <code>backprop_field/code/m1j_adam_nearwall.py</code> 与 <code>m1l_caliber_wall.py</code>；数据 <code>backprop_field/data/m1j_adam_nearwall.json</code>、<code>m1l_caliber_wall.json</code>。</li>
 <li><b>判据先于出数</b>：实验预期写在 <code>backprop_field/docs/05_experiment_log.md</code>（本组实验 m1j/m1k/m1l）——「锁死能量在 z&lt;62.1 mm 塌、允许归一化不塌」，出数后逐条对账。</li>
 </ul>
-<p>用这套标准，逐图优化从 z=80 到 z=50 读数是 <span class="prov" data-tip="backprop_field/data/m1j_adam_nearwall.json — z=80 em">29.7</span>→<span class="prov" data-tip="backprop_field/data/m1j_adam_nearwall.json — z=50 em">26.5</span> dB，<b>平滑单调、没有悬崖</b>——近距离的 66–68 mm 墙和 110.67 mm 的分辨率极限对逐图优化都不成立，它们是<b>前馈网络的策略局限</b>，逐图优化能穿过去。这也是「别人怎么拿到深区结果」的直接答案：逐图优化能穿墙，但代价是每图 200 步迭代；把这份能力压回单次前向推理、还不掉质量，正是篇二做的事。</p>
+<p>用这套标准，我们把逐图优化从 z=80 一路测到 z=5（极近场），读数从 <span class="prov" data-tip="backprop_field/data/m1j_adam_nearwall.json — z=80 em">29.7</span> 平滑降到 <span class="prov" data-tip="backprop_field/data/m1n_adam_extreme_near.json — z=5 em，极近场">14.8</span> dB，<b>全程没有任何悬崖</b>——可用线 25 dB 在 z≈<span class="prov" data-tip="backprop_field/data/m1n_adam_extreme_near.json — 可用线 25dB 平滑跌破处">40</span> 附近平滑跌破。低频策略墙（z=68–70）和载波墙（z=110.7）对逐图优化都不成立，因为它们是前馈网络的策略局限：前馈网络在某个点突然「不会了」（突变），逐图优化则是 z 越小衍射越难的<b>物理渐变</b>——没有墙，只有渐变的难度。这也是「别人怎么拿到深区结果」的直接答案：逐图优化能穿墙，但代价是每图 200 步迭代；把这份能力压回单次前向推理、还不掉质量，正是篇二做的事。</p>
 <p>最后一句话说透边界：<b>真正不可动的只有像素数决定的空间带宽积</b>。评价标准墙可以靠换尺子消失，策略局限可以靠逐图优化穿过，唯独像素数决定的物理信息容量要靠硬件或光路才能改。我们没做到的是最后这一层——那属于实拍与器件，不属于篇一。</p>
 </section>
 
