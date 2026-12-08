@@ -1,0 +1,21 @@
+{
+ "card": "T1 caliber-wall closure (m1j / m1k / m1l)",
+ "date": "2026-12-08",
+ "grid": {"n": 2160, "m": 3840, "pitch_mm": 0.0036, "wl_nm": 450.0, "K": 200, "lr": 0.05},
+ "c33_z_nyq_mm": 62.1,
+ "mask_zero_frac": {"50": 0.0, "62": 0.0, "64": 0.0296, "80": 0.2231},
+ "quadrant_z62": {
+   "raw_opt__raw_read": 7.20,
+   "raw_opt__em_read": 30.94,
+   "em_opt__raw_read": 7.17,
+   "em_opt__em_read": 28.03,
+   "note": "same solution (K=200 phase-only, z=62 < mask threshold). raw-MSE locks total energy -> 7.2 dB; em-MSE allows exposure normalization -> 30.9 dB"
+ },
+ "raw_jump_at_mask": {"z62_raw_read": 7.20, "z64_raw_read": 27.16, "note": "mask activates at z=64; raw read jumps 19.96 dB with no image content change"},
+ "adam_nearfield": {
+   "z80_em": 29.74, "z50_em": 26.51, "cliff": false,
+   "zs": [80, 75, 70, 68, 64, 62, 60, 56, 50],
+   "note": "per-image K=200 em-MSE Adam, 3 imgs; smooth monotone z=80->50, no cliff at z=62 or q* wall"
+ },
+ "verdict": "operator_wall_is_caliber_wall; network_wall_is_strategy_wall; only_true_boundary_is_SBP_pixels"
+}

@@ -1,0 +1,81 @@
+{
+  "card": "operator wall = caliber wall? raw-MSE vs em-MSE crossing",
+  "grid": {
+    "n": 2160,
+    "m": 3840,
+    "pitch_mm": 0.0036
+  },
+  "wl_nm": 450.0,
+  "K": 200,
+  "lr": 0.05,
+  "img_ids": [
+    801,
+    803
+  ],
+  "c33_z_nyq_mm": 62.1,
+  "mask_zero_frac": {
+    "50": 0.0,
+    "62": 0.0,
+    "64": 0.0296,
+    "80": 0.2231
+  },
+  "prereg": "raw-optimization collapses below z_nyq; em-optimization does not",
+  "results": [
+    {
+      "z": 50.0,
+      "raw_raw": 7.19,
+      "raw_em": 29.7,
+      "em_raw": 7.14,
+      "em_em": 26.87
+    },
+    {
+      "z": 56.0,
+      "raw_raw": 7.19,
+      "raw_em": 30.39,
+      "em_raw": 7.16,
+      "em_em": 27.52
+    },
+    {
+      "z": 60.0,
+      "raw_raw": 7.2,
+      "raw_em": 30.81,
+      "em_raw": 7.16,
+      "em_em": 27.91
+    },
+    {
+      "z": 62.0,
+      "raw_raw": 7.2,
+      "raw_em": 30.94,
+      "em_raw": 7.17,
+      "em_em": 28.03
+    },
+    {
+      "z": 64.0,
+      "raw_raw": 27.16,
+      "raw_em": 27.81,
+      "em_raw": 7.42,
+      "em_em": 28.41
+    },
+    {
+      "z": 68.0,
+      "raw_raw": 28.34,
+      "raw_em": 28.83,
+      "em_raw": 7.8,
+      "em_em": 28.88
+    },
+    {
+      "z": 74.0,
+      "raw_raw": 29.33,
+      "raw_em": 29.66,
+      "em_raw": 8.23,
+      "em_em": 29.41
+    },
+    {
+      "z": 80.0,
+      "raw_raw": 30.04,
+      "raw_em": 30.26,
+      "em_raw": 8.53,
+      "em_em": 29.68
+    }
+  ]
+}

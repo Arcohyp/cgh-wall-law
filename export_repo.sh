@@ -130,6 +130,7 @@ BACK_DATA=(
     isoq_fa_clip_lib.json isoq_fa_fresh_lib.json
     isoq_sgwn_finez_450.json isoq_sgwn_finez_520.json isoq_sgwn_finez_638.json
     p0i_eval_direct.json p0g_kernel_attribution.json
+    m1j_adam_nearwall.json m1l_caliber_wall.json
 )
 for f in "${BACK_DATA[@]}"; do
     find "$SRC_BACK/data" "$SRC_QCOND/data" -name "$f" -exec cp {} "$OUT/backprop_field/data/" \;

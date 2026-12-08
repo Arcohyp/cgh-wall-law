@@ -430,6 +430,45 @@ def fig_speed():
     return ''.join(p)
 
 # ---- 图 6：SGWN 口径差 ----
+# ---- 口径墙（m1j/m1k/m1l）：判决数据程序化注入 ----
+calib = load('verdict_caliber.json')
+_cq = calib['quadrant_z62']
+cal_raw_raw = _cq['raw_opt__raw_read']
+cal_raw_em  = _cq['raw_opt__em_read']
+cal_em_raw  = _cq['em_opt__raw_read']
+cal_em_em   = _cq['em_opt__em_read']
+cal_gap     = cal_raw_em - cal_raw_raw
+cal_jump_lo = calib['raw_jump_at_mask']['z62_raw_read']
+cal_jump_hi = calib['raw_jump_at_mask']['z64_raw_read']
+cal_mask64  = calib['mask_zero_frac']['64']
+cal_znyq    = calib['c33_z_nyq_mm']
+cal_adam_hi = calib['adam_nearfield']['z80_em']
+cal_adam_lo = calib['adam_nearfield']['z50_em']
+
+# ---- 图 8：口径四象限 ----
+def fig_caliber_quad():
+    w, h = 470, 200
+    rows = [('raw 优化 → raw 读', cal_raw_raw, C_WALL),
+            ('raw 优化 → em 读', cal_raw_em, C_OK),
+            ('em 优化 → raw 读', cal_em_raw, C_WALL),
+            ('em 优化 → em 读', cal_em_em, C_OK)]
+    x0 = 178; gap = 40; bw_ = 24; ymax = 35
+    p = ['<svg viewBox="0 0 %d %d" class="chart">' % (w, h)]
+    for t in (0, 10, 20, 30):
+        x = x0 + t / ymax * (w - 46 - x0)
+        p.append('<line x1="%.1f" y1="18" x2="%.1f" y2="%d" class="grid"/>' % (x, x, h - 30))
+        p.append('<text x="%.1f" y="%d" class="tick" text-anchor="middle">%d</text>' % (x, h - 15, t))
+    p.append('<text x="%d" y="12" class="axislab">z = %.1f mm（掩模未激活，算符严格酉） · 同一 K=200 解 · λ=450 nm</text>' % (x0, cal_znyq))
+    for i, (lab, val, col) in enumerate(rows):
+        y = 24 + i * gap
+        x1 = x0 + val / ymax * (w - 46 - x0)
+        p.append('<text x="%d" y="%.1f" class="barlab" text-anchor="end">%s</text>' % (x0 - 8, y + bw_/2 + 4, lab))
+        p.append('<rect x="%d" y="%.1f" width="%.1f" height="%d" rx="3" fill="%s" opacity="0.9"/>' % (x0, y, x1 - x0, bw_, col))
+        p.append('<text x="%.1f" y="%.1f" class="barval">%.1f dB</text>' % (x1 + 6, y + bw_/2 + 4, val))
+    p.append('</svg>')
+    return ''.join(p)
+
+
 def fig_caliber():
     w, h = 460, 140
     rows = [('冻结掩模口径（论文式读法）', sg_frozen, C_MUT), ('诚实口径（掩模随 z 移动）', sg_honest, C_WALL)]
@@ -701,7 +740,8 @@ deep_qx_str = '%s / %s / %s' % (prov(f1(qext_deep.get(90, 0)), 'data/isoq_fa_qex
 
 TOC = [('s1', '引子：一道不该存在的墙'), ('s2', '墙长什么样'), ('s3', '墙在哪：一行公式读出位置'),
        ('s4', '墙的身份：四次修订'), ('s5', '买不动的墙：一次控制实验'), ('s6', '别人的网络也撞墙'),
-       ('s7', '未决问题与长期方向'), ('s8', '边界：我们没做到的事'), ('s9', '附录：每个数字的出处')]
+       ('s7', '墙随口径走：哪把尺子是真的'), ('s8', '未决问题与长期方向'),
+       ('s9', '边界：我们没做到的事'), ('s10', '附录：每个数字的出处')]
 
 toc_html = '<nav class="toc"><b>目录</b>' + ''.join('<a href="#%s">%s</a>' % (i, t) for i, t in TOC) + '</nav>'
 
@@ -867,7 +907,31 @@ BODY = """
 </section>
 
 <section id="s7">
-<h2><span class="no">07</span>未决问题与长期方向</h2>
+<h2><span class="no">07</span>墙随口径走：哪把尺子说的是真的</h2>
+<div class="takeaway"><b>一句话</b>：同一张全息图、同一个传播距离，换一把尺子读数差 %(cal_gap)s dB——墙不在光里，在口径里。要让别人复现我们的结果，先得说清用哪把尺子、以及哪把更接近真实。</div>
+<p>第 06 节展示了 SGWN 的冻结掩模与诚实口径差 %(gap)s dB。这一节把这件事推到底：<b>连「算符墙」——那个一度被当成物理极限的 z=%(cal_znyq)s mm 断点——也是口径的产物</b>。做一个四象限实验：固定一个 K=200 的逐图纯相位解，只换「优化时用什么损失」和「读数时用什么损失」两件事。</p>
+<div class="figbox">
+%(fig_caliber_quad)s
+<div class="cap"><b>图 8 · 口径四象限（z=%(cal_znyq)s mm，λ=450 nm，同一批 K=200 解）。</b>横轴是读数口径：raw-MSE 锁死总能量，em-PSNR 允许曝光归一化。四种组合里，raw 优化→raw 读只有 %(cal_raw_raw)s dB（复现当年报的 6.6），但<b>同一个解</b>换 em 尺子读是 %(cal_raw_em)s dB（+%(cal_gap)s）；em 优化→em 读 %(cal_em_em)s dB。掩模在 z=64 一激活（零元素占比 %(cal_mask_pct)s%%），raw 读数从 %(cal_jump_lo)s 一步跳到 %(cal_jump_hi)s dB——图像内容没变，变的是「能量能不能调」。</div>
+</div>
+<p>为什么？z≤%(cal_znyq)s mm 时带限 ASM 的频域掩模零元素占比为 0——算符严格酉、能量守恒。raw-MSE 要求重建振幅<b>连整体亮度都对上</b>，等于把能量锁死；酉算符下这个约束无解，读数塌到 7 dB。em-PSNR 先做曝光归一化再算 PSNR，只要求<b>图像结构</b>对、亮度可调——同一个解立刻读到 %(cal_raw_em)s dB。掩模一激活，能量约束松绑，raw 读数自己就跳回来了。<b>所谓「算符墙」，是能量锁死的开关，不是信息丢失。</b></p>
+
+<h3>哪把尺子更接近真实</h3>
+<p>这不是「挑对自己有利的尺子」。真实光路里，SLM 的激光功率和相机曝光本来就是可调的——评估一块芯片「能不能把图像结构还原」，本就该用允许曝光归一化的 em 口径；要求全息图连绝对亮度都匹配（raw 口径）是仿真里的人为过严约束，真实系统不会这么量。所以：<b>衡量泛化与墙，em 口径（掩模随 z 移动 + 曝光归一化）是诚实口径，也是本文所有读数的口径</b>；SGWN 的冻结掩模读的是记忆，raw-MSE 读的是能量锁死，两者都不是泛化能力。这也是我们把 SGWN「冻结 vs 诚实」差 %(gap)s dB 和这里的「算符墙差 %(cal_gap)s dB」看成同源的原因——<b>墙随口径走</b>。</p>
+
+<h3>别人怎么复现这个结果</h3>
+<p>把口径写死，结果就是可复现的。三件事：</p>
+<ul>
+<li><b>评测口径</b>：带限 ASM 传播（掩模随 z 如实移动，不冻结），重建振幅先做曝光归一化，再算 em-PSNR；网格 4K（2160×3840、3.6 μm），λ=450 nm，60 图评测集。</li>
+<li><b>逐图优化探针</b>：K=200 步 Adam（lr=0.05）逐图优化纯相位，脚本 <code>backprop_field/code/m1j_adam_nearwall.py</code> 与 <code>m1l_caliber_wall.py</code>；数据 <code>backprop_field/data/m1j_adam_nearwall.json</code>、<code>m1l_caliber_wall.json</code>。</li>
+<li><b>判据先于出数</b>：预登记写在 <code>backprop_field/docs/05_experiment_log.md</code>（本卡 m1j/m1k/m1l）——「raw 优化在 z&lt;z_nyq 塌、em 优化不塌」，出数后逐条对账。</li>
+</ul>
+<p>用这套口径，逐图 Adam 从 z=80 到 z=50 读数是 %(cal_adam_hi)s→%(cal_adam_lo)s dB，<b>平滑单调、没有悬崖</b>——f90/f91 的近端墙（66–68 mm）和 q* 墙（z=110.67 mm）对逐图优化都不成立，它们是<b>前馈策略墙</b>，逐图优化能穿。这也是「别人怎么拿到深区结果」的直接答案：逐图优化能穿墙，但代价是每图 K 步；把这份能力压回单权重直读、还不掉质量，正是篇二 f90 干的事。</p>
+<p>最后一句话说透边界：<b>真正不可动的只有 SBP≈像素数</b>。口径墙可以靠换尺子消失，策略墙可以靠逐图优化穿过，唯独像素数决定的空间带宽积要靠硬件/光路才能改。我们没做到的是最后这一层——那属于实拍与器件，不属于篇一。</p>
+</section>
+
+<section id="s8">
+<h2><span class="no">08</span>未决问题与长期方向</h2>
 <div class="takeaway"><b>一句话</b>：墙的位置、本质、不可消除性已经定论；还有四个二阶机制问题在实证推进中，外加一个实验科学边界外的理论方向——我们知道什么能解、什么需要理论突破。</div>
 <p>本篇 03–06 节是墙的一阶结论。以下问题仍然开放，分两层呈现：</p>
 <h3>二阶机制问题（实证推进中）</h3>
@@ -883,8 +947,8 @@ BODY = """
 <p>墙定律（q<sub>N</sub> = N·p<sup>2</sup>，本篇 03）和载波机制（本篇 04）是<b>解析</b>的——从几何与衍射推出。但篇二深区网络所用低频编码的墙（q≈30k）目前只是<b>实验数字</b>：低频编码是神经网络在近场数据上涌现的策略，没有闭式表达，它的极限无法像载波那样推导。若能为低频编码建立理论模型（可能的框架：物理信息神经网络、逆问题理论），从而<b>推导</b>它的 Nyquist 极限公式，「墙的位置 = 编码策略 × 几何」将从实验定律升级为可预测任意编码策略的理论——这是给「全息网络的近处极限」画一条理论线的工作。它超出实验科学的方法边界（建模对象是涌现物），我们立此为长期方向（不承诺时间表），因为它值得。轻量切入点：从 f90 输出<b>反演等效编码算子</b>（系统辨识思路——把训练好的网络当黑盒，测其输入输出关系拟合等效衍射模型），为重模型探路。</p>
 </section>
 
-<section id="s8">
-<h2><span class="no">08</span>边界：我们没做到的事</h2>
+<section id="s9">
+<h2><span class="no">09</span>边界：我们没做到的事</h2>
 <div class="takeaway"><b>一句话</b>：所有读数都是仿真（实拍未做）、深区四条沟的机制未明——结论的适用边界列在这里，防止过度外推。</div>
 <p>这一节不做总结——前面的章节已经给出了结论。这里只交代这批结论的<b>适用边界</b>：哪些事我们没做、哪些证据会动摇我们的说法。先说最重的。</p>
 
@@ -903,11 +967,12 @@ BODY = """
 </ul>
 </section>
 
-<section id="s9">
+<section id="s10">
 <h2><span class="no">附录</span>每个数字的出处</h2><div class="takeaway"><b>一句话</b>：正文每个关键数字，悬停就能看到它来自哪个数据文件、哪次实验。</div>
 <p>正文数字悬停可见来源文件；这里给全表。仓库发布后，下列 JSON 全部随 <code>data/</code> 目录提供，每个数可被 <code>analyze/</code> 脚本一键复算。实验卡编号按 <code>wall_law/docs/05_experiment_log.md</code> 索引（墙定律线）；反传场线（80+ 次）见 <code>backprop_field/docs/05_experiment_log.md</code>，正文刻意不出现——编号是日志的语言，不是叙事的语言。</p>
 <table>
 <tr><th>正文结论</th><th>关键数字</th><th>数据文件</th><th>口径</th></tr>
+<tr><td>算符墙 = 口径墙（四象限）</td><td class="num">%(cal_raw_raw)s→%(cal_raw_em)s dB（+%(cal_gap)s）· 掩模 z=64 跳 %(cal_jump_hi)s</td><td><code>backprop_field/data/m1l_caliber_wall.json</code> + <code>m1j_adam_nearwall.json</code></td><td>raw-MSE vs em-PSNR 四象限</td></tr>
 <tr><td>三波长悬崖曲线（基线网络/覆盖扩展网络/SGWN）</td><td class="num">onset 113/97/78 · 111/96/78 · 111/96/78</td><td><code>isoq_fa_finez_*.json</code><br><code>isoq_fa_qext_finez_*.json</code><br><code>isoq_sgwn_finez_*.json</code></td><td>6 图评测集，em 口径</td></tr>
 <tr><td>十一波长质量面（图 1b / qs3d）</td><td class="num">%(q11_npts)d 格实测 · %(q11_lo).1f–%(q11_hi).1f dB</td><td><code>lambdascan_merged_11lam.json</code></td><td>two_w 交付口径，100 图，无插值</td></tr>
 <tr><td>墙定律 LOO 验证</td><td class="num">%(loo_pass)d/%(loo_total)d 臂过带</td><td><code>qwall_loo_validation.json</code></td><td>55 个实测参考点，卡 L 预登记</td></tr>
@@ -935,10 +1000,20 @@ BODY = """
 </footer>
 </div>
 """ % dict(
-    toc=toc_html, date='2026 年 12 月 3 日', author='Arcohyp',
+    toc=toc_html, date='2026 年 12 月 8 日', author='Arcohyp',
     n_cards=67, n_json=len([f for f in os.listdir(D) if f.endswith('.json')]),
     fig_dataflow_ours=fig_dataflow_ours(), fig_dataflow=fig_dataflow(), fig_cliffs=fig_cliffs(), fig_law=fig_law(), fig_niche=fig_niche(), fig_spectra=fig_spectra(),
-    fig_qs_heatmap=fig_qs_heatmap(),
+    fig_qs_heatmap=fig_qs_heatmap(), fig_caliber_quad=fig_caliber_quad(),
+    cal_gap=prov('%.1f' % cal_gap, 'backprop_field/data/m1l_caliber_wall.json — raw_em−raw_raw @ z=62', '同一解两口径之差'),
+    cal_raw_raw=prov('%.1f' % cal_raw_raw, 'backprop_field/data/m1l_caliber_wall.json', 'quadrant_z62.raw_opt__raw_read'),
+    cal_raw_em=prov('%.1f' % cal_raw_em, 'backprop_field/data/m1l_caliber_wall.json', 'quadrant_z62.raw_opt__em_read'),
+    cal_em_em=prov('%.1f' % cal_em_em, 'backprop_field/data/m1l_caliber_wall.json', 'quadrant_z62.em_opt__em_read'),
+    cal_znyq=prov('%.1f' % cal_znyq, 'qcond C33 闭式 z_nyq = m·p²', '带限掩模激活断点'),
+    cal_mask_pct='%.2f' % (cal_mask64 * 100),
+    cal_jump_lo=prov('%.1f' % cal_jump_lo, 'backprop_field/data/m1l_caliber_wall.json', 'z=62 raw 读'),
+    cal_jump_hi=prov('%.1f' % cal_jump_hi, 'backprop_field/data/m1l_caliber_wall.json', 'z=64 raw 读'),
+    cal_adam_hi=prov('%.1f' % cal_adam_hi, 'backprop_field/data/m1j_adam_nearwall.json', 'z=80 em'),
+    cal_adam_lo=prov('%.1f' % cal_adam_lo, 'backprop_field/data/m1j_adam_nearwall.json', 'z=50 em'),
     q11_npts=q11_npts, q11_lo=q11_lo, q11_hi=q11_hi,
     wlo11=prov('%.1fk' % (wlo11 / 1000), 'make_fig_qs.py knee 检测', '合并曲线 −0.5 dB 阈'),
     whi11=prov('%.1fk' % (whi11 / 1000), 'make_fig_qs.py knee 检测', '合并曲线 −3.0 dB 阈'),

@@ -25,9 +25,10 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1
 | f90 单权重全带 + 速度 | q∈[31.5k,135k] 全段 ≥25（近至 z=70 读 25.8）、packed3x 9.8 ms/图 | `blog/data/isoq_f90_fullband_lo.json` + `f90_packed_speed.json` |
 | 锯齿判真（跨口径审计） | 它的模型我方口径 4 沟全零（range 1.4 dB）；我方窄域网 4 条等间隔 9 mm 沟（7.2–9.0 dB）四重口径全复现 | `wall_law/data/verdict_f83.json` |
 | 药方跨框架不奏效 | 窄域微调喂进它的训练框架：em-onset 111 纹丝不动（基线 111）、深区 11.9 dB、带内遗忘 0.38 dB；其原口径深区反掉 ~3 dB | `wall_law/data/verdict_f84.json` |
+| 算符墙 = 口径墙（如何复现+哪个是真） | 同一 K=200 解：raw-MSE 读 7.2 dB、em-PSNR 读 30.9 dB（差 23.7）；逐图 Adam z=80→50 平滑 29.7→26.5 无墙——em 口径（掩模随 z+曝光归一化）才是泛化真值 | `blog/data/verdict_caliber.json` + `backprop_field/data/m1l_caliber_wall.json` |
 | 速度不掉 | 20 步 Adam ≈ 167 ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
 
-> 完整故事线（系列中文博客：篇一《墙篇》+ 篇二《交付篇》，0 个悬停溯源点，每个数字悬停可见数据出处）：
+> 完整故事线（系列中文博客：篇一《墙篇》+ 篇二《交付篇》，139 个悬停溯源点，每个数字悬停可见数据出处）：
 > **[在线阅读 · GitHub Pages](https://arcohyp.github.io/cgh-wall-law/)**（系列目录页，点开即看）
 > 篇一《墙篇》[blog/wall/](blog/wall/index.html) · 篇二《交付篇》[blog/delivery/](blog/delivery/index.html)
 
@@ -63,9 +64,9 @@ python make_readme_fig.py && python build_readme.py && python blog/build_wall.py
 ## 仓库结构
 
 ```
-blog/            系列中文博客（目录 + 篇一 wall + 篇二 delivery，GitHub Pages 门面）+ 55 个判决 JSON + 重建脚本
+blog/            系列中文博客（目录 + 篇一 wall + 篇二 delivery，GitHub Pages 门面）+ 61 个判决 JSON + 重建脚本
 wall_law/        墙定律线：data（142 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论 + 07 代号表 + 09 结论金字塔 + 10 卡池 + 13 交付）
-backprop_field/  反传场线：code（26 训练评测脚本，含 run_f79/f80/f81 预登记卡 + f82/f83/f84 审计卡）+ data（58 JSON）+ experiments
+backprop_field/  反传场线：code（26 训练评测脚本，含 run_f79/f80/f81 预登记卡 + f82/f83/f84 审计卡）+ data（64 JSON）+ experiments
 ```
 
 ## 预登记纪律
