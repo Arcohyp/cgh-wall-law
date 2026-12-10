@@ -7,10 +7,11 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1
 31 设备/构型腿 leave-one-out 验证，29/31 过阈，残差 < 1 mm）。
 
 <p align="center">
-  <img src="blog/assets/wall_one_fig.svg" width="660" alt="墙一图流：λ=450nm z 扫描，F-a 基线塌 12dB，79th 买回 20dB，f90 深区网络 30+">
+  <img src="blog/assets/wall_one_fig.svg" width="660" alt="一图看全系列：log z 轴上 f90 单权重全带 30+、通才在载波墙坠崖、近场四道极限">
 </p>
-<p align="center"><sub><b>墙一图流</b>（λ=450 nm z 扫描，em-PSNR，60 图口径）：全范围网络在墙内侧塌到 12 dB → 79th q 扩展把深区买回一半（20.2）→ f90 深区网络全段 30+（无沟，直读超精修）。
-绿线 f90 的四条周期沟已被条件器扩容（cond_dim 64→128）彻底消除（篇二「四种修复方法」）。图由 <code>make_readme_fig.py</code> 从判决 JSON 程序化生成。</sub></p>
+<p align="center"><sub><b>一图看全系列</b>（λ=450 nm，log z 轴，em-PSNR）：绿线 = f90 单权重横贯 z=60–300（z≈70 擦过 25 dB 可用线，z≥84 全带 30+）——<b>篇二</b>的交付主角；
+灰线 = 全带通才在 z≈111 坠崖（载波墙 q*≈49.8k，<b>篇一</b>）；左侧虚线 = f90 冻结权重在近场（z=5–70 只有 9–15 dB）——
+前馈的近场极限在 q≈30k（前馈低频策略墙，z≈68），逐图优化地板在 q≈2.8k–5.3k（绿色阴影，<b>篇三</b>）。图由 <code>make_readme_fig.py</code> 从判决 JSON 程序化生成。</sub></p>
 
 ## 90 秒看完
 
@@ -28,9 +29,9 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1
 | 同一结果换评价标准（如何复现+哪个是真） | 同一组 200 步逐图解：锁死能量读 7.2 dB、允许归一化读 30.9 dB（差 23.7）；逐图优化 z=80→50 平滑 29.7→26.5 无墙——允许曝光归一化才是泛化真值 | `blog/data/verdict_caliber.json` + `backprop_field/data/m1l_caliber_wall.json` |
 | 速度不掉 | 20 步 Adam ≈ 167 ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
 
-> 完整故事线（系列中文博客：篇一《墙篇》+ 篇二《交付篇》，139 个悬停溯源点，每个数字悬停可见数据出处）：
+> 完整故事线（系列中文博客：篇一《墙篇》+ 篇二《交付篇》+ 篇三《近场篇》，145 个悬停溯源点，每个数字悬停可见数据出处）：
 > **[在线阅读 · GitHub Pages](https://arcohyp.github.io/cgh-wall-law/)**（系列目录页，点开即看）
-> 篇一《墙篇》[blog/wall/](blog/wall/index.html) · 篇二《交付篇》[blog/delivery/](blog/delivery/index.html)
+> 篇一《墙篇》[blog/wall/](blog/wall/index.html) · 篇二《交付篇》[blog/delivery/](blog/delivery/index.html) · 篇三《近场篇》[blog/nearfield/](blog/nearfield/index.html)
 
 ## 结论速查
 
@@ -58,15 +59,15 @@ python wall_law/analyze/bandwidth_robust_verdict.py
 # 3. 11 波长扫描合并
 python wall_law/analyze/lambdascan_merge_verdict.py
 # 4. README/博客数字重注入（家规 4）
-python make_readme_fig.py && python build_readme.py && python blog/build_wall.py && python blog/build_delivery.py && python blog/build_index.py
+python make_readme_fig.py && python build_readme.py && python blog/build_wall.py && python blog/build_delivery.py && python blog/build_nearfield.py && python blog/build_index.py
 ```
 
 ## 仓库结构
 
 ```
-blog/            系列中文博客（目录 + 篇一 wall + 篇二 delivery，GitHub Pages 门面）+ 61 个判决 JSON + 重建脚本
+blog/            系列中文博客（目录 + 篇一 wall + 篇二 delivery + 篇三 nearfield，GitHub Pages 门面）+ 78 个判决 JSON + 重建脚本
 wall_law/        墙定律线：data（142 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论 + 07 代号表 + 09 结论金字塔 + 10 卡池 + 13 交付）
-backprop_field/  反传场线：code（26 训练评测脚本，含 run_f79/f80/f81 预登记卡 + f82/f83/f84 审计卡）+ data（65 JSON）+ experiments
+backprop_field/  反传场线：code（26 训练评测脚本，含 run_f79/f80/f81 预登记卡 + f82/f83/f84 审计卡）+ data（69 JSON）+ experiments
 ```
 
 ## 预登记纪律
