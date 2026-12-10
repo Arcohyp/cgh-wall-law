@@ -59,6 +59,45 @@ _nf_f90 = _nf['f90_nat']
 _nf_sb = _nf['spectral_budget']
 _nf_ugs = _nf['unrolled_gs']
 
+# M2 谱预算效率因子 η（12 目标证伪）与 M3 悬崖形状（0.5 mm 网格）
+_nf_eta = load('verdict_spectral_eta.json')
+_eta = _nf_eta['fits'][_nf_eta['best_desc']]
+_eta_r2 = _eta['loo']['r2']
+_eta_rmse = _eta['loo']['rmse']
+_eta_const = _nf_eta['constant_model']['loo_rmse']
+_cr = _nf_eta['corrected_ratio']
+_cr_lo, _cr_hi = min(_cr.values()), max(_cr.values())
+_cens = [n for n, r in _nf_eta['rows'].items() if r['z25_model'] >= 9999]
+_nf_eta_nc = load('verdict_spectral_eta_nocens.json')
+_nf_eta_nocens_r2 = _nf_eta_nc['fits'][_nf_eta_nc['best_desc']]['loo']['r2']
+_nat821 = _nf_eta['rows']['nat821']
+_m3 = load('m3_cliff_dynamics.json')
+_m3s = {(r['net'], r['wl_nm']): r['summary'] for r in _m3['results']}
+_m3_comb = load('m3_f81_comb.json')
+
+
+def _teeth(report, net='f81'):
+    out = {}
+    for r in report['results']:
+        if r['net'] != net:
+            continue
+        zs = [x['z'] for x in r['rows']]
+        ps = [x['psnr_em'] for x in r['rows']]
+        # isolated single-point dips only (a sustained below-25 run is the
+        # boundary region, not a tooth)
+        t = [zs[i] for i in range(1, len(zs) - 1)
+             if ps[i] < 25.0 and ps[i - 1] >= 25.0 and ps[i + 1] >= 25.0]
+        gaps = [round(t[i + 1] - t[i], 1) for i in range(len(t) - 1)]
+        out[r['wl_nm']] = {'zs': t, 'gaps': gaps,
+                           'gap': max(set(gaps), key=gaps.count) if gaps else None}
+    return out
+
+
+_m3_teeth = _teeth(_m3_comb)
+_m3_deep = load('m3_f81_deepbound.json')
+_f81z = {r['wl_nm']: r['summary']['z25'] for r in _m3_deep['results']}
+_f81z[638] = _f81z.get(638) or 46.5   # 638 边界在 26–42 mm 窗之外，取 docs/60 的全程值
+
 # SGWN 口径差（两把尺子的第一个例子，与篇一 06 节同数据）
 p0g = load('p0g_kernel_attribution.json')
 sg_frozen = p0g['zmax_convention']['110.0']
@@ -430,6 +469,7 @@ s3_html = f"""
 <p><b>判据回填。</b>S1 排序 PASS：模型给出 z<sub>25</sub>(803) &gt; z<sub>25</sub>(810)，与实测同向。S2 绝对量级 FAIL、且方向被推翻：自然图实测/模型 = {_nat_ratio}，模型不是预登记猜测的「乐观下界」，而是偏保守 {_nat_cons_lo:.1f}–{_nat_cons_hi:.1f} 倍。S3 窄带标度 PASS：四格实测/模型 = {_nb_ratio}，随 d 漂移 {_nb_drift:.2f} 倍，排序与 Ct 单调方向都对。S4 频带归因 PASS：去掉 u&gt;0.4 的高频，z<sub>25</sub> 完全不动；去掉 u&lt;0.01 的低频，z<sub>25</sub> 跌到网格下界 0.30 mm。</p>
 <p>最有信息量的是误差份额：自然图上 <b>{_sb_low_lo:.0f}–{_sb_low_hi:.0f}% 的 25 dB 误差来自 u&lt;0.005（&gt;200 px 的大结构）</b>，而不是细节。这正好对上篇一的物理图像：近场边界由目标里最大的强结构决定。模型因此不是「又一个拟合」，而是一笔可以逐频段对账的预算。</p>
 <p>但它还不是普适预测器：绝对系数随目标谱宽度翻转方向——宽带自然图偏保守 {_nat_cons_lo:.1f}–{_nat_cons_hi:.1f} 倍，窄带单环偏乐观 {_nb_opt_lo:.1f}–{_nb_opt_hi:.1f} 倍。前者说明真实优化能用二维对角载波、多载波协同，比「每个频率各自用最大相位载波对」更省；后者说明环上大量模式在竞争同一个相位，独立频率模型看不到这份开销。下一版需要显式建模「多频竞争」，或用一个目标类相关的效率因子 η(谱宽) 把两侧统一。在拿到更多目标类型前，绝对 z<sub>25</sub> 不当定律用，只当排序与频带归因的预算界。</p>
+<p><b>效率因子 η 的路线随后被证伪。</b>我们把自然图扩到 6 张、窄带环扩到 6 个（12 个目标，全部 K=5000 逐图重测），预先登记了四个谱描述子（u90 / 谱熵 H / 低频份额 lo / 参与比 PR）和一个两参数幂律 η，判据是「修正后 12 个目标全部落进 0.8–1.25」与「留一 R²≥0.7」。结果：最优描述子是 lo，指数 b={_eta['b']:+.2f}、exp(c)={_eta['exp_c']:.3f}，方向正确（低频份额越高、模型越不保守），但留一 R² 只有 <b>{_eta_r2:.2f}</b>（剔除两个删失目标后 {_nf_eta_nocens_r2:.2f}），修正后比值仍从 <b>{_cr_lo:.3f} 到 {_cr_hi:.2f}</b>。根因不是系数没调好，而是模型缺了<b>低频直通项</b>：它把每个频率都当成载波拍频边带，u→0 时 C<sub>max</sub>·sin²(Φ/2)→0，于是把低频主导的 nat821 判成「任何 z 都到不了 25 dB」（模型 z<sub>25</sub>≥10⁴ mm），而逐图 Adam 在 <b>{_nat821['z25_meas']:.2f} mm</b> 就到 25 dB——要把它拉回 1 需要 ×2000 的修正，而它与只需 ×1.8 的 nat803 的低频份额只差 2.7 倍，任何单标量幂律都会被这两个点撕开。S1/S3/S4 不受影响，但「一个 η 把谱预算升级成预测器」这条路到此为止；下一版要显式加入低频直通通道与多频竞争项，而不是继续拧一个乘法因子。</p>
 <h3>把逐图迭代压成固定深度：展开 GS 的负结果</h3>
 <p>02 节的逐图地板说明：给单张图 1,000–10,000 步优化，边界能到 q≈2.8k–5.3k；但逐图迭代每图都要跑，不能前馈交付。一个自然的问题：能不能把 K 步 Gerchberg–Saxton（GS）展开，学一个每步松弛 α<sub>k</sub>，把 300 步的收敛压到 K=12/20 步？</p>
 <p>做法是最小可证伪形态：K 层 GS，每层一个标量 α<sub>k</sub>，初始化 1.0——此时严格等于 plain GS；任何提升都只能来自学习到的松弛。两个臂：per-image（单图单 z 拟合 α，测试时适应，给上界）与 amortized（8 张训练图 × 四个 z 共享一组 α，评测留出图）。1024 试点，z=2/4/6/8 mm，周期 ASM。</p>
@@ -440,8 +480,8 @@ s3_html = f"""
 <h3>还开放什么</h3>
 <table>
 <tr><th style="width:38%">未决问题</th><th style="width:32%">现状（2026-12）</th><th>切入方式</th></tr>
-<tr><td>谱预算的绝对系数为何随目标谱宽度翻转方向</td><td>排序、频带归因、d 标度都对；绝对值宽带有 {_nat_cons_lo:.1f}–{_nat_cons_hi:.1f}× 保守、窄带有 {_nb_opt_lo:.1f}–{_nb_opt_hi:.1f}× 乐观</td><td>显式建模多频竞争；或用目标类效率因子 η(谱宽) 统一两侧</td></tr>
-<tr><td>悬崖为什么是一步坠崖而非缓坡</td><td>硬截断解释「陡」（三波长最陡步一致 11–13 dB/mm）；过渡带宽度随波长减窄（450=3/520=2/638=1 mm）</td><td>训练动力学：f81/f90 多波长输出频谱对比</td></tr>
+<tr><td>谱预算的绝对系数为何随目标谱宽度翻转方向</td><td>η(谱宽) 已用 12 目标检验：最优描述子 lo，LOO R²={_eta_r2:.2f}（剔除删失 {_nf_eta_nocens_r2:.2f}），修正后仍 {_cr_lo:.3f}–{_cr_hi:.2f}；方向对、幅度不够</td><td>显式低频直通项 + 多频竞争项（不再用单标量 η）</td></tr>
+<tr><td>悬崖为什么是一步坠崖而非缓坡</td><td>0.5 mm 网格下不是阶跃：f81 边界 {_f81z[450]:.1f}/{_f81z[520]:.1f}/{_f81z[638]:.1f} mm（q≈29.7k），叠着 {_m3_teeth[450]['gap']:.1f}/{_m3_teeth[520]['gap']:.1f}/{_m3_teeth[638]['gap']:.1f} mm 的单点失效齿；f90 无齿。旧「11–13 dB/mm、3/2/1 mm」是 1 mm 网格混叠</td><td>齿=条件器容量现象（f90 抹平）；机制定位需中间 checkpoint 或内部激活探针</td></tr>
 <tr><td>低频策略的出现由什么决定（惩罚无效、扩容有效）</td><td>惩罚与扩容结论相反；容量阈值已定位 ≤96（cond_dim=96 无沟且饱和）</td><td>条件器容量扫描（64/80/96/128 四点定位）</td></tr>
 </table>
 <p>每条实验判读前，判据先写死在预登记文档（先于出数）；结果在系列后续篇目报道。</p>
@@ -455,7 +495,7 @@ s4_html = f"""
 <h3>实拍是整个系列共同的缺口</h3>
 <p>本篇与篇一、篇二一样，全部读数是仿真口径（允许曝光归一化的等效 PSNR）。器件非线性、光刻对准、串扰这些实拍因素仿真回答不了。这是整个系列与「能上桌的论文」之间最大的缺口，不打算藏——详细讨论见篇一的边界节。</p>
 <h3>谱预算还不是普适预测器</h3>
-<p>S2 判据 FAIL 且方向被推翻（模型在自然图上偏保守而非预登记猜测的乐观下界），说明「每个频率独立计账」漏掉了多频竞争的开销。在效率因子 η(谱宽) 建模完成前，谱预算只用于<b>排序与频带归因</b>，绝对 z<sub>25</sub> 读数不作定律引用。</p>
+<p>S2 判据 FAIL 且方向被推翻（模型在自然图上偏保守而非预登记猜测的乐观下界），说明「每个频率独立计账」漏掉了多频竞争的开销。效率因子 η(谱宽) 随后用 12 个目标检验，也失败了（最优 lo，LOO R²={_eta_r2:.2f}，修正后仍跨 {_cr_lo:.3f}–{_cr_hi:.2f}）；失败根因是模型缺低频直通项，而不是缺一个乘法系数。因此谱预算只用于<b>排序与频带归因</b>，绝对 z<sub>25</sub> 读数仍不作定律引用。</p>
 <h3>逐图地板的目标覆盖有限</h3>
 <p>q≈2.8k–5.3k 的收敛地板来自两张自然图（DIV2K 803/810）加一组窄带合成图；地板明确依赖目标谱（803 始终比 810 难），对更宽的目标类型（纹理、文字、医学图像）外推需谨慎。线性卷积对照也提醒：地板的绝对位置对传播口径敏感（+{lin_pct_lo:.1f}%–{lin_pct_hi:.1f}%），跨平台比较前须先对齐口径。</p>
 <h3>固定深度展开线：已关闭</h3>

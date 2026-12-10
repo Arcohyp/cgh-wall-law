@@ -1,0 +1,46 @@
+{
+  "card": "T1f closed form: b = kappa * log(Cmax/C(2)), deficit power-law derivation (docs/45)",
+  "prereg": "2026-12-10 与用户商定判据：合并 24 图 LOO-R2 >= 0.95 追平 log C(2) 基准",
+  "verdict": "PASS",
+  "kappa": {
+    "fit_all": 0.23365172922588717,
+    "m1z_discovery": [
+      0.22682114832845157,
+      0.0036431735442170234
+    ],
+    "m2a_confirm": [
+      0.24063267429079435,
+      0.003684293928808578
+    ],
+    "theory_beta_D_x_window": 0.22970486146269417,
+    "theory_note": "kappa = beta_D * (1-75^-beta_D)/(beta_D*ln75)，一阶近似"
+  },
+  "r2": {
+    "m1z": 0.9717061377245803,
+    "m2a": 0.9650587277800072,
+    "cross_m1z_to_m2a": 0.9191860234480288,
+    "cross_m2a_to_m1z": 0.9366251205541195,
+    "loo_closed_form": 0.9557844676218631,
+    "loo_baseline_logC2_intercept": 0.9588915182711711
+  },
+  "deficit_powerlaw": {
+    "beta_D_mean": 1.1111323636918577,
+    "beta_D_sd": 0.24033331628680404,
+    "r2_mean": 0.8637909837799193,
+    "r2_min": 0.7659625805353791,
+    "r_betaD_vs_beta_spec": 0.0006651354386810044
+  },
+  "n_images": 24,
+  "zs": [
+    2.0,
+    5.0,
+    10.0,
+    15.0,
+    25.0,
+    40.0,
+    60.0,
+    80.0,
+    110.0,
+    150.0
+  ]
+}
