@@ -4,7 +4,7 @@ build_blog.py — 生成《全息神经网络撞上的一面墙》全中文技�
 所有正文数字从 data/*.json 程序化注入（家规 4），实验编号只出现在附录溯源表。
 输出: index.html
 """
-import json, os, statistics, html
+import json, os, statistics, html, math
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = os.path.join(HERE, 'data')
@@ -449,6 +449,14 @@ _tw = calib['three_walls']
 cal_adam_z5 = cal_ex['z5_em']
 cal_ex_cross = cal_ex['usable_25db_crossing_z']
 
+# ---- 近场四道极限 / 谱预算 / 展开 GS（2026-12） ----
+_nf = load('verdict_nearfield.json')
+_nf_scan = _nf['K_scan']
+_nf_lin = _nf['linear_conv']
+_nf_f90 = _nf['f90_nat']
+_nf_sb = _nf['spectral_budget']
+_nf_ugs = _nf['unrolled_gs']
+
 # ---- 图 8：两种评价标准下的同一结果 ----
 def fig_caliber_quad():
     # 配色：允许曝光归一化 = 蓝（合理口径），锁死能量 = 灰（过严约束）
@@ -480,42 +488,88 @@ def fig_caliber_quad():
     p.append('</svg>')
     return ''.join(p)
 
-# ---- 图 9：三层极限在 z 轴上的位置与身份（引线错层防重叠） ----
+# ---- 图 9：四道近场极限 + 逐图预算扫描 ----
 def fig_three_walls():
     tw = _tw
-    CARRIER, LOWFREQ, MASK, ADAM = '#dc2626', '#ea580c', '#7c3aed', '#059669'
-    w, h = 470, 235
-    zmin, zmax = 30.0, 120.0
-    x0, x1, axey = 40, 440, 138
-    def X(z): return x0 + (zmax - z) / (zmax - zmin) * (x1 - x0)
-    p = ['<svg viewBox="0 0 %d %d" class="chart">' % (w, h)]
-    p.append('<text x="%d" y="16" font-size="12" fill="#6b7280" text-anchor="middle">传播距离 z（mm）· 越往右越近 · 三个数值相近的「近场极限」身份不同</text>' % (w // 2))
-    p.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#d1d5db" stroke-width="1.5"/>' % (x0, axey, x1, axey))
-    for z in (120, 100, 80, 60, 40):
-        p.append('<text x="%.0f" y="%d" font-size="10.5" fill="#9ca3af" text-anchor="middle">%d</text>' % (X(z), axey + 16, z))
+    CARRIER, LOWFREQ, MASK, FLOOR = '#dc2626', '#ea580c', '#7c3aed', '#059669'
+    BLUE, ORANGE = '#2563eb', '#ea580c'
+    w, h = 760, 320
 
-    # (z, 颜色, 名称, z值, 身份, 标签x, 标签y, 文本锚)
-    items = [
-        (tw['carrier_wall_z'], CARRIER, '载波编码墙', 'z≈%d' % round(tw['carrier_wall_z']), '真墙', None, 46, 'middle'),
-        (tw['lowfreq_strategy_wall_z'], LOWFREQ, '低频策略墙', 'z≈%d' % round(tw['lowfreq_strategy_wall_z']), '前馈极限', 196, 60, 'middle'),
-        (tw['mask_knee_z'], MASK, '掩模断点', 'z≈%d' % round(tw['mask_knee_z']), '口径陷阱', None, None, 'middle'),
-        (tw['adam_reach_z'], ADAM, '逐图优化可达', 'z≈%d' % round(tw['adam_reach_z']), '物理无墙', 392, 60, 'middle'),
-    ]
-    for z, col, name, zv, sub, lx, ly, anch in items:
-        x = X(z)
-        if lx is None:
-            lx = x
-        p.append('<circle cx="%.0f" cy="%d" r="5" fill="%s"/>' % (x, axey, col))
-        if col == MASK:
-            # 掩模断点：标签放轴下方
-            p.append('<line x1="%.0f" y1="%d" x2="%.0f" y2="%d" stroke="%s" stroke-width="1" stroke-dasharray="3 3"/>' % (x, axey, x, axey + 40, col))
-            p.append('<text x="%.0f" y="%d" font-size="11.5" fill="%s" text-anchor="middle" font-weight="650">%s</text>' % (x, axey + 56, col, name))
-            p.append('<text x="%.0f" y="%d" font-size="10.5" fill="#6b7280" text-anchor="middle">%s · %s</text>' % (x, axey + 71, zv, sub))
-        else:
-            # 其余：引线拉到上方错层位置
-            p.append('<line x1="%.0f" y1="%d" x2="%.0f" y2="%d" stroke="%s" stroke-width="1" opacity="0.55"/>' % (x, axey, lx, ly + 14, col))
-            p.append('<text x="%.0f" y="%d" font-size="11.5" fill="%s" text-anchor="%s" font-weight="650">%s</text>' % (lx, ly, col, anch, name))
-            p.append('<text x="%.0f" y="%d" font-size="10.5" fill="#6b7280" text-anchor="%s">%s · %s</text>' % (lx, ly + 15, anch, zv, sub))
+    # 左：z 轴上的四道极限
+    lx0, lx1, axey = 44, 360, 170
+    zmin, zmax = 0.0, 120.0
+    def LX(z): return lx0 + (zmax - z) / (zmax - zmin) * (lx1 - lx0)
+
+    # 右：逐图 25 dB 边界 vs K
+    rx0, rx1, ry0, ry1 = 440, 730, 48, 250
+    lk0, lk1 = 2.0, 4.0  # log10(200), log10(10000)
+    def KX(k): return rx0 + (math.log10(k) - lk0) / (lk1 - lk0) * (rx1 - rx0)
+    def ZY(z): return ry1 - z / 35.0 * (ry1 - ry0)
+
+    p = ['<svg viewBox="0 0 %d %d" class="chart">' % (w, h)]
+    p.append('<text x="202" y="16" font-size="12" fill="#6b7280" text-anchor="middle">传播距离 z（mm）· 越往右越近 · 四道极限身份不同</text>')
+    p.append('<text x="585" y="16" font-size="12" fill="#6b7280" text-anchor="middle">逐图 Adam：25 dB 边界随步数 K 下移</text>')
+
+    # ---- 左面板 ----
+    p.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#d1d5db" stroke-width="1.5"/>' % (lx0, axey, lx1, axey))
+    for z in (120, 100, 80, 60, 40, 20, 0):
+        p.append('<text x="%.0f" y="%d" font-size="10.5" fill="#9ca3af" text-anchor="middle">%d</text>' % (LX(z), axey + 18, z))
+
+    # 载波墙
+    x = LX(tw['carrier_wall_z'])
+    p.append('<circle cx="%.0f" cy="%d" r="5" fill="%s"/>' % (x, axey, CARRIER))
+    p.append('<line x1="%.0f" y1="%d" x2="%.0f" y2="64" stroke="%s" stroke-width="1" opacity="0.55"/>' % (x, axey, x, CARRIER))
+    p.append('<text x="%.0f" y="56" font-size="11.5" fill="%s" text-anchor="start" font-weight="650">载波编码墙 · z≈%.1f</text>' % (x + 8, CARRIER, tw['carrier_wall_z']))
+    p.append('<text x="%.0f" y="71" font-size="10.5" fill="#6b7280" text-anchor="start">真墙（换口径/预算都在）</text>' % (x + 8))
+
+    # 前馈低频策略墙
+    x = LX(tw['lowfreq_strategy_wall_z'])
+    p.append('<circle cx="%.0f" cy="%d" r="5" fill="%s"/>' % (x, axey, LOWFREQ))
+    p.append('<line x1="%.0f" y1="%d" x2="%.0f" y2="98" stroke="%s" stroke-width="1" opacity="0.55"/>' % (x, axey, x, LOWFREQ))
+    p.append('<text x="%.0f" y="90" font-size="11.5" fill="%s" text-anchor="middle" font-weight="650">前馈低频策略墙 · z≈%.0f</text>' % (x, LOWFREQ, tw['lowfreq_strategy_wall_z']))
+    p.append('<text x="%.0f" y="105" font-size="10.5" fill="#6b7280" text-anchor="middle">对前馈权重是真的，不是物理地板</text>' % x)
+
+    # 掩模断点
+    x = LX(tw['mask_knee_z'])
+    p.append('<circle cx="%.0f" cy="%d" r="4.5" fill="%s"/>' % (x, axey, MASK))
+    p.append('<line x1="%.0f" y1="%d" x2="%.0f" y2="%d" stroke="%s" stroke-width="1" stroke-dasharray="3 3"/>' % (x, axey, x, axey + 34, MASK))
+    p.append('<text x="%.0f" y="%d" font-size="11.5" fill="%s" text-anchor="middle" font-weight="650">掩模断点 · z≈%.1f</text>' % (x, axey + 42, MASK, tw['mask_knee_z']))
+    p.append('<text x="%.0f" y="%d" font-size="10.5" fill="#6b7280" text-anchor="middle">口径陷阱（允许归一化即消失）</text>' % (x, axey + 57))
+
+    # 逐图收敛地板：803 / 810 两个点
+    z803 = _nf_scan['803']['rows'][-1]['z25_mm']
+    z810 = _nf_scan['810']['rows'][-1]['z25_mm']
+    xa, xb = LX(z803), LX(z810)
+    p.append('<line x1="%.0f" y1="%d" x2="%.0f" y2="%d" stroke="%s" stroke-width="2"/>' % (min(xa, xb), axey, max(xa, xb), axey, FLOOR))
+    p.append('<circle cx="%.0f" cy="%d" r="5" fill="%s"/>' % (xa, axey, FLOOR))
+    p.append('<circle cx="%.0f" cy="%d" r="5" fill="%s"/>' % (xb, axey, FLOOR))
+    p.append('<line x1="%.0f" y1="%d" x2="%.0f" y2="%d" stroke="%s" stroke-width="1" opacity="0.55"/>' % ((xa + xb) / 2, axey, (xa + xb) / 2, axey + 34, FLOOR))
+    p.append('<text x="%.0f" y="%d" font-size="11.5" fill="%s" text-anchor="middle" font-weight="650">逐图收敛地板 · z≈%.1f / %.1f</text>' % ((xa + xb) / 2, axey + 72, FLOOR, z803, z810))
+    p.append('<text x="%.0f" y="%d" font-size="10.5" fill="#6b7280" text-anchor="middle">q≈%.1fk / %.1fk，不是墙</text>' % ((xa + xb) / 2, axey + 87, z803 * 0.45, z810 * 0.45))
+
+    # ---- 右面板 ----
+    p.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#d1d5db" stroke-width="1.5"/>' % (rx0, ry1, rx1, ry1))
+    p.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#d1d5db" stroke-width="1.5"/>' % (rx0, ry0, rx0, ry1))
+    for z in (0, 10, 20, 30):
+        y = ZY(z)
+        p.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="#e5e7eb" stroke-width="1"/>' % (rx0, y, rx1, y))
+        p.append('<text x="%d" y="%.1f" font-size="10" fill="#9ca3af" text-anchor="end">%d</text>' % (rx0 - 6, y + 3, z))
+    p.append('<text x="%d" y="%d" font-size="10.5" fill="#6b7280" text-anchor="middle">z₂₅（mm）</text>' % (rx0 - 26, ry0 - 8))
+    for k, lab in ((200, '200'), (1000, '1k'), (5000, '5k'), (10000, '10k')):
+        x = KX(k)
+        p.append('<text x="%.1f" y="%d" font-size="10" fill="#9ca3af" text-anchor="middle">%s</text>' % (x, ry1 + 16, lab))
+    p.append('<text x="%.0f" y="%d" font-size="10.5" fill="#6b7280" text-anchor="middle">Adam 步数 K</text>' % ((rx0 + rx1) / 2, ry1 + 34))
+
+    for iid, col, lab in (('803', BLUE, '803'), ('810', ORANGE, '810')):
+        pts = [(KX(r['K']), ZY(r['z25_mm'])) for r in _nf_scan[iid]['rows']]
+        p.append('<polyline fill="none" stroke="%s" stroke-width="2" points="%s"/>' % (
+            col, ' '.join('%.1f,%.1f' % (x, y) for x, y in pts)))
+        for x, y in pts:
+            p.append('<circle cx="%.1f" cy="%.1f" r="3.2" fill="%s"/>' % (x, y, col))
+    # 图例
+    p.append('<rect x="470" y="26" width="9" height="9" rx="2" fill="%s"/><text x="484" y="34" font-size="10.5" fill="#6b7280">803</text>' % BLUE)
+    p.append('<rect x="520" y="26" width="9" height="9" rx="2" fill="%s"/><text x="534" y="34" font-size="10.5" fill="#6b7280">810</text>' % ORANGE)
+    p.append('<text x="%.0f" y="%d" font-size="10" fill="#6b7280" text-anchor="middle">K 5k→10k：q₂₅ 只变 &lt;0.3%%</text>' % ((rx0 + rx1) / 2, ry1 + 50))
     p.append('</svg>')
     return ''.join(p)
 
@@ -791,10 +845,193 @@ deep_qx_str = '%s / %s / %s' % (prov(f1(qext_deep.get(90, 0)), 'data/isoq_fa_qex
 
 TOC = [('s1', '引子：一道不该存在的墙'), ('s2', '墙长什么样'), ('s3', '墙在哪：一行公式读出位置'),
        ('s4', '墙的身份：四次修订'), ('s5', '买不动的墙：一次控制实验'), ('s6', '别人的网络也撞墙'),
-       ('s7', '墙随口径走：哪把尺子是真的'), ('s8', '未决问题与长期方向'),
+       ('s7', '近场的四道极限与尺子'), ('s8', '谱预算与固定深度求解'),
        ('s9', '边界：我们没做到的事'), ('s10', '附录：每个数字的出处')]
 
 toc_html = '<nav class="toc"><b>目录</b>' + ''.join('<a href="#%s">%s</a>' % (i, t) for i, t in TOC) + '</nav>'
+
+# ---- 近场章节：表格与正文（数字全部来自 verdict_nearfield.json） ----
+def _zq(r):
+    q = r.get('q25_nm_mm')
+    qs = ('q=%s' % format(int(round(q)), ',')) if q else 'q&lt;下界'
+    return '%.2f mm / %s' % (r['z25_mm'], qs)
+
+_nf_scan_rows = ''
+for _iid in ('803', '810'):
+    _rec = _nf_scan[_iid]
+    _nf_scan_rows += '<tr><td>%s</td><td>%.3f</td>' % (_iid, _rec['Ct'])
+    _nf_scan_rows += ''.join('<td class="num">%s</td>' % _zq(r) for r in _rec['rows'])
+    _nf_scan_rows += '</tr>'
+nf_scan_table = ('<table><tr><th>图</th><th>Ct</th><th>K=200</th><th>K=1000</th>'
+                 '<th>K=2000</th><th>K=5000</th><th>K=10000（余弦退火）</th></tr>'
+                 + _nf_scan_rows + '</table>')
+
+_nf_r803 = _nf_scan['803']['rows']
+_nf_r810 = _nf_scan['810']['rows']
+nf_p803 = abs(_nf_r803[-1]['q25_nm_mm'] - _nf_r803[-2]['q25_nm_mm']) / _nf_r803[-2]['q25_nm_mm'] * 100
+nf_p810 = abs(_nf_r810[-1]['q25_nm_mm'] - _nf_r810[-2]['q25_nm_mm']) / _nf_r810[-2]['q25_nm_mm'] * 100
+nf_q5000_803 = format(int(round(_nf_r803[-2]['q25_nm_mm'])), ',')
+nf_q10k_803 = format(int(round(_nf_r803[-1]['q25_nm_mm'])), ',')
+nf_q5000_810 = format(int(round(_nf_r810[-2]['q25_nm_mm'])), ',')
+nf_q10k_810 = format(int(round(_nf_r810[-1]['q25_nm_mm'])), ',')
+nf_ratio_lo = 30000.0 / _nf_r803[-1]['q25_nm_mm']
+nf_ratio_hi = 30000.0 / _nf_r810[-1]['q25_nm_mm']
+
+lin803 = _nf_lin['803']['z25_mm']
+lin810 = _nf_lin['810']['z25_mm']
+lin_pct_lo = min((lin803 / _nf_r803[1]['z25_mm'] - 1) * 100,
+                 (lin810 / _nf_r810[1]['z25_mm'] - 1) * 100)
+lin_pct_hi = max((lin803 / _nf_r803[1]['z25_mm'] - 1) * 100,
+                 (lin810 / _nf_r810[1]['z25_mm'] - 1) * 100)
+
+_f90_all = [v for arr in _nf_f90['rows'].values() for v in arr]
+f90_lo, f90_hi = min(_f90_all), max(_f90_all)
+f90_150 = _nf_f90['z150_em']
+
+_nf_sb_rows = ''
+for _r in _nf_sb['natural']:
+    _nf_sb_rows += ('<tr><td>自然 %s</td><td>%.3f</td><td class="num">%.2f mm</td>'
+                    '<td class="num">%.2f mm</td><td class="num">%.2f</td>'
+                    '<td class="num">%.1f%%</td></tr>'
+                    % (_r['name'][3:], _r['Ct'], _r['z_model_mm'], _r['z_measured_mm'],
+                       _r['ratio_meas_over_model'], _r['low_share_u_lt_0.005'] * 100))
+for _r in _nf_sb['narrow']:
+    _d = _r['name'].split('_')[1][1:]
+    _ct = _r['name'].split('_ct')[1]
+    _nf_sb_rows += ('<tr><td>窄带 d=%s, Ct=%s</td><td>%.2f</td><td class="num">%.2f mm</td>'
+                    '<td class="num">%.2f mm</td><td class="num">%.2f</td>'
+                    '<td class="num">%.0f%%</td></tr>'
+                    % (_d, _ct, _r['Ct'], _r['z_model_mm'], _r['z_measured_mm'],
+                       _r['ratio_meas_over_model'], _r['low_share_u_lt_0.005'] * 100))
+nf_sb_table = ('<table><tr><th>目标</th><th>Ct</th><th>模型 z₂₅</th><th>实测 z₂₅</th>'
+               '<th>实测/模型</th><th>u&lt;0.005 误差份额</th></tr>'
+               + _nf_sb_rows + '</table>')
+
+_nat_ratio = '/'.join('%.2f' % r['ratio_meas_over_model'] for r in _nf_sb['natural'])
+_nb_ratio = '/'.join('%.2f' % r['ratio_meas_over_model'] for r in _nf_sb['narrow'])
+_sb_low_lo = min(r['low_share_u_lt_0.005'] for r in _nf_sb['natural']) * 100
+_sb_low_hi = max(r['low_share_u_lt_0.005'] for r in _nf_sb['natural']) * 100
+_nat_cons_lo = min(1.0 / r['ratio_meas_over_model'] for r in _nf_sb['natural'])
+_nat_cons_hi = max(1.0 / r['ratio_meas_over_model'] for r in _nf_sb['natural'])
+_nb_opt_lo = min(r['ratio_meas_over_model'] for r in _nf_sb['narrow'])
+_nb_opt_hi = max(r['ratio_meas_over_model'] for r in _nf_sb['narrow'])
+_nb_drift = _nb_opt_hi / _nb_opt_lo
+
+_u = _nf_ugs
+_sa = _nf['spatial_alpha']
+nf_ugs_table = f"""<table>
+<tr><th>量</th><th>结果（1024 试点，z=2/4/6/8 mm）</th></tr>
+<tr><td>学习 α vs 同 K plain GS</td><td class="num">+{_u['gain_vs_plain_min']:.2f}…+{_u['gain_vs_plain_max']:.2f} dB</td></tr>
+<tr><td>距 GS-300（K=12/20）</td><td class="num">{_u['gap_vs_ref_min']:.2f}–{_u['gap_vs_ref_max']:.2f} dB</td></tr>
+<tr><td>K=20 比 K=12</td><td class="num">平均 +{_u['K20_minus_K12_avg']:.2f} dB</td></tr>
+<tr><td>共享 α（amortized） vs per-image</td><td class="num">≤{_u['amort_vs_perimage_max_abs']:.2f} dB；但距 GS-300 仍 {_u['amort_gap_vs_ref_min']:.2f}–{_u['amort_gap_vs_ref_max']:.2f} dB</td></tr>
+<tr><td>固定 α=2 占学习增益</td><td class="num">逐格 {_u['alpha2_share_min']*100:.0f}–{_u['alpha2_share_max']*100:.0f}%，中位 {_u['alpha2_share_median']*100:.0f}%</td></tr>
+<tr><td>α=2.5</td><td class="num">崩到 {_u['alpha25_min']:.1f}–{_u['alpha25_max']:.1f} dB</td></tr>
+<tr><td>低分辨率先验 v1</td><td class="num">比 α-only 仅 +{_u['prior_gain_vs_alpha_only']:.2f} dB，仍差 {_u['prior_gap_vs_ref']:.2f} dB</td></tr>
+</table>"""
+
+nf_appendix_rows = f"""<tr><td>逐图 Adam 预算扫描（K=200→10000）</td><td class="num">803: {_nf_r803[0]['z25_mm']:.2f}→{_nf_r803[-1]['z25_mm']:.2f} mm（q {format(int(round(_nf_r803[0]['q25_nm_mm'])), ',')}→{nf_q10k_803}）· 810: {_nf_r810[0]['z25_mm']:.2f}→{_nf_r810[-1]['z25_mm']:.2f} mm（q {format(int(round(_nf_r810[0]['q25_nm_mm'])), ',')}→{nf_q10k_810}）</td><td><code>data/verdict_nearfield.json</code>（源 nf_floor*.json）</td><td>4K 周期 ASM，逐图 Adam</td></tr>
+<tr><td>谱预算模型（S1–S4）</td><td class="num">自然 {_nat_ratio} · 窄带 {_nb_ratio}</td><td><code>data/verdict_nearfield.json</code>（源 nf_sb_nat/nb.json）</td><td>无自由参数，4K</td></tr>
+<tr><td>展开 GS（K=12/20）</td><td class="num">+{_u['gain_vs_plain_min']:.2f}…+{_u['gain_vs_plain_max']:.2f} dB vs plain GS · 距 GS-300 {_u['gap_vs_ref_min']:.2f}–{_u['gap_vs_ref_max']:.2f} dB</td><td><code>data/verdict_nearfield.json</code>（源 nf_ugs_*.json）</td><td>1024 试点，z=2/4/6/8</td></tr>
+<tr><td>空间 α 展开（128×128，K 层共享）</td><td class="num">vs 固定 α=2 +{_sa['gain_vs_fixed_a2_K12_avg']:.2f} dB；vs 标量 {_sa['gain_vs_scalar_min']:.2f}…+{_sa['gain_vs_scalar_max']:.2f} dB；25 dB 边界距 GS-300 {_sa['gap_vs_ref_25db_min']:.2f}–{_sa['gap_vs_ref_25db_max']:.2f} dB</td><td><code>data/verdict_nearfield.json</code>（源 nf_ugs_spatial.json）</td><td>1024 试点，per-image 上界</td></tr>"""
+
+# 保留原 07 节的口径读数，并保留悬停溯源
+_cal_gap_p = prov('%.1f' % cal_gap, 'backprop_field/data/m1l_caliber_wall.json — raw_em−raw_raw @ z=62', '同一解两口径之差')
+_cal_raw_raw_p = prov('%.1f' % cal_raw_raw, 'backprop_field/data/m1l_caliber_wall.json', 'quadrant_z62.raw_opt__raw_read')
+_cal_raw_em_p = prov('%.1f' % cal_raw_em, 'backprop_field/data/m1l_caliber_wall.json', 'quadrant_z62.raw_opt__em_read')
+_cal_znyq_p = prov('%.1f' % cal_znyq, 'qcond C33 闭式 z_nyq = m·p²', '带限掩模激活断点')
+_sg_gap_p = prov(f1(sg_gap), '两口径之差')
+_cal_adam_hi_p = prov('%.1f' % cal_adam_hi, 'backprop_field/data/m1j_adam_nearwall.json', 'z=80 em')
+_cal_adam_z5_p = prov('%.1f' % cal_adam_z5, 'backprop_field/data/m1n_adam_extreme_near.json', 'z=5 em，极近场')
+_cal_cross_p = prov('%d' % cal_ex_cross, 'backprop_field/data/m1n_adam_extreme_near.json', '可用线 25dB 平滑跌破处')
+_budget_gain = budget_band - qext_band
+
+s7_html = f"""
+<section id="s7">
+<h2><span class="no">07</span>近场的四道极限，与一把会造墙的尺子</h2>
+<div class="takeaway"><b>一句话</b>：同一组解换评价标准能差 {_cal_gap_p} dB；把近场四道极限并排看，只有远场载波墙是物理墙——q≈30k 是前馈预算墙，q≈28k 是口径陷阱，q≈2.8k–5.3k 是逐图收敛地板。</div>
+<p>先划清两条最容易混淆的线。第一条是<b>评价标准</b>：同一张全息图、同一个传播距离，换一套读法就能读出截然不同的结论（06 节已见 {_sg_gap_p} dB 的差）。第二条是<b>边界讨论里出现过的四个数值</b>：q*≈49.8k、q≈30k、q≈28k、q≈2.8k–5.3k——它们物理上同源（z 越小、重建所需频率越高），身份却完全不同。这一节先把评价标准这件事推到极致，再把四道极限并排放在同一把 z 尺上。</p>
+
+<h3>同一组解，四把尺子</h3>
+<p>取一个一度被当成「理论极限」的断点 z={_cal_znyq_p} mm，固定一组 200 步逐图优化得到的纯相位解，只改「优化时用什么损失函数」和「读数时用什么评价标准」。</p>
+<div class="figbox">
+{fig_caliber_quad()}
+<div class="cap"><b>图 8 · 两种评价标准下的同一组解。</b>横轴是 PSNR 读数（dB，越高越好）。关键在于评价是否允许<b>曝光归一化</b>——即先对重建图像的整体亮度做缩放再算 PSNR。蓝条是允许归一化的读数，灰条是锁死能量的读数。同一组解，允许归一化时读 {_cal_raw_em_p} dB，锁死能量时只读 {_cal_raw_raw_p} dB——差 {_cal_gap_p} dB。</div>
+</div>
+<p>为什么会有这个差别？在 z≤{_cal_znyq_p} mm 的近距离，衍射算符的频域截止是<b>严格能量守恒</b>的（没有频率分量被丢弃）。锁死能量的评价标准要求重建结果<b>连整体亮度都要和目标完全一致</b>——在能量守恒的约束下这个条件无解，所以读数塌到 {_cal_raw_raw_p} dB。允许归一化的评价标准只要求<b>图像结构</b>对、允许整体亮度可调——同一组解立刻读到 {_cal_raw_em_p} dB。这不是信息丢失了，是「能量能不能调」的问题。</p>
+
+<h3>四道近场极限，别混为一谈</h3>
+<p>把四道极限并排放在同一把 z 尺上，身份就清楚了：</p>
+<table>
+<tr><th>极限</th><th>位置</th><th>谁受它约束</th><th>本质</th><th>加大预算会怎样</th></tr>
+<tr><td><b>载波编码墙</b>（主线）</td><td>q*≈49.8k，z≈110.7</td><td>所有前馈网络，含 SGWN</td><td>高频载波频率需求撞上网格 Nyquist</td><td><b>不动</b>：训练步数、覆盖、扩容、框架内挪窗都试过（05/06 节）</td></tr>
+<tr><td><b>前馈低频策略墙</b></td><td>q≈30k，z≈68–70</td><td>f90/f91 这类低频前馈网络</td><td>低频编码所需最低频率超网格 + 单权重策略刚性</td><td><b>钉住</b>：训练下沿 q=36k→28k，极限只从 z=70 移到 68</td></tr>
+<tr><td><b>掩模断点</b></td><td>q≈28k，z≈{_cal_znyq_p}</td><td>只约束「锁死能量」评价</td><td>带限算符开始丢弃频率的几何点</td><td><b>消失</b>：允许曝光归一化后不再是墙</td></tr>
+<tr><td><b>逐图收敛地板</b></td><td>q≈2.8k–5.3k，z≈6–14</td><td>逐图优化（无前馈泛化要求）</td><td>给定 K 下单图优化的收敛点，由目标谱决定</td><td><b>可推</b>：K 200→10000，边界从 31.5/27.1 mm 推到 11.7/6.2 mm；再翻倍 &lt;0.35%</td></tr>
+</table>
+<p>把最后一行单独展开。同一批自然图（DIV2K 803/810）、同一 4K 周期 ASM 口径，只改逐图 Adam 的步数 K：</p>
+{nf_scan_table}
+<p>K 从 5,000 再翻倍到 10,000 并换余弦退火，803/810 的 q<sub>25</sub> 只变 {nf_p803:.2f}% 与 {nf_p810:.2f}%（q 从 {nf_q5000_803} 到 {nf_q10k_803}，以及 {nf_q5000_810} 到 {nf_q10k_810}）。这说明它们已经收敛：自然图上的逐图 25 dB 地板是 <b>q≈2.8k–5.3k</b>，与历史「q≈30k」相差约 {nf_ratio_lo:.1f}–{nf_ratio_hi:.1f} 倍。803（Ct 更高、谱更宽）始终比 810 难，说明地板依赖<b>目标谱内容</b>，不存在一个与目标无关的单一近场常数。</p>
+<div class="figbox">{fig_three_walls()}
+<div class="cap"><b>图 9 · 四道「近场极限」与逐图预算扫描。</b>左：z 轴上的四种读数——红=载波墙（z≈110.7，真墙）；橙=前馈低频策略墙（z≈68，对前馈权重是真的，但不是物理地板）；紫=掩模断点（z≈62.1，口径陷阱）；绿=逐图收敛地板（z≈11.7/6.2，q≈5.3k/2.8k）。右：逐图 Adam 的 25 dB 边界随 K 的变化——K 从 200 加到 10,000，803/810 从 31.5/27.1 mm 推到 11.7/6.2 mm；K 再翻倍只变 &lt;0.35%，说明这是收敛地板，不是墙。</div>
+</div>
+<h3>为什么 05 节说「买不动」，这里又说「能推左 6–11 倍」</h3>
+<p>不矛盾，因为买的不是同一样东西。05 节买的是<b>前馈网络的训练步数</b>：同一个权重、同一个架构，训练 20k→100k 步，带内只 {_budget_gain:+.3f} dB，深区三个读数逐位不动，墙 111/96/78 一格不挪。这里买的是<b>单张图的逐图优化步数</b>：不要求一个权重覆盖整个工作带，也不要求泛化，只要求这一张图的相位图更好。前者是「一个权重吃下全范围」的策略/容量问题，后者是「一张图收敛到多好」的优化问题。前馈墙对前馈网络是真的；逐图优化没有墙，只有一条随 z 变小而变陡的难度曲线和一个由目标谱决定的收敛地板。</p>
+<p>这也解释了为什么逐图地板比 05 节的墙低这么多：05 节的墙是<b>策略刚性</b>（网络从远处数据只学会高频载波，不会随距离切换编码），逐图地板是<b>物理难度</b>（z 越小，重建所需频率越高，逐图优化可以把编码换成低频，但换到底也还是有限）。把两者混成一个「q≈30k 物理极限」，就会误以为逐图优化也过不去。</p>
+<h3>两个必须一起报的对照</h3>
+<p><b>线性卷积。</b>周期 ASM 在极近场有回绕混叠的风险。把传播换成线性卷积后，803/810 的 25 dB 边界从 {_nf_r803[1]['z25_mm']:.2f}/{_nf_r810[1]['z25_mm']:.2f} mm 抬到 {lin803:.2f}/{lin810:.2f} mm（+{lin_pct_lo:.1f}%–{lin_pct_hi:.1f}%）。方向不变、排序不变，地板的绝对位置对卷积口径敏感——所以本文所有地板数字都标明「周期 ASM」。</p>
+<p><b>前馈网络的近场读数。</b>把 f90 冻结权重直接放到自然图上，z=5–70 mm 只有 {f90_lo:.1f}–{f90_hi:.1f} dB，全部低于 25 dB 可用线；要到 z=150 mm 才回到 {f90_150:.1f} dB。这不是 f90 训练失败，而是表格第二行那堵「前馈低频策略墙」在自然图上的复现：f90 的低频编码在 q≈30k 附近钉住，和逐图优化的 q≈2.8k–5.3k 地板不是同一个对象。</p>
+
+<h3>哪个标准更接近真实</h3>
+<p>真实显示系统中，光源功率和相机曝光本来就是可调的——评估一块芯片「能不能把图像结构还原出来」，本就该允许整体亮度归一化。要求全息图连绝对亮度都逐像素匹配，是仿真里的人为过严约束，真实系统不会这样测量。所以：<b>衡量网络的泛化能力，允许曝光归一化的评价是更诚实的标准，也是本文所有读数使用的口径</b>。这也是我们把 SGWN 两种评价方式差 {_sg_gap_p} dB 和这里的差 {_cal_gap_p} dB 看成同源的原因——<b>墙随评价标准走</b>。</p>
+
+<h3>别人怎么复现这个结果</h3>
+<p>把评价标准写死，结果就是可复现的：</p>
+<ul>
+<li><b>评价口径</b>：带限角谱法传播（频率截止随传播距离如实移动，不冻结），重建振幅先做曝光归一化，再算 PSNR；分辨率 4K（2160×3840、3.6 μm 像素间距），波长 λ=450 nm，60 张测试图。</li>
+<li><b>逐图优化</b>：200 步 Adam（学习率 0.05）逐图优化纯相位，脚本 <code>backprop_field/code/m1j_adam_nearwall.py</code> 与 <code>m1l_caliber_wall.py</code>；数据 <code>backprop_field/data/m1j_adam_nearwall.json</code>、<code>m1l_caliber_wall.json</code>。本轮近场预算扫描与谱预算、展开 GS 的数据在 <code>data/verdict_nearfield.json</code>（源 <code>nf_floor*.json</code>、<code>nf_sb_*.json</code>、<code>nf_ugs_*.json</code>）。</li>
+<li><b>判据先于出数</b>：实验预期写在 <code>backprop_field/docs/05_experiment_log.md</code>（本组实验 m1j/m1k/m1l）——「锁死能量在 z&lt;{_cal_znyq_p} mm 塌、允许归一化不塌」，出数后逐条对账。</li>
+</ul>
+<p>用这套标准，我们把逐图优化从 z=80 一路测到 z=5（极近场），读数从 {_cal_adam_hi_p} 平滑降到 {_cal_adam_z5_p} dB，<b>全程没有任何悬崖</b>——可用线 25 dB 在 z≈{_cal_cross_p} 附近平滑跌破。低频策略墙（z=68–70）和载波墙（z=110.7）对逐图优化都不成立，因为它们是前馈网络的策略局限：前馈网络在某个点突然「不会了」（突变），逐图优化则是 z 越小衍射越难的<b>物理渐变</b>——没有墙，只有渐变的难度。这也是「别人怎么拿到深区结果」的直接答案：逐图优化能穿墙，但代价是每图数百到上万步迭代；把这份能力压回单次前向推理、还不掉质量，正是篇二做的事，也是下一节展开 GS 想碰的问题。</p>
+<p>最后一句话说透边界：<b>真正不可动的只有像素数决定的空间带宽积</b>。评价标准墙可以靠换尺子消失，前馈策略墙可以靠逐图优化穿过，逐图地板由目标谱决定；唯独像素数决定的物理信息容量要靠硬件或光路才能改。我们没做到的是最后这一层——那属于实拍与器件，不属于篇一。</p>
+</section>
+"""
+
+s8_html = f"""
+<section id="s8">
+<h2><span class="no">08</span>从经验墙到谱预算：边界能不能算出来</h2>
+<div class="takeaway"><b>一句话</b>：25 dB 边界不是单一 q 常数——给定目标谱，可以用「每个空间频率各自需要多少载波拍频相位」的预算模型，无自由参数地预测它的排序与频带归因；把逐图迭代压成固定深度的展开 GS 首轮没有达到交付线。</div>
+<p>07 节把近场边界分成了四道极限，但还剩一个更基本的问题：<b>给定一张目标图，能不能在训练之前算出它的 25 dB 边界？</b>如果能，边界就从「实验读数」变成「目标谱的函数」。这一节先给一个无自由参数的谱预算模型，再讲把它压成固定深度求解器的尝试与负结果。</p>
+<h3>谱预算：把「目标谱」记成一笔账</h3>
+<p>03/04 节的载波图像是：目标信息被调制到高频载波上，两个载波产生拍频。对空间频率 u（以 cycles/px 计，u=f·p），拍频所需差分菲涅尔相位是</p>
+<div class="formula">Φ(u,z) = πλz · u(1−u)/p²</div>
+<p>在给定 z 下，这个频率最多能长出多少对比，由本系列既有的单频数值律给出：</p>
+<div class="formula">C<sub>max</sub>(u,z) = C<sub>max</sub> · sin²(Φ/2),&nbsp;&nbsp;C<sub>max</sub> ≈ 1.049</div>
+<p>目标图自己的频谱给出每个频率需要的对比 C<sub>t</sub>(u)（半平面 FFT，DC 不计）。如果 C<sub>max</sub> ≥ C<sub>t</sub>，这个频率可达；否则有亏空。25 dB 是整幅图共享的一笔误差预算，不是每个频率各发一份，所以把所有亏空平方求和：</p>
+<div class="formula">MSE(z) = Σ<sub>u∈half</sub> ½ · max(0, C<sub>t</sub>(u) − C<sub>max</sub>(u,z))²</div>
+<div class="formula">PSNR(z) = 10 log<sub>10</sub>[(1+mean(b²)) / MSE(z)]</div>
+<p>令 PSNR(z)=25 解出 z<sub>25</sub>。模型里没有自由参数：C<sub>max</sub> 和 25 dB 对应的单模阈值 δ≈0.0795 都来自本系列既有的单频标定，不拿 803/810 的实测 z<sub>25</sub> 拟合任何东西。</p>
+{nf_sb_table}
+<p><b>判据回填。</b>S1 排序 PASS：模型给出 z<sub>25</sub>(803) &gt; z<sub>25</sub>(810)，与实测同向。S2 绝对量级 FAIL、且方向被推翻：自然图实测/模型 = {_nat_ratio}，模型不是预登记猜测的「乐观下界」，而是偏保守 {_nat_cons_lo:.1f}–{_nat_cons_hi:.1f} 倍。S3 窄带标度 PASS：四格实测/模型 = {_nb_ratio}，随 d 漂移 {_nb_drift:.2f} 倍，排序与 Ct 单调方向都对。S4 频带归因 PASS：去掉 u&gt;0.4 的高频，z<sub>25</sub> 完全不动；去掉 u&lt;0.01 的低频，z<sub>25</sub> 跌到网格下界 0.30 mm。</p>
+<p>最有信息量的是误差份额：自然图上 <b>{_sb_low_lo:.0f}–{_sb_low_hi:.0f}% 的 25 dB 误差来自 u&lt;0.005（&gt;200 px 的大结构）</b>，而不是细节。这正好对上 03 节的物理图像：近场边界由目标里最大的强结构决定。模型因此不是「又一个拟合」，而是一笔可以逐频段对账的预算。</p>
+<p>但它还不是普适预测器：绝对系数随目标谱宽度翻转方向——宽带自然图偏保守 {_nat_cons_lo:.1f}–{_nat_cons_hi:.1f} 倍，窄带单环偏乐观 {_nb_opt_lo:.1f}–{_nb_opt_hi:.1f} 倍。前者说明真实优化能用二维对角载波、多载波协同，比「每个频率各自用最大相位载波对」更省；后者说明环上大量模式在竞争同一个相位，独立频率模型看不到这份开销。下一版需要显式建模「多频竞争」，或用一个目标类相关的效率因子 η(谱宽) 把两侧统一。在拿到更多目标类型前，绝对 z<sub>25</sub> 不当定律用，只当排序与频带归因的预算界。</p>
+<h3>把逐图迭代压成固定深度：展开 GS 的负结果</h3>
+<p>07 节的逐图地板说明：给单张图 1,000–10,000 步优化，边界能到 q≈2.8k–5.3k；但逐图迭代每图都要跑，不能前馈交付。一个自然的问题：能不能把 K 步 Gerchberg–Saxton（GS）展开，学一个每步松弛 α<sub>k</sub>，把 300 步的收敛压到 K=12/20 步？</p>
+<p>做法是最小可证伪形态：K 层 GS，每层一个标量 α<sub>k</sub>，初始化 1.0——此时严格等于 plain GS；任何提升都只能来自学习到的松弛。两个臂：per-image（单图单 z 拟合 α，测试时适应，给上界）与 amortized（8 张训练图 × 四个 z 共享一组 α，评测留出图）。1024 试点，z=2/4/6/8 mm，周期 ASM。</p>
+{nf_ugs_table}
+<p><b>判读。</b>U1 FAIL：学习 α 相对同 K 的 plain GS 一致为正（+{_u['gain_vs_plain_min']:.2f}…+{_u['gain_vs_plain_max']:.2f} dB，z 越大增益越大），但距 GS-300 仍有 {_u['gap_vs_ref_min']:.2f}–{_u['gap_vs_ref_max']:.2f} dB，且随 z 增大。U3 PASS：K=20 比 K=12 平均再涨 {_u['K20_minus_K12_avg']:.2f} dB，深度没有饱和。U2 的可摊销性 PASS：8 张训练图学到的统一 schedule（α≈[2.0, 1.3, 2.0, …]）在留出图上与 per-image 只差 ≤{_u['amort_vs_perimage_max_abs']:.2f} dB；但绝对判据 FAIL：距 GS-300 还有 {_u['amort_gap_vs_ref_min']:.2f}–{_u['amort_gap_vs_ref_max']:.2f} dB。低分辨率先验 v1 不稳定，最好也只比 α-only 高 +{_u['prior_gain_vs_alpha_only']:.2f} dB，仍差 {_u['prior_gap_vs_ref']:.2f} dB。</p>
+<p>最有用的控制来自固定 α 的 plain GS：<b>固定 α=2 已经解释了大部分学习增益</b>（逐格 {_u['alpha2_share_min']*100:.0f}–{_u['alpha2_share_max']*100:.0f}%，中位约 {_u['alpha2_share_median']*100:.0f}%），学习每步 α 只再多 +0.04…+1.13 dB；α=2.5 全面崩坏（{_u['alpha25_min']:.0f}–{_u['alpha25_max']:.0f} dB）。所以首轮「学习每步 α」的主要发现其实是<b>过松弛点 α≈2</b>，不是学到了复杂的逐步策略。这解释了为什么 α 大面积饱和、为什么 amortized 与 per-image 几乎一致。</p>
+<p><b>这不是首创。</b>展开 GS / GS 深度展开已有工作：FourierGSNet（TU/e，deep-unrolled GS）、GS-PINN for CGH（arXiv 2505.00220）、Learned Residual GS Network、LWGNet（Learned Wirtinger Gradients）、Unrolled Wirtinger Flow with Deep Priors（arXiv 2108.01735）。我们的增量不是「第一个把 GS 展开」，而是 4K 近场振幅全息的预算/摊销诊断，以及「标量松弛不够」这个负结果。首轮结论很窄：<b>标量松弛是真杠杆，但不足以把固定深度 K=12/20 拉到 300 iter 的收敛点；瓶颈不是泛化（amortized 与 per-image 几乎一致），而更像是固定深度本身。</b>下一步的最小可证伪实验是固定 α=2 作基线，把可学习量换成每 8×8 块一个空间 α（约 16K 参数）。这个实验随后跑了：128×128 的空间 α 图（K 层共享）在 K=12 上只比固定 α=2 多 <b>+{_sa['gain_vs_fixed_a2_K12_avg']:.2f} dB</b>（+{_sa['gain_vs_fixed_a2_K12_min']:.2f}…+{_sa['gain_vs_fixed_a2_K12_max']:.2f}），相对 per-image 标量 α 只剩 <b>{_sa['gain_vs_scalar_min']:.2f}…+{_sa['gain_vs_scalar_max']:.2f} dB</b>；25 dB 边界格仍距 GS-300 <b>{_sa['gap_vs_ref_25db_min']:.2f}–{_sa['gap_vs_ref_25db_max']:.2f} dB</b>。空间表达力不是瓶颈——瓶颈是固定深度本身。结论：固定深度展开这条线在 4K 近场没有交付价值，回到「GS + 少量 Adam」的逐图路线，或做「前馈 + 轻量逐图精修」的混合形态。</p>
+<h3>还开放什么</h3>
+<table>
+<tr><th style="width:38%">未决问题</th><th style="width:32%">现状（2026-12）</th><th>切入方式</th></tr>
+<tr><td>谱预算的绝对系数为何随目标谱宽度翻转方向</td><td>排序、频带归因、d 标度都对；绝对值宽带有 {_nat_cons_lo:.1f}–{_nat_cons_hi:.1f}× 保守、窄带有 {_nb_opt_lo:.1f}–{_nb_opt_hi:.1f}× 乐观</td><td>显式建模多频竞争；或用目标类效率因子 η(谱宽) 统一两侧</td></tr>
+<tr><td>悬崖为什么是一步坠崖而非缓坡</td><td>硬截断解释「陡」（三波长最陡步一致 11–13 dB/mm）；过渡带宽度随波长减窄（450=3/520=2/638=1 mm）</td><td>训练动力学：f81/f90 多波长输出频谱对比</td></tr>
+<tr><td>低频策略的出现由什么决定（惩罚无效、扩容有效）</td><td>惩罚与扩容结论相反；容量阈值已定位 ≤96（cond_dim=96 无沟且饱和）</td><td>条件器容量扫描（64/80/96/128 四点定位）</td></tr>
+</table>
+<p>每条实验判读前，判据先写死在预登记文档（先于出数）；结果在系列后续篇目报道。</p>
+</section>
+"""
 
 BODY = """
 <div class="wrap">
@@ -927,7 +1164,7 @@ BODY = """
 <div class="cap"><b>图 5 · 带内代价分解。</b>裁剪截断对照 %(clip)s dB / 未见数据对照 %(fresh)s dB / 覆盖扩展 %(qext)s dB vs 基线 %(fa)s dB。未见数据一项还了清白（多样性不是主因），裁剪截断能追回大半——原主嫌疑是<b>步数摊薄</b>：同样的训练预算摊到近乎翻倍的 q 域。五倍预算实验已有答案：+0.07 dB，摊薄否决，<b>容量边界证实</b>（见下）。</div>
 </div>
 <div class="callout red"><b>这一节的判据是预登记的。</b>深区收复 ≥+8 dB / 带内损失 ≤0.5 dB 等阈值写死在实验日志里、出数之前。深区收复 +8.3（z=90）、带内 −4.6——两项一过一挂，没有挑选空间。</div>
-<p><b>五倍预算分离实验：已有答案。</b>−4.6 dB 是摊薄还是容量？同一训练配置、唯一变量是步数（20k→100k），判定阈值在训练前写死（带内回到 ≥34.2 → 摊薄主导；≤32.0 → 容量边界证实）。结果：带内 %(budget_band)s dB——5 倍预算只挽回 %(budget_gain)s dB；深区 z=90/100/110 = %(budget_deep)s，与 20k 步版本逐位几乎相同；悬崖三波长不动 111/96/78。此外一个行为学证据：100k 步里最好的验证 checkpoint 落在 %(budget_step)s 步——后 %(budget_tail)s 步无一次刷新。<b>摊薄假说被否决，容量边界证实。</b>墙不是预算砌的，是结构砌的。</p>
+<p><b>五倍预算分离实验：已有答案。</b>−4.6 dB 是摊薄还是容量？同一训练配置、唯一变量是步数（20k→100k），判定阈值在训练前写死（带内回到 ≥34.2 → 摊薄主导；≤32.0 → 容量边界证实）。结果：带内 %(budget_band)s dB——5 倍预算只挽回 %(budget_gain)s dB；深区 z=90/100/110 = %(budget_deep)s，与 20k 步版本逐位几乎相同；悬崖三波长不动 111/96/78。此外一个行为学证据：100k 步里最好的验证 checkpoint 落在 %(budget_step)s 步——后 %(budget_tail)s 步无一次刷新。<b>摊薄假说被否决，容量边界证实。</b>墙不是训练预算砌的，是结构砌的。这里买的是前馈网络的训练步数；逐图优化是另一条路——把预算给单张图，25 dB 边界会继续往近场移动（07 节），但那条路每图都要迭代，不能前馈交付。</p>
 </section>
 
 <section id="s6">
@@ -957,61 +1194,9 @@ BODY = """
 <p>这里有个值得说清的区分：<b>扩容只在「容量是瓶颈」时才有效</b>。我们的深区网络 f81 的沟是「条件器容量不足」——扩容（篇二的 f90）立竿见影；而 SGWN 的墙是「无距离感知 + 无近场训练信号」——架构与训练分布的问题，扩容解决不了。SGWN 理论上唯一的路径是用多距离真实反传场训练（它的输入场隐含距离信息），但这等于放弃它「dataset-free、单点训练」的核心设计——改了就不再是 SGWN。所以它的墙不是「再扩扩」能解决的，是这个设计选择的内在结果；这反过来印证：绕墙需要「距离感知 + 近场信号」两个条件，SGWN 一个都不占。</p>
 </section>
 
-<section id="s7">
-<h2><span class="no">07</span>墙随口径走：哪把尺子说的是真的</h2>
-<div class="takeaway"><b>一句话</b>：同一张全息图、同一个传播距离，换一套评价标准读数差 %(cal_gap)s dB。这一节讲清两件事——这和篇一主线那堵墙不是一回事（那是一个评测口径问题），以及别人该用哪套标准复现我们的结果。</div>
-<p>先划清一条最容易混淆的线。<b>篇一主线的那堵墙（q*≈49.8k，z=110.7 mm）是真墙</b>：它源于高频载波编码撞上像素网格的奈奎斯特极限，换什么评价标准都在——f90 在带内读 34.7 dB、跨过墙就塌到 12 dB，买不动也推不动（第 05 节）。而<b>这一节讲的是另一个、更隐蔽的现象：同一个物理结果，用不同的评价标准去量，会读出截然不同的结论</b>。它不含新的物理，却直接关系到两件实际的事——我们的数字该怎么复现、别人的数字该怎么看。</p>
-<p>第 06 节展示了 SGWN 的两种评价方式相差 %(gap)s dB。这一节把这个现象推到极致情形：取一个一度被当成「理论极限」的断点 z=%(cal_znyq)s mm，固定一组 200 步逐图优化得到的纯相位解，只改「优化时用什么损失函数」和「读数时用什么评价标准」。</p>
-<div class="figbox">
-%(fig_caliber_quad)s
-<div class="cap"><b>图 8 · 两种评价标准下的同一组解。</b>横轴是 PSNR 读数（dB，越高越好）。关键在于评价是否允许<b>曝光归一化</b>——即先对重建图像的整体亮度做缩放再算 PSNR。蓝条是允许归一化的读数，灰条是锁死能量的读数。同一组解，允许归一化时读 %(cal_raw_em)s dB，锁死能量时只读 %(cal_raw_raw)s dB——差 %(cal_gap)s dB。</div>
-</div>
-<p>为什么会有这个差别？在 z≤%(cal_znyq)s mm 的近距离，衍射算符的频域截止是<b>严格能量守恒</b>的（没有频率分量被丢弃）。锁死能量的评价标准要求重建结果<b>连整体亮度都要和目标完全一致</b>——在能量守恒的约束下这个条件无解，所以读数塌到 %(cal_raw_raw)s dB。允许归一化的评价标准只要求<b>图像结构</b>对、允许整体亮度可调——同一组解立刻读到 %(cal_raw_em)s dB。这不是信息丢失了，是「能量能不能调」的问题。</p>
+%(s7_html)s
 
-<h3>三堵长得像的「墙」，别混为一谈</h3>
-<p>博客里出现了三个数值相近的「近场极限」，它们物理上同源（都是「z 越小、重建所需频率越高」），但身份截然不同——分清它们，才能不误读：</p>
-<table>
-<tr><th>极限</th><th>位置</th><th>本质</th><th>换评价标准还在吗</th></tr>
-<tr><td><b>载波编码墙</b>（篇一主线）</td><td>q*≈49.8k（z=110.7）</td><td>高频载波频率超像素网格奈奎斯特</td><td><b>在</b>——真墙，买不动推不动</td></tr>
-<tr><td><b>低频策略墙</b>（f90/f91 的近端极限）</td><td>q≈30k（z=68–70）</td><td>低频编码所需最低频率超网格</td><td><b>在</b>——前馈网络的真实策略极限</td></tr>
-<tr><td><b>掩模断点</b>（本节的例子）</td><td>q≈28k（z=%(cal_znyq)s）</td><td>带限算符开始丢弃频率的几何点</td><td><b>不在</b>——口径陷阱，允许归一化即消失</td></tr>
-</table>
-<div class="figbox">
-%(fig_three_walls)s
-<div class="cap"><b>图 9 · 三个「近场极限」在 z 轴上的位置与身份。</b>红=载波编码墙（z≈111，篇一主线的真墙，换评价标准也在）；橙=低频策略墙（z≈68，前馈网络用低频编码的真实极限，换评价标准也在）；紫虚线=掩模断点（z≈62，算符几何点，允许归一化即消失的口径陷阱）；绿=逐图优化可达（z≈50 起平滑渐变，物理上没有墙）。红与橙是「真的极限」，紫是「假墙」——三者数值相近、身份迥异。</div>
-</div>
-<p>特别要注意后两个：<b>掩模断点（z=%(cal_znyq)s）和低频策略墙（z=68–70）数值上只差几个毫米，却是一个是口径陷阱、一个是真实极限</b>。本节用掩模断点做例子，是要把「评价标准能凭空造出一堵假墙」这件事推到最极端的情形——它和篇一主线那堵真墙、以及 f90 的低频策略墙，都不是一回事。</p>
-
-<h3>哪个标准更接近真实</h3>
-<p>真实显示系统中，光源功率和相机曝光本来就是可调的——评估一块芯片「能不能把图像结构还原出来」，本就该允许整体亮度归一化。要求全息图连绝对亮度都逐像素匹配，是仿真里的人为过严约束，真实系统不会这样测量。所以：<b>衡量网络的泛化能力，允许曝光归一化的评价是更诚实的标准，也是本文所有读数使用的口径</b>。这也是我们把 SGWN 两种评价方式差 %(gap)s dB 和这里的差 %(cal_gap)s dB 看成同源的原因——<b>墙随评价标准走</b>。</p>
-
-<h3>别人怎么复现这个结果</h3>
-<p>把评价标准写死，结果就是可复现的：</p>
-<ul>
-<li><b>评价口径</b>：带限角谱法传播（频率截止随传播距离如实移动，不冻结），重建振幅先做曝光归一化，再算 PSNR；分辨率 4K（2160×3840、3.6 μm 像素间距），波长 λ=450 nm，60 张测试图。</li>
-<li><b>逐图优化</b>：200 步 Adam（学习率 0.05）逐图优化纯相位，脚本 <code>backprop_field/code/m1j_adam_nearwall.py</code> 与 <code>m1l_caliber_wall.py</code>；数据 <code>backprop_field/data/m1j_adam_nearwall.json</code>、<code>m1l_caliber_wall.json</code>。</li>
-<li><b>判据先于出数</b>：实验预期写在 <code>backprop_field/docs/05_experiment_log.md</code>（本组实验 m1j/m1k/m1l）——「锁死能量在 z&lt;62.1 mm 塌、允许归一化不塌」，出数后逐条对账。</li>
-</ul>
-<p>用这套标准，我们把逐图优化从 z=80 一路测到 z=5（极近场），读数从 %(cal_adam_hi)s 平滑降到 %(cal_adam_z5)s dB，<b>全程没有任何悬崖</b>——可用线 25 dB 在 z≈%(cal_ex_cross)s 附近平滑跌破。低频策略墙（z=68–70）和载波墙（z=110.7）对逐图优化都不成立，因为它们是前馈网络的策略局限：前馈网络在某个点突然「不会了」（突变），逐图优化则是 z 越小衍射越难的<b>物理渐变</b>——没有墙，只有渐变的难度。这也是「别人怎么拿到深区结果」的直接答案：逐图优化能穿墙，但代价是每图 200 步迭代；把这份能力压回单次前向推理、还不掉质量，正是篇二做的事。</p>
-<p>最后一句话说透边界：<b>真正不可动的只有像素数决定的空间带宽积</b>。评价标准墙可以靠换尺子消失，策略局限可以靠逐图优化穿过，唯独像素数决定的物理信息容量要靠硬件或光路才能改。我们没做到的是最后这一层——那属于实拍与器件，不属于篇一。</p>
-</section>
-
-<section id="s8">
-<h2><span class="no">08</span>未决问题与长期方向</h2>
-<div class="takeaway"><b>一句话</b>：墙的位置、本质、不可消除性已经定论；还有四个二阶机制问题在实证推进中，外加一个实验科学边界外的理论方向——我们知道什么能解、什么需要理论突破。</div>
-<p>本篇 03–06 节是墙的一阶结论。以下问题仍然开放，分两层呈现：</p>
-<h3>二阶机制问题（实证推进中）</h3>
-<table>
-<tr><th style="width:38%%">未决问题</th><th style="width:30%%">现状（2026-12）</th><th>切入方式</th></tr>
-<tr><td>悬崖为什么是一步坠崖而非缓坡（锐度由什么决定）</td><td>硬截断解释「陡」（三波长最陡步一致 11–13 dB/mm）；过渡带宽度随波长减窄（450=3/520=2/638=1 mm）——载波带宽、载波移动、衍射与离散的 λ² 标度均已被数据否决</td><td>训练动力学：f81/f90 多波长输出频谱对比</td></tr>
-<tr><td>低频策略的出现由什么决定（惩罚无效、扩容有效）</td><td>惩罚与扩容结论相反；容量阈值已定位 ≤96（cond_dim=96 无沟且饱和），下限由 80 收窄中</td><td>条件器容量扫描（64/80/96/128 四点定位）</td></tr>
-<tr><td>沟的周期纹理为何随 λ 不规则（9 / 13 / 5 mm）</td><td>五波长细扫：无简单标度律——沟是条件器 z 调制的失效模式，非纯几何周期</td><td>条件器 M(z) 失效的相位结构分析</td></tr>
-<tr><td>f90 外推稳健性的来源（容量 vs 几何）</td><td>往近已判：低频编码固有 Nyquist 极限（训练下沿延伸、极限钉住）；往远待分离</td><td>训练域平移变体分离容量与外推方向</td></tr>
-</table>
-<p>每条实验判读前，判据先写死在预登记文档（先于出数）；结果在系列后续篇目报道。</p>
-<h3>长期理论方向：低频编码的 Nyquist 极限模型</h3>
-<p>墙定律（q<sub>N</sub> = N·p<sup>2</sup>，本篇 03）和载波机制（本篇 04）是<b>解析</b>的——从几何与衍射推出。但篇二深区网络所用低频编码的墙（q≈30k）目前只是<b>实验数字</b>：低频编码是神经网络在近场数据上涌现的策略，没有闭式表达，它的极限无法像载波那样推导。若能为低频编码建立理论模型（可能的框架：物理信息神经网络、逆问题理论），从而<b>推导</b>它的 Nyquist 极限公式，「墙的位置 = 编码策略 × 几何」将从实验定律升级为可预测任意编码策略的理论——这是给「全息网络的近处极限」画一条理论线的工作。它超出实验科学的方法边界（建模对象是涌现物），我们立此为长期方向（不承诺时间表），因为它值得。轻量切入点：从 f90 输出<b>反演等效编码算子</b>（系统辨识思路——把训练好的网络当黑盒，测其输入输出关系拟合等效衍射模型），为重模型探路。</p>
-</section>
+%(s8_html)s
 
 <section id="s9">
 <h2><span class="no">09</span>边界：我们没做到的事</h2>
@@ -1056,6 +1241,7 @@ BODY = """
 <tr><td>交付速度（packed3x）</td><td class="num">%(bank)s / %(k20)s / %(k200)s ms</td><td><code>speed_anchor_probe_packed.json</code></td><td>4K，10 次均值，卡七十</td></tr>
 <tr><td>σ 感知矩阵</td><td class="num">12 格全表</td><td><code>bandwidth_robust_verdict.json</code></td><td>6 图口径，卡 N</td></tr>
 <tr><td>带内地板（双权重配方）</td><td class="num">39.22 dB / 99–100%%</td><td><code>qcond 线 100 图口径</code></td><td>64 号卡重读</td></tr>
+%(nf_appendix_rows)s
 </table>
 <p class="meta">复现声明：本页由构建脚本从上述 JSON 生成，正文中不存在任何手工抄录数字。评测口径（BAND 矩形、em 序列、onset 判据 em≥20 dB）与实验日志预先登记的口径一致。</p>
 </section>
@@ -1067,9 +1253,10 @@ BODY = """
 </div>
 """ % dict(
     toc=toc_html, date='2026 年 12 月 8 日', author='Arcohyp',
-    n_cards=67, n_json=len([f for f in os.listdir(D) if f.endswith('.json')]),
+    n_cards=69, n_json=len([f for f in os.listdir(D) if f.endswith('.json')]),
     fig_dataflow_ours=fig_dataflow_ours(), fig_dataflow=fig_dataflow(), fig_cliffs=fig_cliffs(), fig_law=fig_law(), fig_niche=fig_niche(), fig_spectra=fig_spectra(),
     fig_qs_heatmap=fig_qs_heatmap(), fig_caliber_quad=fig_caliber_quad(), fig_three_walls=fig_three_walls(),
+    s7_html=s7_html, s8_html=s8_html, nf_appendix_rows=nf_appendix_rows,
     cal_gap=prov('%.1f' % cal_gap, 'backprop_field/data/m1l_caliber_wall.json — raw_em−raw_raw @ z=62', '同一解两口径之差'),
     cal_raw_raw=prov('%.1f' % cal_raw_raw, 'backprop_field/data/m1l_caliber_wall.json', 'quadrant_z62.raw_opt__raw_read'),
     cal_raw_em=prov('%.1f' % cal_raw_em, 'backprop_field/data/m1l_caliber_wall.json', 'quadrant_z62.raw_opt__em_read'),

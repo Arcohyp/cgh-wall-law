@@ -1,0 +1,270 @@
+{
+ "card": "Near-field four limits, spectral budget, unrolled GS (2026-12-10)",
+ "geometry": {
+  "grid": [
+   2160,
+   3840
+  ],
+  "pitch_um": 3.6,
+  "wl_nm": 450,
+  "conv": "cyclic ASM"
+ },
+ "K_scan": {
+  "803": {
+   "Ct": 0.43,
+   "rows": [
+    {
+     "K": 200,
+     "z25_mm": 31.54,
+     "q25_nm_mm": 14194.0,
+     "state": "ok",
+     "source": "nf_floor.json"
+    },
+    {
+     "K": 1000,
+     "z25_mm": 14.39,
+     "q25_nm_mm": 6476.0,
+     "state": "ok",
+     "source": "nf_floor2.json"
+    },
+    {
+     "K": 2000,
+     "z25_mm": 12.77,
+     "q25_nm_mm": 5747.0,
+     "state": "ok",
+     "source": "nf_floor6.json"
+    },
+    {
+     "K": 5000,
+     "z25_mm": 11.72,
+     "q25_nm_mm": 5273.0,
+     "state": "ok",
+     "source": "nf_floor7.json"
+    },
+    {
+     "K": 10000,
+     "z25_mm": 11.73,
+     "q25_nm_mm": 5281.0,
+     "state": "ok",
+     "source": "nf_floor_cos10k_803.json"
+    }
+   ]
+  },
+  "810": {
+   "Ct": 0.351,
+   "rows": [
+    {
+     "K": 200,
+     "z25_mm": 27.12,
+     "q25_nm_mm": 12203.0,
+     "state": "ok",
+     "source": "nf_floor.json"
+    },
+    {
+     "K": 1000,
+     "z25_mm": 8.81,
+     "q25_nm_mm": 3966.0,
+     "state": "ok",
+     "source": "nf_floor2.json"
+    },
+    {
+     "K": 2000,
+     "z25_mm": 7.23,
+     "q25_nm_mm": 3253.0,
+     "state": "ok",
+     "source": "nf_floor4.json"
+    },
+    {
+     "K": 5000,
+     "z25_mm": 6.2,
+     "q25_nm_mm": 2791.0,
+     "state": "ok",
+     "source": "nf_floor5.json"
+    },
+    {
+     "K": 10000,
+     "z25_mm": 6.22,
+     "q25_nm_mm": 2799.0,
+     "state": "ok",
+     "source": "nf_floor_cos10k_810.json"
+    }
+   ]
+  }
+ },
+ "linear_conv": {
+  "803": {
+   "K": 1000,
+   "z25_mm": 16.42,
+   "q25_nm_mm": 7391.0,
+   "source": "nf_floor_lin.json"
+  },
+  "810": {
+   "K": 1000,
+   "z25_mm": 10.59,
+   "q25_nm_mm": 4768.0,
+   "source": "nf_floor_lin2.json"
+  }
+ },
+ "f90_nat": {
+  "zs": [
+   5.0,
+   10.0,
+   20.0,
+   30.0,
+   40.0,
+   50.0,
+   60.0,
+   70.0
+  ],
+  "rows": {
+   "803": [
+    10.97,
+    10.52,
+    10.55,
+    9.96,
+    9.01,
+    9.74,
+    10.02,
+    10.85
+   ],
+   "810": [
+    14.59,
+    12.89,
+    12.42,
+    12.73,
+    11.47,
+    11.39,
+    12.01,
+    12.14
+   ]
+  },
+  "source": "nf_f90_nat.json",
+  "z150_em": 30.69,
+  "z150_source": "isoq_f90_fullband_hi.json (60-image mean)"
+ },
+ "spectral_budget": {
+  "model": {
+   "phi": "pi*lambda*z*u*(1-u)/p^2",
+   "cmax": 1.049,
+   "delta": 0.079527
+  },
+  "natural": [
+   {
+    "name": "nat803",
+    "Ct": 0.43,
+    "z_model_mm": 21.2,
+    "z_measured_mm": 14.39,
+    "ratio_meas_over_model": 0.68,
+    "low_share_u_lt_0.005": 0.871,
+    "mid_share_0.005_0.01": 0.086
+   },
+   {
+    "name": "nat810",
+    "Ct": 0.351,
+    "z_model_mm": 19.31,
+    "z_measured_mm": 8.81,
+    "ratio_meas_over_model": 0.46,
+    "low_share_u_lt_0.005": 0.827,
+    "mid_share_0.005_0.01": 0.084
+   }
+  ],
+  "narrow": [
+   {
+    "name": "nb_d256_ct0.25",
+    "Ct": 0.25,
+    "z_model_mm": 0.82,
+    "z_measured_mm": 1.42,
+    "ratio_meas_over_model": 1.73,
+    "low_share_u_lt_0.005": 1.0
+   },
+   {
+    "name": "nb_d256_ct0.45",
+    "Ct": 0.45,
+    "z_model_mm": 1.36,
+    "z_measured_mm": 2.14,
+    "ratio_meas_over_model": 1.57,
+    "low_share_u_lt_0.005": 1.0
+   },
+   {
+    "name": "nb_d512_ct0.25",
+    "Ct": 0.25,
+    "z_model_mm": 2.35,
+    "z_measured_mm": 3.01,
+    "ratio_meas_over_model": 1.28,
+    "low_share_u_lt_0.005": 1.0
+   },
+   {
+    "name": "nb_d512_ct0.45",
+    "Ct": 0.45,
+    "z_model_mm": 3.78,
+    "z_measured_mm": 4.57,
+    "ratio_meas_over_model": 1.21,
+    "low_share_u_lt_0.005": 1.0
+   }
+  ],
+  "S1": "PASS",
+  "S2": "FAIL (direction overturned)",
+  "S3": "PASS",
+  "S4": "PASS",
+  "sources": [
+   "nf_sb_nat.json",
+   "nf_sb_nb.json"
+  ]
+ },
+ "unrolled_gs": {
+  "grid": 1024,
+  "zs": [
+   2.0,
+   4.0,
+   6.0,
+   8.0
+  ],
+  "Ks": [
+   12,
+   20
+  ],
+  "gain_vs_plain_min": 0.45,
+  "gain_vs_plain_max": 2.34,
+  "gap_vs_ref_min": 1.18,
+  "gap_vs_ref_max": 11.3,
+  "K20_minus_K12_avg": 1.07,
+  "amort_gap_vs_ref_min": 1.57,
+  "amort_gap_vs_ref_max": 11.47,
+  "amort_vs_perimage_max_abs": 0.17,
+  "alpha2_share_min": 0.5,
+  "alpha2_share_max": 0.91,
+  "alpha25_max": 16.97,
+  "prior_gain_vs_alpha_only": 0.22,
+  "prior_gap_vs_ref": 2.6,
+  "sources": [
+   "nf_ugs_pilot.json",
+   "nf_ugs_ctrl.json",
+   "nf_ugs_amort.json",
+   "nf_ugs_prior_lr02.json"
+  ],
+  "alpha2_share_median": 0.79,
+  "alpha25_min": 12.35
+ },
+ "prior_art": [
+  "FourierGSNet (TU/e, deep-unrolled GS)",
+  "GS-PINN for CGH (arXiv 2505.00220)",
+  "Learned Residual GS Network (OpenReview)",
+  "LWGNet (Learned Wirtinger Gradients)",
+  "Unrolled Wirtinger Flow with Deep Priors (arXiv 2108.01735)"
+ ],
+ "spatial_alpha": {
+  "alpha_grid": 128,
+  "shared_across_K": true,
+  "params": 16384,
+  "gain_vs_fixed_a2_K12_avg": 0.54,
+  "gain_vs_fixed_a2_K12_min": 0.18,
+  "gain_vs_fixed_a2_K12_max": 0.99,
+  "gain_vs_scalar_min": -0.19,
+  "gain_vs_scalar_max": 0.29,
+  "gap_vs_ref_25db_min": 1.49,
+  "gap_vs_ref_25db_max": 4.91,
+  "alpha_mean_min": 1.7,
+  "alpha_mean_max": 1.81,
+  "source": "nf_ugs_spatial.json"
+ }
+}
