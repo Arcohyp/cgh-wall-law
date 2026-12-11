@@ -1,0 +1,209 @@
+{
+ "card": "M4-seed replication (docs/63)",
+ "criterion": "S1-S4 as preregistered",
+ "runs": [
+  {
+   "cap": 96,
+   "seed": 42,
+   "excluded_S3": false,
+   "best_valid": 0.002284,
+   "best_step": 20000,
+   "final_valid": 0.002284,
+   "regress_pct": 0.0,
+   "inband_z120_psnr": 28.24,
+   "comb": {
+    "450": {
+     "z25": 66.78260869565217,
+     "teeth": 0,
+     "depth": 0.0,
+     "base": 32.44
+    },
+    "520": {
+     "z25": null,
+     "teeth": 0,
+     "depth": 0.0,
+     "base": 31.44
+    },
+    "638": {
+     "z25": 47.01428571428571,
+     "teeth": 0,
+     "depth": 0.0,
+     "base": 32.75
+    }
+   }
+  },
+  {
+   "cap": 96,
+   "seed": 43,
+   "excluded_S3": false,
+   "best_valid": 0.003038,
+   "best_step": 20000,
+   "final_valid": 0.003038,
+   "regress_pct": 0.0,
+   "inband_z120_psnr": 25.8,
+   "comb": {
+    "450": {
+     "z25": 67.26744186046511,
+     "teeth": 0,
+     "depth": 0.0,
+     "base": 31.58
+    },
+    "520": {
+     "z25": 58.016666666666666,
+     "teeth": 0,
+     "depth": 0.0,
+     "base": 31.61
+    },
+    "638": {
+     "z25": 47.3448275862069,
+     "teeth": 0,
+     "depth": 0.0,
+     "base": 31.74
+    }
+   }
+  },
+  {
+   "cap": 96,
+   "seed": 44,
+   "excluded_S3": true,
+   "best_valid": 0.036598,
+   "best_step": 5000,
+   "final_valid": 0.045238,
+   "regress_pct": 23.6,
+   "inband_z120_psnr": 23.53,
+   "comb": {
+    "450": {
+     "z25": null,
+     "teeth": 0,
+     "depth": 0.0,
+     "base": 21.04
+    },
+    "520": {
+     "z25": null,
+     "teeth": 0,
+     "depth": 0.0,
+     "base": 20.95
+    },
+    "638": {
+     "z25": null,
+     "teeth": 0,
+     "depth": 0.0,
+     "base": 20.25
+    }
+   }
+  },
+  {
+   "cap": 128,
+   "seed": 42,
+   "excluded_S3": false,
+   "best_valid": 0.002708,
+   "best_step": 16000,
+   "final_valid": 0.002763,
+   "regress_pct": 2.0,
+   "inband_z120_psnr": 26.64,
+   "comb": {
+    "450": {
+     "z25": 67.92142857142858,
+     "teeth": 7,
+     "depth": 9.07,
+     "base": 29.33
+    },
+    "520": {
+     "z25": 58.722772277227726,
+     "teeth": 4,
+     "depth": 10.44,
+     "base": 29.47
+    },
+    "638": {
+     "z25": 47.61111111111111,
+     "teeth": 4,
+     "depth": 9.71,
+     "base": 29.63
+    }
+   }
+  },
+  {
+   "cap": 128,
+   "seed": 43,
+   "excluded_S3": false,
+   "best_valid": 0.002761,
+   "best_step": 18000,
+   "final_valid": 0.002763,
+   "regress_pct": 0.1,
+   "inband_z120_psnr": 26.0,
+   "comb": {
+    "450": {
+     "z25": 67.07894736842105,
+     "teeth": 1,
+     "depth": 6.17,
+     "base": 31.07
+    },
+    "520": {
+     "z25": 58.45348837209302,
+     "teeth": 0,
+     "depth": 0.0,
+     "base": 31.05
+    },
+    "638": {
+     "z25": 47.93103448275862,
+     "teeth": 0,
+     "depth": 0.0,
+     "base": 31.26
+    }
+   }
+  },
+  {
+   "cap": 128,
+   "seed": 44,
+   "excluded_S3": true,
+   "best_valid": 0.002764,
+   "best_step": 15000,
+   "final_valid": 0.003402,
+   "regress_pct": 23.1,
+   "inband_z120_psnr": 26.97,
+   "comb": {
+    "450": {
+     "z25": 66.825,
+     "teeth": 4,
+     "depth": 4.72,
+     "base": 28.26
+    },
+    "520": {
+     "z25": null,
+     "teeth": 4,
+     "depth": 3.83,
+     "base": 27.71
+    },
+    "638": {
+     "z25": 46.98901098901099,
+     "teeth": 2,
+     "depth": 7.01,
+     "base": 28.25
+    }
+   }
+  }
+ ],
+ "S1_cap96_robust": true,
+ "S2_cap128_qualitative": false,
+ "S3_excluded": [
+  {
+   "cap": 96,
+   "seed": 44,
+   "best_step": 5000,
+   "regress_pct": 23.6
+  },
+  {
+   "cap": 128,
+   "seed": 44,
+   "best_step": 15000,
+   "regress_pct": 23.1
+  }
+ ],
+ "S4_inband": {
+  "f81": 26.91,
+  "cap96_mean": 27.02,
+  "cap128_mean": 26.32
+ },
+ "verdict": "96 的无齿在健康 seed 上可复现（s42/s43），但带内 +1.33 dB 不可复现（s43 仅 25.80，低于 f81 26.91）；128 的强梳齿未复现（s43 仅 450 单齿 6.17 dB，s44 三 λ 齿深 4.72/3.83/7.01 且因回退 23.1% 被 S3 排除），128 记为混合盆地。容量阈值仍不可给；「96 更优盆地」撤销。",
+ "note": "S2 按预登记阈值（≥2 λ 且 depth≥5）判 FAIL；但 128 三个 seed 均出现至少一个齿，96 两个健康 seed 全 0——方向性差异保留，强度不足以称阈值。"
+}
