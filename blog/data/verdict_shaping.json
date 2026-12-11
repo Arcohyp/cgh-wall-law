@@ -1,0 +1,270 @@
+{
+ "card": "B spectral shaping verdict (docs/72)",
+ "status": "complete",
+ "recipe": "constant LR K=5000 (docs/72 revision 1)",
+ "sources": [
+  "nf_shaping_nat.json",
+  "nf_shaping_nb.json"
+ ],
+ "criteria": {
+  "P0": {
+   "pass": true,
+   "tolerance": 0.05,
+   "source": "nf_eta K=5000 archive (docs/72 revision 1)",
+   "rows": {
+    "nat803": {
+     "reference_z25_K5000": 11.764,
+     "measured_z25_K5000": 11.737155,
+     "relative_error": 0.002282,
+     "pass": true
+    },
+    "nat810": {
+     "reference_z25_K5000": 6.245,
+     "measured_z25_K5000": 6.229999,
+     "relative_error": 0.002402,
+     "pass": true
+    }
+   }
+  },
+  "P1": {
+   "pass": true,
+   "required_adjacent_pairs": 4,
+   "rows": {
+    "nat803": {
+     "alpha": [
+      1.0,
+      0.75,
+      0.5,
+      0.25,
+      0.0
+     ],
+     "z25_meas": [
+      11.737155,
+      11.36573,
+      10.716757,
+      9.275274,
+      1.973126
+     ],
+     "adjacent_nonincreasing": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "count": 4,
+     "pass": true
+    },
+    "nat810": {
+     "alpha": [
+      1.0,
+      0.75,
+      0.5,
+      0.25,
+      0.0
+     ],
+     "z25_meas": [
+      6.229999,
+      5.701645,
+      4.798206,
+      3.028429,
+      0.528014
+     ],
+     "adjacent_nonincreasing": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "count": 4,
+     "pass": true
+    }
+   }
+  },
+  "P2": {
+   "pass": false,
+   "interval": [
+    0.5,
+    2.0
+   ],
+   "rows": [
+    {
+     "target": "nat803",
+     "alpha": 1.0,
+     "ratio": 0.552238,
+     "state": "ok",
+     "censored": false,
+     "pass": true
+    },
+    {
+     "target": "nat803",
+     "alpha": 0.75,
+     "ratio": 0.53736,
+     "state": "ok",
+     "censored": false,
+     "pass": true
+    },
+    {
+     "target": "nat803",
+     "alpha": 0.5,
+     "ratio": 0.509877,
+     "state": "ok",
+     "censored": false,
+     "pass": true
+    },
+    {
+     "target": "nat803",
+     "alpha": 0.25,
+     "ratio": 0.440945,
+     "state": "ok",
+     "censored": false,
+     "pass": false
+    },
+    {
+     "target": "nat803",
+     "alpha": 0.0,
+     "ratio": 4.348698,
+     "state": "ok",
+     "censored": false,
+     "pass": false
+    },
+    {
+     "target": "nat810",
+     "alpha": 1.0,
+     "ratio": 0.303661,
+     "state": "ok",
+     "censored": false,
+     "pass": false
+    },
+    {
+     "target": "nat810",
+     "alpha": 0.75,
+     "ratio": 0.302321,
+     "state": "ok",
+     "censored": false,
+     "pass": false
+    },
+    {
+     "target": "nat810",
+     "alpha": 0.5,
+     "ratio": 0.264875,
+     "state": "ok",
+     "censored": false,
+     "pass": false
+    },
+    {
+     "target": "nat810",
+     "alpha": 0.25,
+     "ratio": 0.227315,
+     "state": "ok",
+     "censored": false,
+     "pass": false
+    },
+    {
+     "target": "nat810",
+     "alpha": 0.0,
+     "ratio": 2.027004,
+     "state": "ok",
+     "censored": false,
+     "pass": false
+    }
+   ]
+  },
+  "P3": {
+   "pass": false,
+   "threshold": 0.2,
+   "alpha1_z25": 3.788899,
+   "max_abs_relative_change": 28.987112,
+   "rows": [
+    {
+     "alpha": 0.75,
+     "z25": 4.135876,
+     "state": "ok",
+     "censored": false,
+     "abs_relative_change": 0.091577
+    },
+    {
+     "alpha": 0.5,
+     "z25": 4.251957,
+     "state": "ok",
+     "censored": false,
+     "abs_relative_change": 0.122214
+    },
+    {
+     "alpha": 0.25,
+     "z25": 4.392786,
+     "state": "ok",
+     "censored": false,
+     "abs_relative_change": 0.159383
+    },
+    {
+     "alpha": 0.0,
+     "z25": 113.618138,
+     "state": "right",
+     "censored": true,
+     "abs_relative_change": 28.987112
+    }
+   ]
+  },
+  "P4": {
+   "pass": true,
+   "SSIM_threshold": 0.9,
+   "rows": {
+    "nat803": {
+     "SSIM_by_alpha": {
+      "1.0": 1.0,
+      "0.75": 0.997669,
+      "0.5": 0.986,
+      "0.25": 0.947406,
+      "0.0": 0.749258
+     },
+     "min_alpha_SSIM_ge_0.90": 0.25,
+     "z25_at_delivery_alpha": 9.275274,
+     "boundary_reduction_vs_alpha1": 0.209751,
+     "pass": true
+    },
+    "nat810": {
+     "SSIM_by_alpha": {
+      "1.0": 1.0,
+      "0.75": 0.996927,
+      "0.5": 0.984195,
+      "0.25": 0.952404,
+      "0.0": 0.852026
+     },
+     "min_alpha_SSIM_ge_0.90": 0.25,
+     "z25_at_delivery_alpha": 3.028429,
+     "boundary_reduction_vs_alpha1": 0.513896,
+     "pass": true
+    }
+   },
+   "common_delivery_alpha": 0.25,
+   "common_delivery": {
+    "nat803": {
+     "alpha": 0.25,
+     "SSIM": 0.947406,
+     "z25": 9.275274,
+     "boundary_reduction": 0.209751
+    },
+    "nat810": {
+     "alpha": 0.25,
+     "SSIM": 0.952404,
+     "z25": 3.028429,
+     "boundary_reduction": 0.513896
+    }
+   }
+  }
+ },
+ "interpretation": "direction_valid_specificity_failed",
+ "failed_criteria": [
+  "P2",
+  "P3"
+ ],
+ "diagnostics": {
+  "band_energy_share_u_lt_0.005": {
+   "nat803": 0.843281,
+   "nat810": 0.679634,
+   "nb_d512_c045": 0.988432
+  },
+  "control_arm_premise": "docs/72 section 2 assumed the narrowband control has little low-frequency energy; measured share inside the shaped band is 0.988, so alpha=0 removes the whole ring and the control does not test specificity.",
+  "control_arm_censored": true
+ }
+}

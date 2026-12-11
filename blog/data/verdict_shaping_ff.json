@@ -1,0 +1,161 @@
+{
+ "card": "B2 feedforward shaping verdict (docs/77)",
+ "measurement": "data/nf_shaping_feedforward.json",
+ "overall": "CONTENT_ADAPTATION_PER_IMAGE_ONLY",
+ "content_adaptation_scope": "per-image only / unresolved",
+ "control_needs_recheck": false,
+ "criteria": {
+  "Q0": {
+   "pass": true,
+   "tolerance": 0.05,
+   "details": {
+    "f90": {
+     "z25": 67.28571428571429,
+     "reference_z25": 67.28571428571429,
+     "relative_error": 0.0,
+     "complete": true,
+     "pass": true
+    },
+    "fa": {
+     "z25": 111.27524429967427,
+     "reference_z25": 111.27524429967427,
+     "relative_error": 0.0,
+     "complete": true,
+     "pass": true
+    }
+   }
+  },
+  "Q1": {
+   "pass": false,
+   "rule": "f90 nat803/nat810 alpha=.25 z25 <= alpha=1",
+   "details": {
+    "nat803": {
+     "base_z25": 75.48757170172084,
+     "shaped_z25": 75.9840558046836,
+     "base_state": "ok",
+     "shaped_state": "ok",
+     "delta_mm": 0.4964841029627678,
+     "ratio": 1.0065770310498867,
+     "pass": false,
+     "decidable": true
+    },
+    "nat810": {
+     "base_z25": 72.72638277043563,
+     "shaped_z25": 74.39051918735892,
+     "base_state": "ok",
+     "shaped_state": "ok",
+     "delta_mm": 1.6641364169232844,
+     "ratio": 1.0228821557394956,
+     "pass": false,
+     "decidable": true
+    }
+   }
+  },
+  "Q2": {
+   "pass": false,
+   "rule": "both nets, both natural targets, alpha=.25/0 z25 <= alpha=1",
+   "details": {
+    "f90_nat803_a025": {
+     "base_z25": 75.48757170172084,
+     "shaped_z25": 75.9840558046836,
+     "base_state": "ok",
+     "shaped_state": "ok",
+     "delta_mm": 0.4964841029627678,
+     "ratio": 1.0065770310498867,
+     "pass": false,
+     "decidable": true
+    },
+    "f90_nat803_a000": {
+     "base_z25": 75.48757170172084,
+     "shaped_z25": null,
+     "base_state": "ok",
+     "shaped_state": "right",
+     "pass": false,
+     "decidable": true,
+     "reason": "measured baseline becomes right-censored"
+    },
+    "f90_nat810_a025": {
+     "base_z25": 72.72638277043563,
+     "shaped_z25": 74.39051918735892,
+     "base_state": "ok",
+     "shaped_state": "ok",
+     "delta_mm": 1.6641364169232844,
+     "ratio": 1.0228821557394956,
+     "pass": false,
+     "decidable": true
+    },
+    "f90_nat810_a000": {
+     "base_z25": 72.72638277043563,
+     "shaped_z25": 75.99229287090559,
+     "base_state": "ok",
+     "shaped_state": "ok",
+     "delta_mm": 3.2659101004699522,
+     "ratio": 1.044906813401939,
+     "pass": false,
+     "decidable": true
+    },
+    "fa_nat803_a025": {
+     "base_z25": 133.4,
+     "shaped_z25": 136.15813953488373,
+     "base_state": "ok",
+     "shaped_state": "ok",
+     "delta_mm": 2.7581395348837248,
+     "ratio": 1.0206757086572993,
+     "pass": false,
+     "decidable": true
+    },
+    "fa_nat803_a000": {
+     "base_z25": 133.4,
+     "shaped_z25": null,
+     "base_state": "ok",
+     "shaped_state": "right",
+     "pass": false,
+     "decidable": true,
+     "reason": "measured baseline becomes right-censored"
+    },
+    "fa_nat810_a025": {
+     "base_z25": 129.5495927168184,
+     "shaped_z25": 132.29759299781182,
+     "base_state": "ok",
+     "shaped_state": "ok",
+     "delta_mm": 2.748000280993409,
+     "ratio": 1.0212119561579807,
+     "pass": false,
+     "decidable": true
+    },
+    "fa_nat810_a000": {
+     "base_z25": 129.5495927168184,
+     "shaped_z25": 136.05246321177222,
+     "base_state": "ok",
+     "shaped_state": "ok",
+     "delta_mm": 6.502870494953811,
+     "ratio": 1.0501959933534364,
+     "pass": false,
+     "decidable": true
+    }
+   }
+  },
+  "Q3": {
+   "pass": true,
+   "rule": "nb alpha=0 no sustained solution or z25 ratio >= 1.05",
+   "details": {
+    "f90": {
+     "base_z25": null,
+     "alpha0_z25": null,
+     "alpha0_state": "right",
+     "ratio": null,
+     "no_sustained_solution": true,
+     "pass": true
+    },
+    "fa": {
+     "base_z25": null,
+     "alpha0_z25": null,
+     "alpha0_state": "right",
+     "ratio": null,
+     "no_sustained_solution": true,
+     "pass": true
+    }
+   }
+  }
+ }
+}
