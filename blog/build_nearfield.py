@@ -545,7 +545,7 @@ BODY = f"""
 <div class="seriesnav">
 <a href="../index.html"><div class="t">系列目录</div><div class="d">计算全息系列博客（共三篇）</div></a>
 <a href="../wall/index.html"><div class="t">← 篇一 · 墙篇</div><div class="d">一堵几何决定的墙：位置公式与机制定论</div></a>
-<a href="../delivery/index.html"><div class="t">篇二 · 交付篇 →</div><div class="d">深区交付：从一个网络到一个配方</div></a>
+<a href="../delivery/index.html"><div class="t">篇二 · 交付篇 →</div><div class="d">深区交付：f90（单权重 z=70–500、深区 30+ dB、9.8 ms/图）</div></a>
 </div>
 <header class="hero">
   <div class="kicker">系列博客 · 篇三 · 计算全息的定量解剖</div>
