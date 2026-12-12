@@ -1,0 +1,302 @@
+{
+ "card": "A1 f90 multi-seed replication (docs/74)",
+ "criterion": "F0-F3 as preregistered in docs/74; F1 is the only judging criterion.  F1 is asymmetric: PASS requires >=2 F0-healthy seeds all tooth-free at 3 wavelengths, FAIL requires only >=1 F0-healthy seed with teeth.",
+ "caliber": {
+  "grid": "0.5 mm comb, 10 images 801-810, 4K, cyclic ASM, em",
+  "windows": {
+   "450": [
+    66.0,
+    100.0
+   ],
+   "520": [
+    58.0,
+    86.0
+   ],
+   "638": [
+    42.0,
+    70.0
+   ]
+  },
+  "teeth": "psnr_em<25 with both 0.5 mm neighbours >=25",
+  "notch_depth": "baseline - min(teeth psnr_em); baseline = mean psnr for z>=z25+8 (whole window if z25 absent)",
+  "F0": "exclude if best_step<16000 and regress_pct>20"
+ },
+ "runs": [
+  {
+   "seed": 43,
+   "checkpoint": "experiments/f90_ms_s43/colorcond_best.pth",
+   "F0": {
+    "best_valid": 0.003211,
+    "best_step": 19000,
+    "final_valid": 0.003241,
+    "regress_pct": 0.9,
+    "inband_z120_psnr": 23.9,
+    "excluded_F0": false
+   },
+   "params": 161556,
+   "comb": {
+    "450": {
+     "wl_nm": 450,
+     "z25": 67.01041666666667,
+     "teeth": 1,
+     "tooth_zs": [
+      70.5
+     ],
+     "depth_db": 5.23,
+     "baseline_db": 30.2,
+     "psnr_min": 20.77,
+     "psnr_max": 31.77
+    },
+    "520": {
+     "wl_nm": 520,
+     "z25": 58.26262626262626,
+     "teeth": 2,
+     "tooth_zs": [
+      59.0,
+      60.0
+     ],
+     "depth_db": 6.0,
+     "baseline_db": 30.2,
+     "psnr_min": 24.2,
+     "psnr_max": 31.79
+    },
+    "638": {
+     "wl_nm": 638,
+     "z25": 47.43264248704663,
+     "teeth": 0,
+     "tooth_zs": [],
+     "depth_db": 0.0,
+     "baseline_db": 30.29,
+     "psnr_min": 11.38,
+     "psnr_max": 31.87
+    }
+   },
+   "F3_deep": {
+    "z90": 30.21,
+    "z100": 29.13,
+    "z110": 29.84
+   },
+   "F1_tooth_free_three_lambda": false
+  },
+  {
+   "seed": 44,
+   "checkpoint": "experiments/f90_ms_s44/colorcond_best.pth",
+   "F0": {
+    "best_valid": 0.004584,
+    "best_step": 7000,
+    "final_valid": 0.00561,
+    "regress_pct": 22.4,
+    "inband_z120_psnr": 26.09,
+    "excluded_F0": true
+   },
+   "F1_tooth_free_three_lambda": null,
+   "note": "F0-excluded (docs/74 section 4): bad basin, not evaluated and not counted towards F1"
+  },
+  {
+   "seed": 45,
+   "checkpoint": "experiments/f90_ms_s45/colorcond_best.pth",
+   "F0": {
+    "best_valid": 0.003254,
+    "best_step": 19000,
+    "final_valid": 0.003307,
+    "regress_pct": 1.6,
+    "inband_z120_psnr": 24.0,
+    "excluded_F0": false
+   },
+   "params": 161556,
+   "comb": {
+    "450": {
+     "wl_nm": 450,
+     "z25": 67.26190476190476,
+     "teeth": 7,
+     "tooth_zs": [
+      70.5,
+      75.0,
+      79.5,
+      84.0,
+      88.5,
+      93.0,
+      97.5
+     ],
+     "depth_db": 7.27,
+     "baseline_db": 27.37,
+     "psnr_min": 20.1,
+     "psnr_max": 28.66
+    },
+    "520": {
+     "wl_nm": 520,
+     "z25": 58.23684210526316,
+     "teeth": 6,
+     "tooth_zs": [
+      59.0,
+      61.0,
+      62.0,
+      67.5,
+      74.0,
+      80.5
+     ],
+     "depth_db": 8.31,
+     "baseline_db": 27.35,
+     "psnr_min": 19.04,
+     "psnr_max": 28.75
+    },
+    "638": {
+     "wl_nm": 638,
+     "z25": 47.49122807017544,
+     "teeth": 5,
+     "tooth_zs": [
+      49.0,
+      52.0,
+      57.0,
+      62.0,
+      67.0
+     ],
+     "depth_db": 8.22,
+     "baseline_db": 27.24,
+     "psnr_min": 11.6,
+     "psnr_max": 28.74
+    }
+   },
+   "F3_deep": {
+    "z90": 27.47,
+    "z100": 27.61,
+    "z110": 27.18
+   },
+   "F1_tooth_free_three_lambda": false
+  },
+  {
+   "seed": 46,
+   "checkpoint": "experiments/f90_ms_s46/colorcond_best.pth",
+   "F0": {
+    "best_valid": 0.002488,
+    "best_step": 20000,
+    "final_valid": 0.002488,
+    "regress_pct": 0.0,
+    "inband_z120_psnr": 27.28,
+    "excluded_F0": false
+   },
+   "params": 161556,
+   "comb": {
+    "450": {
+     "wl_nm": 450,
+     "z25": 66.39393939393939,
+     "teeth": 8,
+     "tooth_zs": [
+      68.0,
+      72.5,
+      77.0,
+      81.5,
+      86.0,
+      90.5,
+      95.0,
+      99.5
+     ],
+     "depth_db": 10.18,
+     "baseline_db": 28.56,
+     "psnr_min": 18.38,
+     "psnr_max": 30.81
+    },
+    "520": {
+     "wl_nm": 520,
+     "z25": null,
+     "teeth": 5,
+     "tooth_zs": [
+      59.5,
+      66.0,
+      72.5,
+      79.0,
+      85.5
+     ],
+     "depth_db": 8.5,
+     "baseline_db": 28.36,
+     "psnr_min": 19.86,
+     "psnr_max": 30.78
+    },
+    "638": {
+     "wl_nm": 638,
+     "z25": 46.93103448275862,
+     "teeth": 5,
+     "tooth_zs": [
+      48.0,
+      53.0,
+      58.0,
+      63.0,
+      68.0
+     ],
+     "depth_db": 10.97,
+     "baseline_db": 29.05,
+     "psnr_min": 10.65,
+     "psnr_max": 30.67
+    }
+   },
+   "F3_deep": {
+    "z90": 28.17,
+    "z100": 29.69,
+    "z110": 29.34
+   },
+   "F1_tooth_free_three_lambda": false
+  }
+ ],
+ "f81_inband_reference": 26.91,
+ "F3_reference_f90_s42": {
+  "z90": 30.44,
+  "z100": 30.65,
+  "z110": 30.35
+ },
+ "reference_s42_comb_same_caliber": {
+  "450": {
+   "wl_nm": 450,
+   "z25": 67.28571428571429,
+   "teeth": 0,
+   "tooth_zs": [],
+   "depth_db": 0.0,
+   "baseline_db": 31.14,
+   "psnr_min": 23.76,
+   "psnr_max": 31.91
+  },
+  "520": {
+   "wl_nm": 520,
+   "z25": 58.1764705882353,
+   "teeth": 0,
+   "tooth_zs": [],
+   "depth_db": 0.0,
+   "baseline_db": 31.24,
+   "psnr_min": 24.82,
+   "psnr_max": 31.87
+  },
+  "638": {
+   "wl_nm": 638,
+   "z25": 47.3359375,
+   "teeth": 0,
+   "tooth_zs": [],
+   "depth_db": 0.0,
+   "baseline_db": 31.33,
+   "psnr_min": 10.4,
+   "psnr_max": 31.92
+  }
+ },
+ "reference_s42_note": "s42 re-measured with the identical 0.5 mm M4 windows (the M3 archive used narrower windows 62-72/54-64/43-53).  Reference row only; it does not enter the F1 decision.",
+ "F0_healthy_seeds": [
+  43,
+  45,
+  46
+ ],
+ "F1": "FAIL",
+ "judgment": "healthy seed(s) [43, 45, 46] relapse into teeth; per docs/74 section 4 a single healthy relapse already marks f90 tooth-free as a sample result.  Downgrade the blog-2 f90 narrative and start direction A3 (continuous z embedding, separate card, nuc designs).",
+ "F2_inband": {
+  "healthy_seeds": [
+   43,
+   45,
+   46
+  ],
+  "values_db": [
+   23.9,
+   24.0,
+   27.28
+  ],
+  "mean_db": 25.06,
+  "sd_db": 1.57,
+  "vs_f81_db": -1.85,
+  "note": "descriptive; no threshold per docs/74 F2"
+ }
+}

@@ -1,0 +1,349 @@
+{
+ "card": "A3 cond_proj z-smoothness (docs/83)",
+ "lambda_0_1": {
+  "card": "A3 cond_proj z-smoothness repair (docs/83)",
+  "lambda_smooth": 0.1,
+  "dz_mm": 0.5,
+  "tag": "a3_smooth01",
+  "criterion": {
+   "G0": "exclude if best_step<16000 and regress_pct>20 (docs/74 F0)",
+   "G1": "PASS iff all F0-healthy seeds (>=2) are tooth-free (count 0 and depth<2 dB) at all 3 wavelengths; >=1 relapse => FAIL",
+   "G2": "inband z120 >= 26.91; deep z90/100/110 >= 28.44/28.65/28.35 (f90 s42 -1 / -2 dB)",
+   "G3": "repaired cond_proj tooth_ratio < 2.0 (f81 ref 5.47)",
+   "fixed_before_measurement": true
+  },
+  "f90_s42_reference": {
+   "inband_z120": 27.91,
+   "deep": {
+    "z90": 30.44,
+    "z100": 30.65,
+    "z110": 30.35
+   }
+  },
+  "runs": [
+   {
+    "seed": 47,
+    "checkpoint": "experiments/a3_smooth01_s47/colorcond_best.pth",
+    "G0": {
+     "best_valid": 0.00361,
+     "best_step": 15000,
+     "final_valid": 0.004368,
+     "regress_pct": 21.0,
+     "inband_z120_psnr": 25.99,
+     "excluded_G0": true
+    },
+    "status": "G0_excluded",
+    "note": "bad basin (docs/83 G0 / docs/74 F0): not evaluated, not counted towards G1",
+    "G1_tooth_free_three_lambda": null
+   },
+   {
+    "seed": 48,
+    "checkpoint": "experiments/a3_smooth01_s48/colorcond_best.pth",
+    "G0": {
+     "best_valid": 0.004917,
+     "best_step": 10000,
+     "final_valid": 0.007893,
+     "regress_pct": 60.5,
+     "inband_z120_psnr": 17.62,
+     "excluded_G0": true
+    },
+    "status": "G0_excluded",
+    "note": "bad basin (docs/83 G0 / docs/74 F0): not evaluated, not counted towards G1",
+    "G1_tooth_free_three_lambda": null
+   },
+   {
+    "seed": 49,
+    "checkpoint": "experiments/a3_smooth01_s49/colorcond_best.pth",
+    "G0": {
+     "best_valid": 0.002169,
+     "best_step": 20000,
+     "final_valid": 0.002169,
+     "regress_pct": 0.0,
+     "inband_z120_psnr": 28.56,
+     "excluded_G0": false
+    },
+    "status": "healthy",
+    "params": 161556,
+    "comb": {
+     "450": {
+      "wl_nm": 450,
+      "z25": 66.73913043478261,
+      "teeth": 0,
+      "tooth_zs": [],
+      "depth_db": 0.0,
+      "baseline_db": 32.9,
+      "psnr_min": 24.24,
+      "psnr_max": 34.09
+     },
+     "520": {
+      "wl_nm": 520,
+      "z25": null,
+      "teeth": 0,
+      "tooth_zs": [],
+      "depth_db": 0.0,
+      "baseline_db": 31.79,
+      "psnr_min": 25.44,
+      "psnr_max": 34.07
+     },
+     "638": {
+      "wl_nm": 638,
+      "z25": 46.94444444444444,
+      "teeth": 0,
+      "tooth_zs": [],
+      "depth_db": 0.0,
+      "baseline_db": 33.2,
+      "psnr_min": 11.81,
+      "psnr_max": 33.94
+     }
+    },
+    "G1_tooth_free_three_lambda": true,
+    "G2_deep": {
+     "z90": 32.23,
+     "z100": 32.31,
+     "z110": 32.44
+    },
+    "G2_deep_pass": true,
+    "G2_inband": 28.56,
+    "G2_inband_pass": true,
+    "G3": {
+     "tooth_ratio": 2.25,
+     "dominant_period_mm": 1.16,
+     "tooth_is_dominant": false,
+     "pass_G3": false
+    }
+   }
+  ],
+  "G0_healthy_seeds": [
+   49
+  ],
+  "G1": "INCONCLUSIVE_NEED_MORE_SEEDS",
+  "G1_note": "<2 F0-healthy seeds; per docs/83 G0, train more seeds before judging G1",
+  "G2": "PASS",
+  "G3": "FAIL",
+  "G3_tooth_ratios": {
+   "49": 2.25
+  },
+  "judgment": "TOOTH_FREE_BUT_TRANSMISSION_HIGH: the only G0-healthy seed(s) [49] are tooth-free at all three wavelengths with better-than-f90 quality (G2 PASS), yet the repaired cond_proj tooth_ratio is {49: 2.25} (>= 2.0; f90 s42 1.77, f81 5.47).  Per docs/83 section 5 this means the tooth-freeness has another cause or the mechanism reading is incomplete; G1 stays INCONCLUSIVE until >=2 healthy seeds are measured."
+ },
+ "lambda_0_01": {
+  "card": "A3 cond_proj z-smoothness repair (docs/83)",
+  "lambda_smooth": 0.01,
+  "dz_mm": 0.5,
+  "tag": "a3_smooth001",
+  "criterion": {
+   "G0": "exclude if best_step<16000 and regress_pct>20 (docs/74 F0)",
+   "G1": "PASS iff all F0-healthy seeds (>=2) are tooth-free (count 0 and depth<2 dB) at all 3 wavelengths; >=1 relapse => FAIL",
+   "G2": "inband z120 >= 26.91; deep z90/100/110 >= 28.44/28.65/28.35 (f90 s42 -1 / -2 dB)",
+   "G3": "repaired cond_proj tooth_ratio < 2.0 (f81 ref 5.47)",
+   "fixed_before_measurement": true
+  },
+  "f90_s42_reference": {
+   "inband_z120": 27.91,
+   "deep": {
+    "z90": 30.44,
+    "z100": 30.65,
+    "z110": 30.35
+   }
+  },
+  "runs": [
+   {
+    "seed": 50,
+    "checkpoint": "experiments/a3_smooth001_s50/colorcond_best.pth",
+    "G0": {
+     "best_valid": 0.002273,
+     "best_step": 20000,
+     "final_valid": 0.002273,
+     "regress_pct": 0.0,
+     "inband_z120_psnr": 28.1,
+     "excluded_G0": false
+    },
+    "status": "healthy",
+    "params": 161556,
+    "comb": {
+     "450": {
+      "wl_nm": 450,
+      "z25": 66.6025641025641,
+      "teeth": 0,
+      "tooth_zs": [],
+      "depth_db": 0.0,
+      "baseline_db": 32.29,
+      "psnr_min": 24.33,
+      "psnr_max": 33.11
+     },
+     "520": {
+      "wl_nm": 520,
+      "z25": null,
+      "teeth": 0,
+      "tooth_zs": [],
+      "depth_db": 0.0,
+      "baseline_db": 31.28,
+      "psnr_min": 25.35,
+      "psnr_max": 33.16
+     },
+     "638": {
+      "wl_nm": 638,
+      "z25": 46.86666666666667,
+      "teeth": 0,
+      "tooth_zs": [],
+      "depth_db": 0.0,
+      "baseline_db": 32.52,
+      "psnr_min": 10.34,
+      "psnr_max": 33.11
+     }
+    },
+    "G1_tooth_free_three_lambda": true,
+    "G2_deep": {
+     "z90": 31.4,
+     "z100": 31.63,
+     "z110": 31.95
+    },
+    "G2_deep_pass": true,
+    "G2_inband": 28.1,
+    "G2_inband_pass": true,
+    "G3": {
+     "tooth_ratio": 2.13,
+     "dominant_period_mm": 16.25,
+     "tooth_is_dominant": false,
+     "pass_G3": false
+    }
+   },
+   {
+    "seed": 51,
+    "checkpoint": "experiments/a3_smooth001_s51/colorcond_best.pth",
+    "G0": {
+     "best_valid": 0.002219,
+     "best_step": 20000,
+     "final_valid": 0.002219,
+     "regress_pct": 0.0,
+     "inband_z120_psnr": 28.48,
+     "excluded_G0": false
+    },
+    "status": "healthy",
+    "params": 161556,
+    "comb": {
+     "450": {
+      "wl_nm": 450,
+      "z25": 67.04761904761905,
+      "teeth": 0,
+      "tooth_zs": [],
+      "depth_db": 0.0,
+      "baseline_db": 33.0,
+      "psnr_min": 24.17,
+      "psnr_max": 33.91
+     },
+     "520": {
+      "wl_nm": 520,
+      "z25": null,
+      "teeth": 0,
+      "tooth_zs": [],
+      "depth_db": 0.0,
+      "baseline_db": 31.87,
+      "psnr_min": 25.28,
+      "psnr_max": 34.02
+     },
+     "638": {
+      "wl_nm": 638,
+      "z25": 46.949074074074076,
+      "teeth": 0,
+      "tooth_zs": [],
+      "depth_db": 0.0,
+      "baseline_db": 33.23,
+      "psnr_min": 10.55,
+      "psnr_max": 33.93
+     }
+    },
+    "G1_tooth_free_three_lambda": true,
+    "G2_deep": {
+     "z90": 32.09,
+     "z100": 32.46,
+     "z110": 32.53
+    },
+    "G2_deep_pass": true,
+    "G2_inband": 28.48,
+    "G2_inband_pass": true,
+    "G3": {
+     "tooth_ratio": 1.8,
+     "dominant_period_mm": 3.25,
+     "tooth_is_dominant": false,
+     "pass_G3": true
+    }
+   },
+   {
+    "seed": 52,
+    "checkpoint": "experiments/a3_smooth001_s52/colorcond_best.pth",
+    "G0": {
+     "best_valid": 0.002456,
+     "best_step": 20000,
+     "final_valid": 0.002456,
+     "regress_pct": 0.0,
+     "inband_z120_psnr": 27.34,
+     "excluded_G0": false
+    },
+    "status": "healthy",
+    "params": 161556,
+    "comb": {
+     "450": {
+      "wl_nm": 450,
+      "z25": 67.02083333333333,
+      "teeth": 0,
+      "tooth_zs": [],
+      "depth_db": 0.0,
+      "baseline_db": 29.71,
+      "psnr_min": 23.95,
+      "psnr_max": 30.45
+     },
+     "520": {
+      "wl_nm": 520,
+      "z25": null,
+      "teeth": 0,
+      "tooth_zs": [],
+      "depth_db": 0.0,
+      "baseline_db": 29.09,
+      "psnr_min": 25.07,
+      "psnr_max": 30.62
+     },
+     "638": {
+      "wl_nm": 638,
+      "z25": 47.23728813559322,
+      "teeth": 0,
+      "tooth_zs": [],
+      "depth_db": 0.0,
+      "baseline_db": 29.89,
+      "psnr_min": 10.6,
+      "psnr_max": 30.78
+     }
+    },
+    "G1_tooth_free_three_lambda": true,
+    "G2_deep": {
+     "z90": 28.52,
+     "z100": 29.17,
+     "z110": 29.13
+    },
+    "G2_deep_pass": true,
+    "G2_inband": 27.34,
+    "G2_inband_pass": true,
+    "G3": {
+     "tooth_ratio": 1.79,
+     "dominant_period_mm": 16.25,
+     "tooth_is_dominant": false,
+     "pass_G3": true
+    }
+   }
+  ],
+  "G0_healthy_seeds": [
+   50,
+   51,
+   52
+  ],
+  "G1": "PASS",
+  "G2": "PASS",
+  "G3": "FAIL",
+  "G3_tooth_ratios": {
+   "50": 2.13,
+   "51": 1.8,
+   "52": 1.79
+  },
+  "judgment": "REPAIR_EFFECTIVE_MECHANISM_INCOMPLETE: G1 PASS (all healthy seeds tooth-free) and G2 PASS (quality not degraded) -- the z-smoothing repair achieves the observable goal; but G3 FAIL (tooth_ratio {50: 2.13, 51: 1.8, 52: 1.79}, not all < 2.0) means the proposed mechanism (cond_proj tooth-band transmission < 2x) is not confirmed: a tooth-free seed still shows transmission >= 2.0, so the tooth-freeness has another cause or the metric misses it.  Per docs/83 section 5 the mechanism is in doubt; the recipe stands but needs a mechanism explanation."
+ },
+ "topline": "lambda=0.01: G0 3/3 healthy, G1 PASS (all 3 tooth-free), G2 PASS; G3 FAIL (s50 tooth_ratio 2.13 > 2.0) -> REPAIR_EFFECTIVE_MECHANISM_INCOMPLETE"
+}

@@ -1,0 +1,121 @@
+{
+ "card": "time-division multiplexing (docs/81)",
+ "thresholds": {
+  "T0_tol": 0.05,
+  "T1_slope": 1.5,
+  "T1_tol": 0.5,
+  "T2_gain_db": 3.0,
+  "rho_random": 0.5,
+  "rho_det": 0.8
+ },
+ "T0": {
+  "803": {
+   "archive_z20": 38.478,
+   "measured_z20": 38.4841,
+   "single_frame_z150": 50.6074,
+   "note": "docs/81 names z=150, but no same-recipe per-image Adam z=150 archive exists in this line; z=20 nf_eta K=5000 is the only same-pipeline anchor.  The z=150 single frame is reported without an archive claim.",
+   "relative_error": 0.0002,
+   "pass": true
+  },
+  "810": {
+   "archive_z20": 38.817,
+   "measured_z20": 38.8159,
+   "single_frame_z150": 47.7409,
+   "note": "docs/81 names z=150, but no same-recipe per-image Adam z=150 archive exists in this line; z=20 nf_eta K=5000 is the only same-pipeline anchor.  The z=150 single frame is reported without an archive claim.",
+   "relative_error": 0.0,
+   "pass": true
+  }
+ },
+ "T1": {
+  "803": {
+   "gain_db": -4.775,
+   "expected_db": 1.806,
+   "ratio": -2.644,
+   "ks_rand": {
+    "1": 33.4302,
+    "4": 39.333,
+    "8": 42.1997,
+    "15": 44.6754
+   },
+   "gain_rand_db": 11.245,
+   "intensity_law_db": 12.04,
+   "pass": false
+  },
+  "810": {
+   "gain_db": -1.468,
+   "expected_db": 1.806,
+   "ratio": -0.813,
+   "ks_rand": {
+    "1": 34.9991,
+    "4": 40.639,
+    "8": 43.2027,
+    "15": 45.2364
+   },
+   "gain_rand_db": 10.237,
+   "intensity_law_db": 12.04,
+   "pass": false
+  }
+ },
+ "T2": {
+  "803": {
+   "gain_db": 9.978,
+   "pass": true
+  },
+  "810": {
+   "gain_db": 10.14,
+   "pass": true
+  }
+ },
+ "T3": {
+  "803": {
+   "rho_median": 0.0287,
+   "rho_mean": 0.0286,
+   "rho_min": 0.0259,
+   "rho_max": 0.0307,
+   "regime": "random"
+  },
+  "810": {
+   "rho_median": 0.0317,
+   "rho_mean": 0.0316,
+   "rho_min": 0.0294,
+   "rho_max": 0.0335,
+   "regime": "random"
+  }
+ },
+ "T4": {
+  "803": {
+   "z68_gain": 9.978,
+   "z111_gain": 8.385,
+   "z50_gain": 9.301
+  },
+  "810": {
+   "z68_gain": 10.14,
+   "z111_gain": 8.331,
+   "z50_gain": 10.429
+  }
+ },
+ "premise_check": {
+  "card_expected_single_frame_db": [
+   9,
+   15
+  ],
+  "single_frame_db": {
+   "803": {
+    "150": 50.6011,
+    "68": 54.0873,
+    "50": 52.4653,
+    "111": 52.964
+   },
+   "810": {
+    "150": 47.7383,
+    "68": 53.434,
+    "50": 50.6169,
+    "111": 51.2839
+   }
+  },
+  "conclusion": "VOID_FOR_FEEDFORWARD_WALL",
+  "detail": "per-image Adam reaches 50-54 dB at z=50/68/111, so these points are not failure regions for the per-image object. The 9-15 dB readings belong to frozen f90. What this card measures is the averageability of the Adam residual, not the feedforward wall."
+ },
+ "judgment": "WALL_FAILURE_HAS_RANDOM_COMPONENT_TIME_MUX_WORKS",
+ "T1_all_pass": false
+}
