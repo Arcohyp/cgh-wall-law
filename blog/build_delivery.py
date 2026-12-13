@@ -22,6 +22,12 @@ f90_hi = load('isoq_f90_fullband_hi.json')
 v86b = load('verdict_f86b.json')
 v88 = load('verdict_f88.json')
 v89 = load('verdict_f89.json')
+
+# 路由边界（docs/90/91，12-13）：按稳定性切
+_rt = load('verdict_route.json')
+rt_zstar = _rt['C1']['z_star']
+rt_gain_mean = _rt['C3']['mean_gain_db']
+rt_gain_min = _rt['C3']['min_gain_db']
 v90 = load('verdict_f90.json')
 f90_far = load('isoq_f96_f90_far500_finez_450.json')
 sgwn_honest = load('isoq_f97_sgwn_honest_finez_450.json')
@@ -255,10 +261,11 @@ BODY = """
 <h2><span class="no">03</span>怎么用</h2>
 <div class="takeaway"><b>一句话</b>：两种交付形态按场景选——带内质量优先用「基线网络+f90」两权重；覆盖与简洁优先用 f90 单权重全带。</div>
 <table>
-<tr><th>形态</th><th>带内（远处）</th><th>深区（近处）</th><th>近端极限</th><th>权重数</th><th>适用场景</th></tr>
-<tr><td>两权重（基线网络 + f90）</td><td><b>%(fa_band)s dB（最高）</b></td><td>%(f90_live)s dB</td><td>z=80 mm</td><td>2</td><td>带内质量敏感</td></tr>
-<tr><td>f90 单权重全带</td><td>29–31 dB</td><td>%(f90_live)s dB</td><td><b>z=70 mm</b></td><td><b>1</b></td><td>覆盖/简洁/鲁棒</td></tr>
+<tr><th>形态</th><th>带内（远处）</th><th>深区（近处）</th><th>近端极限</th><th>路由边界</th><th>权重数</th><th>适用场景</th></tr>
+<tr><td>两权重（基线网络 + f90）</td><td><b>%(fa_band)s dB（最高）</b></td><td>%(f90_live)s dB</td><td>z=70 mm</td><td>z≈%(rt_zstar)s（按稳定性切）</td><td>2</td><td>带内质量敏感</td></tr>
+<tr><td>f90 单权重全带</td><td>29–31 dB</td><td>%(f90_live)s dB</td><td><b>z=70 mm</b></td><td>—（无需路由）</td><td><b>1</b></td><td>覆盖/简洁/鲁棒</td></tr>
 </table>
+<p><b>路由边界按稳定性切，不按墙的位置切。</b>直觉上会在墙的位置（z≈111）分工——基线网络管墙外、f90 管墙内。但细扫发现基线网络在悬崖后有一段震荡爬升区（z=112–124 在 22–30 dB 之间抖动、个别点掉到 22.6），到 z≈%(rt_zstar)s 才真正进入稳定平台（连续 ≥31 dB）；而 f90 在这段反而更稳（30–31 dB 平坦）。所以两权重形态的分工定为：<b>f90 管 z≤%(rt_zstar)s，基线网络管 z&gt;%(rt_zstar)s</b>——这一改动把悬崖后的整段凹坑交给 f90，区间内平均提升 +%(rt_gain_mean)s dB、最差点提升 +%(rt_gain_min)s dB。</p>
 <div class="figbox">
 %(fig_delivery_flow)s
 <div class="cap"><b>图 3 · 交付框架数据流。</b>带内由基线网络负责（%(fa_band)s dB）、深区由 f90 负责（30–31 dB），汇合输出纯相位全息图；单权重形态省略路由，全部由 f90 直出。</div>
@@ -342,6 +349,9 @@ def main():
         'f90_z300': prov('%.1f' % z300, 'data/isoq_f90_fullband_hi.json — z=300', 'f90 远端 z300'),
         'pk_ms': prov('%.1f' % pk_ms, 'data/f90_packed_speed.json — f90 packed_ms', 'f90 packed 速度'),
         'pk_speedup': prov('%.1f' % pk_speedup, 'data/f90_packed_speed.json — f90 speedup', 'f90 packed 加速比'),
+        'rt_zstar': prov('%.1f' % rt_zstar, 'data/verdict_route.json — C1 z_star', '路由边界（稳定性切）'),
+        'rt_gain_mean': prov('%.2f' % rt_gain_mean, 'data/verdict_route.json — C3 mean_gain_db', '新边界区间平均增益'),
+        'rt_gain_min': prov('%.2f' % rt_gain_min, 'data/verdict_route.json — C3 min_gain_db', '新边界区间最小增益'),
         'fig_fullband': fig_fullband(), 'fig_speed': fig_speed(),
         'fig_delivery_flow': fig_delivery_flow(),
     }
