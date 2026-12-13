@@ -1,0 +1,28 @@
+{
+  "card": "three-wavelength routing table (docs/92) — nuc analysis from scan data, pending cvlab verdict cross-check",
+  "threshold": {
+    "min_db": 30.0,
+    "run_points": 10
+  },
+  "wavelengths": {
+    "520": {
+      "wall_onset": 97.0,
+      "z_star": 107.5,
+      "fa_recover_width": 10.5,
+      "n_points": 111
+    },
+    "638": {
+      "wall_onset": 78.0,
+      "z_star": 87.0,
+      "fa_recover_width": 9.0,
+      "n_points": 147
+    },
+    "450": {
+      "wall_onset": 111.0,
+      "z_star": 124.5,
+      "fa_recover_width": 13.5,
+      "source": "verdict_route.json (docs/91)"
+    }
+  },
+  "note": "z* = F-a 恢复稳定点（连续10点≥30dB）；f90 三波长全程稳定30+。路由：f90 管 z≤z*、F-a 管 z>z*。F-a 恢复段随波长缩短 13.5→10.5→9mm。"
+}
