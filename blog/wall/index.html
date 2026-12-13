@@ -118,7 +118,7 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-si
 <tr><td>SGWN</td><td>对方团队 2026 年发布的全息编码器模型（Nature Communications），本文用作第三方对照：其权重与我们的基线网络在同一位置失效</td><td>—</td></tr>
 <tr><td>ASM</td><td>角谱传播（Angular Spectrum Method），本文使用的衍射传播算子</td><td>—</td></tr>
 <tr><td>em 口径</td><td>能量匹配（energy-matched）口径下的峰值信噪比（PSNR），本文的质量度量</td><td>—</td></tr>
-<tr><td>基线网络</td><td>我们的条件网络（全范围训练，q∈[52k, 135k]），本文主要分析对象</td><td>—</td></tr>
+<tr><td>基线网络（F-a）</td><td>我们的主力条件网络（内部代号 F-a）：双段卷积架构（编码器+相位生成器）+ 条件器按 (z,λ) 调制，cond_dim=64、base_res=128、85,588 参数；全范围训练（q∈[52k, 135k]），带内质量 34.7 dB。本文主要分析对象</td><td>条件器家族 A 型</td></tr>
 <tr><td>覆盖扩展网络</td><td>基线网络的变体，训练分布铺进墙内侧（q∈[36k, 135k]）</td><td>—</td></tr>
 <tr><td>f90</td><td>我们的深区网络（条件器扩容版，161,556 参数），篇二的交付模型</td><td>第 90 号实验卡</td></tr>
 <tr><td>实测参考点</td><td>用于校准和验证 κ 定律的实测数据点（55 组不同设备/波长/网络的墙位实测值）</td><td>原称「锚点」，取「锚定基准」之意</td></tr>
