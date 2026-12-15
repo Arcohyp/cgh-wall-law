@@ -34,6 +34,13 @@ _rt3 = load('verdict_route_3lam.json')
 rt3 = _rt3['wavelengths']
 rt3_520 = rt3['520']['z_star']
 rt3_638 = rt3['638']['z_star']
+
+# 8-bit 相位量化（docs/103，12-15）：f90 低频编码量化鲁棒
+_vq = load('verdict_quant.json')
+q_f90_max = _vq['Q1_8bit_loss']['f90']['max']
+q_f90_mean = _vq['Q1_8bit_loss']['f90']['mean']
+q_fa_max = _vq['Q1_8bit_loss']['fa']['max']
+
 v90 = load('verdict_f90.json')
 f90_far = load('isoq_f96_f90_far500_finez_450.json')
 sgwn_honest = load('isoq_f97_sgwn_honest_finez_450.json')
@@ -280,6 +287,7 @@ BODY = """
 <tr><td>638 nm</td><td>z≈78</td><td><b>%(rt3_638)s</b></td><td>f90 管 ≤%(rt3_638)s，基线管 &gt;%(rt3_638)s</td></tr>
 </table>
 <p>规律：基线网络的「悬崖后爬升段」宽度随波长缩短（450: 13.5 → 520: 10.5 → 638: 9 mm）——波长越短墙越远、恢复段也越长。f90 在三个波长全程稳定（30+ dB），因此三波长都是「f90 管近到 z*、基线管 z* 以远」。<b>一个可复用的工程近似</b>：三个路由边界与各自墙位几乎严格成比例，<b>z* ≈ 1.12 × 墙位</b>（1.1154 / 1.1198 / 1.1216，三点换算距离差 ≤0.5 mm）——若后续换波长或调参，可先按「墙位 × 1.12」预估路由边界再实测校准。</p>
+<p><b>真实硬件友好：f90 量化鲁棒。</b>真实 SLM 的相位是离散的（典型 8-bit = 256 级），不是连续值。把 f90 的输出量化到 8-bit 后，质量损失只有 <b>%(q_f90_mean)s dB（最大 %(q_f90_max)s dB）</b>——几乎无损；而基线网络的载波编码量化到 8-bit 损失达 %(q_fa_max)s dB（敏感）。原因是编码形态：f90 的低频编码相位平滑（大尺度条纹），量化友好；载波编码是高频干涉条纹，量化破坏高频细节。<b>这意味着 f90 的低频策略不只绕墙，还在真实 8-bit 硬件上天然鲁棒</b>——深区组件可直接上真实 SLM，带内载波组件需更高位深或量化感知训练。</p>
 <div class="figbox">
 %(fig_delivery_flow)s
 <div class="cap"><b>图 3 · 交付框架数据流。</b>带内由基线网络负责（%(fa_band)s dB）、深区由 f90 负责（30–31 dB），汇合输出纯相位全息图；单权重形态省略路由，全部由 f90 直出。</div>
@@ -364,6 +372,9 @@ def main():
         'pk_ms': prov('%.1f' % pk_ms, 'data/f90_packed_speed.json — f90 packed_ms', 'f90 packed 速度'),
         'pk_speedup': prov('%.1f' % pk_speedup, 'data/f90_packed_speed.json — f90 speedup', 'f90 packed 加速比'),
         'rt_zstar': prov('%.1f' % rt_zstar, 'data/verdict_route.json — C1 z_star', '路由边界（稳定性切）'),
+        'q_f90_max': prov('%.3f' % q_f90_max, 'data/verdict_quant.json — Q1 f90 max', 'f90 8bit 量化最大损失'),
+        'q_f90_mean': prov('%.3f' % q_f90_mean, 'data/verdict_quant.json — Q1 f90 mean', 'f90 8bit 量化平均损失'),
+        'q_fa_max': prov('%.3f' % q_fa_max, 'data/verdict_quant.json — Q1 fa max', 'F-a 8bit 量化最大损失'),
         'rt_gain_mean': prov('%.2f' % rt_gain_mean, 'data/verdict_route.json — C3 mean_gain_db', '新边界区间平均增益'),
         'rt_gain_min': prov('%.2f' % rt_gain_min, 'data/verdict_route.json — C3 min_gain_db', '新边界区间最小增益'),
         'rt3_520': prov('%.1f' % rt3_520, 'data/verdict_route_3lam.json — 520 z_star', '520nm 路由边界'),
