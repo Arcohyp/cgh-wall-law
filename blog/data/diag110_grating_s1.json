@@ -1,0 +1,50 @@
+{
+  "mode": "grating",
+  "scale": 1,
+  "n": 2160,
+  "m": 3840,
+  "pitch": 0.0036,
+  "wl_nm": 450.0,
+  "q_star_m_p2": 0.049766399999999995,
+  "note": "q*=m*p^2=D*p\uff1a\u540c\u5b54\u5f84 D \u4e0b\uff0cp \u51cf\u534a\u5219\u5899\u4f4d q* \u51cf\u534a",
+  "rows": [
+    {
+      "f_in_cyc_mm": 80.0,
+      "f_in_cyc_px": 0.288,
+      "f_written_cyc_px": 0.2879999876022339,
+      "f_written_cyc_mm": 79.99999655617609,
+      "folded_cyc_px": 0.288,
+      "scale": 1,
+      "z": 120.0
+    },
+    {
+      "f_in_cyc_mm": 120.0,
+      "f_in_cyc_px": 0.432,
+      "f_written_cyc_px": 0.4320000112056732,
+      "f_written_cyc_mm": 120.00000311268701,
+      "folded_cyc_px": 0.432,
+      "scale": 1,
+      "z": 120.0
+    },
+    {
+      "f_in_cyc_mm": 167.0,
+      "f_in_cyc_px": 0.6012,
+      "f_written_cyc_px": 0.3988000154495239,
+      "f_written_cyc_mm": 110.77778206931221,
+      "folded_cyc_px": 0.39880000000000004,
+      "scale": 1,
+      "z": 120.0
+    },
+    {
+      "f_in_cyc_mm": 200.0,
+      "f_in_cyc_px": 0.72,
+      "f_written_cyc_px": 0.2800000309944153,
+      "f_written_cyc_mm": 77.77778638733758,
+      "folded_cyc_px": 0.28,
+      "scale": 1,
+      "z": 120.0
+    }
+  ],
+  "f167_written_cyc_mm": 110.77778206931221,
+  "f167_written_cyc_px": 0.3988000154495239
+}

@@ -1,0 +1,413 @@
+{
+  "survey_date": "2026-12-16",
+  "amend": "docs/105 amend1（R1 重试 API / R2 手动核对已知名单 / R3 四字段填实 / R4 产物）",
+  "method": "evidence-driven（data/baseline_evidence.json）+ 三约定判定",
+  "sfo_anchor": {
+    "openalex_id": "W4413351577",
+    "doi": "10.1038/s41467-025-62997-z",
+    "year": 2025,
+    "published": "2025-08-20",
+    "title": "Propagation-adaptive 4K computer-generated holography using physics-constrained spatial and Fourier neural operator",
+    "note": "SFO 发表于 2025-08-20。任何在该日期之前发表的论文在时间上不可能引用它——这条硬逻辑用于判定早于该日期的候选。"
+  },
+  "channels": {
+    "openalex_api": {
+      "status": "intermittent_ok",
+      "used_for": "论文级 references 核查（cites_sfo 的硬证据）",
+      "note": "稳定可达，单请求 2-3s；本表所有 cites_sfo=true/false 均来自 referenced_works 的 ID 比对（SFO=W4413351577）"
+    },
+    "github_api": {
+      "status": "intermittent",
+      "used_for": "仓库存在性 / stars / pushed_at / README / 文件树",
+      "note": "约 50-60% 成功率（间歇 000）。404 是确定性结论（仓库不存在）；unreachable 是网络不可达，不等于不存在。"
+    },
+    "git_ls_remote": {
+      "status": "down",
+      "used_for": "无",
+      "note": "/etc/gitconfig 配置 http.proxy=127.0.0.1:26561，该端口无监听 → git 协议通道不可用。amend1 R1 建议的 git ls-remote 验证改为 GitHub API repos 端点 + OpenAlex，目的等价。"
+    },
+    "web_fetch": {
+      "status": "down",
+      "used_for": "无",
+      "note": "local crawler 返回空内容"
+    }
+  },
+  "total_candidates": 13,
+  "repo_accessible_count": 11,
+  "repo_notfound_count": 2,
+  "repo_unreachable_count": 0,
+  "passed_all_three_count": 3,
+  "passed_all_three": [
+    "CGH-SFO-solver",
+    "SGWN-Encoder",
+    "ultra-generalized_Neural_Encoder"
+  ],
+  "auditable_count": 1,
+  "auditable": [
+    "SGWN-Encoder"
+  ],
+  "candidates": [
+    {
+      "name": "CGH-SFO-solver",
+      "repo": "https://github.com/NeoLiu02/CGH-SFO-solver",
+      "category": "origin",
+      "repo_status": "200",
+      "stars": 17,
+      "pushed_at": "2025-07-29",
+      "paper": {
+        "openalex_id": "W4413351577",
+        "year": 2025,
+        "doi": "10.1038/s41467-025-62997-z",
+        "title": "Propagation-adaptive 4K CGH using physics-constrained SFO"
+      },
+      "cites_sfo": "self_origin",
+      "direction_ok": true,
+      "open_runnable": true,
+      "has_weights": "unknown",
+      "conv1_cites_sfo": true,
+      "conv2_direction": true,
+      "conv3_open_runnable": true,
+      "passed_all_three": true,
+      "auditable_has_weights": false,
+      "note": "SFO 论文的官方实现（谱系源头，非引用者）。按约定 1 的精神天然同源。仓库描述与论文标题一致。",
+      "evidence": {
+        "repo": "GitHub API 200, stars=17, pushed 2025-07-29, desc 与 SFO 论文标题一致（2026-12-16 实测）",
+        "direction": "论文标题 phase-only CGH 生成",
+        "open_runnable": "2026-11-28 核查：flex_train.py/prop.py/eval/testdata 全套",
+        "has_weights": "未在本轮确认；2026-11-28 记录只提代码全套"
+      }
+    },
+    {
+      "name": "SGWN-Encoder",
+      "repo": "https://github.com/YananZhang1030/SGWN-Encoder",
+      "category": "follower",
+      "repo_status": "200",
+      "stars": 4,
+      "pushed_at": "2026-09-29",
+      "paper": {
+        "openalex_id": "W7234124443",
+        "year": 2026,
+        "doi": "10.1038/s41467-026-79408-6",
+        "title": "Structurally guided wavefront neural encoder for broad-range generalizable 3D holography"
+      },
+      "cites_sfo": true,
+      "direction_ok": true,
+      "open_runnable": true,
+      "has_weights": true,
+      "conv1_cites_sfo": true,
+      "conv2_direction": true,
+      "conv3_open_runnable": true,
+      "passed_all_three": true,
+      "auditable_has_weights": true,
+      "note": "唯一同时满足三约定且在本地有权重可跑的实现。cites_sfo 有 OpenAlex 硬证据（52 refs 含 W4413351577）。",
+      "evidence": {
+        "cites_sfo": "OpenAlex W7234124443 referenced_works（52 条）含 W4413351577（2026-12-16 实测）",
+        "repo": "GitHub API 200, stars=4, pushed 2026-09-29",
+        "direction": "论文 + README：phase-only CGH 生成",
+        "open_runnable": "本地副本 /mnt/sdb/chengxirun/hologram_task/sgwn_repo 有完整代码并已跑通（SgwnAdapter 已用于 G4）",
+        "has_weights": "本地 checkpoints/ 内含 state_dict；README 明确 'Compact pretrained weights ... included under checkpoints/'"
+      }
+    },
+    {
+      "name": "ultra-generalized_Neural_Encoder",
+      "repo": "https://github.com/zhurz21/ultra-generalized_Neural_Encoder",
+      "category": "follower",
+      "repo_status": "200",
+      "stars": 0,
+      "pushed_at": "2026-11-13",
+      "paper": {
+        "openalex_id": "W7239786986",
+        "year": 2026,
+        "doi": null,
+        "title": "Ultra-generalized hologram synthesis via domain-adaptive wavefront learning"
+      },
+      "cites_sfo": true,
+      "direction_ok": true,
+      "open_runnable": true,
+      "has_weights": false,
+      "conv1_cites_sfo": true,
+      "conv2_direction": true,
+      "conv3_open_runnable": true,
+      "passed_all_three": true,
+      "auditable_has_weights": false,
+      "note": "cites_sfo=true（77 refs 含 SFO）。但 README 的权重下载链接为空 [here]()，判 has_weights=false（声称有但无有效链接，不臆断为 true）。",
+      "evidence": {
+        "cites_sfo": "OpenAlex W7239786986 referenced_works（77 条）含 W4413351577（2026-12-16 实测）",
+        "repo": "GitHub API 200, stars=0, pushed 2026-11-13",
+        "open_runnable": "README 有环境配置 + 训练/推理说明；Zenodo 有数据包（2026-11-28 记录 345MB）",
+        "has_weights": "README 原文 'The pretrained model weights ... can be downloaded from [here]()' —— 链接为空，无法下载"
+      }
+    },
+    {
+      "name": "WGCNet",
+      "repo": "https://github.com/THUHoloLab/WGCNet",
+      "category": "unverified",
+      "repo_status": "200",
+      "stars": 4,
+      "pushed_at": "2025-12-30",
+      "paper": {
+        "openalex_id": null,
+        "year": null,
+        "doi": null,
+        "title": "WGCNet: physics-driven two-stage wavelet global context network (repo desc)"
+      },
+      "cites_sfo": "unknown",
+      "direction_ok": true,
+      "open_runnable": true,
+      "has_weights": "unknown",
+      "conv1_cites_sfo": false,
+      "conv2_direction": true,
+      "conv3_open_runnable": true,
+      "passed_all_three": false,
+      "auditable_has_weights": false,
+      "note": "实测 desc 为 'physics-driven, two-stage wavelet global context network ... artifact-free'（WGC=Wavelet Global Context，非 Wavefront Guided）。2025-12-30 推送，若论文为 2026 年则可能引 SFO，但论文身份未确证（OpenAlex 搜到的 W4414260745 是上海理工 2025，机构不符）→ cites_sfo 标 unknown。",
+      "evidence": {
+        "repo": "GitHub API 200, stars=4, pushed 2025-12-30",
+        "direction": "文件树含 train_neural_cgh.py / neural_cgh_models.py / propagation_ASM.py → CGH 生成（另含 reconstruction 脚本，但主方向为生成）",
+        "open_runnable": "有 setup_env.sh / wgcn_clean_environment.yml / main_eval.sh",
+        "has_weights": "文件树无 weights/checkpoint 目录；README 内容本轮网络中断未取到",
+        "license_caveat": "含 LICENSE-Stanford-NonCommercial.txt（可能继承自 odak/holotorch），商用受限"
+      }
+    },
+    {
+      "name": "CCNN-CGH",
+      "repo": "https://github.com/flyingwolfz/CCNN-CGH",
+      "category": "follower",
+      "repo_status": "200",
+      "stars": 45,
+      "pushed_at": "2024-06-28",
+      "paper": {
+        "openalex_id": "W4388492728",
+        "year": 2023,
+        "doi": "10.1109/tvcg.2023.3239670",
+        "title": "Real-time 4K computer-generated hologram based on encoding conventional neural network"
+      },
+      "cites_sfo": false,
+      "direction_ok": true,
+      "open_runnable": true,
+      "has_weights": true,
+      "conv1_cites_sfo": false,
+      "conv2_direction": true,
+      "conv3_open_runnable": true,
+      "passed_all_three": false,
+      "auditable_has_weights": false,
+      "note": "论文 2023（TVCG）早于 SFO（2025-08），时间上不可能引用 → cites_sfo=false。方向 CGH 生成。repo 内自带预训练模型（30 loops in DIV2K）。",
+      "evidence": {
+        "cites_sfo": "OpenAlex W4388492728 referenced_works（32 条）不含 W4413351577；且 2023 < 2025-08 时间悖论（2026-12-16 实测）",
+        "repo": "GitHub API 200, stars=45, pushed 2024-06-28；desc = 'Complex-Valued Convolutional Neural Network'",
+        "open_runnable": "README 有代码 + 训练/推理说明",
+        "has_weights": "README: 'Python code and pretrained models (30 loops in DIV2K training dataset)'"
+      }
+    },
+    {
+      "name": "FINN",
+      "repo": "https://github.com/Zhenxing-Dong/FINN",
+      "category": "excluded",
+      "repo_status": "404",
+      "stars": null,
+      "pushed_at": null,
+      "paper": {
+        "openalex_id": "W4224442033",
+        "year": 2022,
+        "doi": null,
+        "title": "Fourier Imager Network (FIN): A deep neural network for hologram reconstruction"
+      },
+      "cites_sfo": false,
+      "direction_ok": false,
+      "open_runnable": false,
+      "has_weights": false,
+      "conv1_cites_sfo": false,
+      "conv2_direction": false,
+      "conv3_open_runnable": false,
+      "passed_all_three": false,
+      "auditable_has_weights": false,
+      "note": "两重否决：① GitHub 404 仓库不存在；② 论文是 hologram reconstruction（逆问题，违反约定 2）；③ 2022 早于 SFO，cites_sfo=false。",
+      "evidence": {
+        "repo": "GitHub API 404 Not Found（2026-12-16 实测，确定性结论）",
+        "direction": "论文标题 'Fourier Imager Network (FIN): ... for hologram reconstruction' → 重建（逆问题）",
+        "cites_sfo": "OpenAlex W4224442033 referenced_works（63 条）不含 W4413351577 + 时间悖论"
+      }
+    },
+    {
+      "name": "3D-HoloNet",
+      "repo": "https://github.com/zhou-wb/3D-HoloNet",
+      "category": "unverified",
+      "repo_status": "200",
+      "stars": 6,
+      "pushed_at": "2025-07-17",
+      "paper": {
+        "openalex_id": null,
+        "year": 2025,
+        "doi": "10.1364/OL.544816",
+        "title": "3D-HoloNet (Optics Letters 2025)"
+      },
+      "cites_sfo": "unknown",
+      "direction_ok": true,
+      "open_runnable": true,
+      "has_weights": true,
+      "conv1_cites_sfo": false,
+      "conv2_direction": true,
+      "conv3_open_runnable": true,
+      "passed_all_three": false,
+      "auditable_has_weights": false,
+      "note": "论文为 Optics Letters 2025（doi 10.1364/OL.544816），年份上与 SFO 同期，是否引用未确证（OpenAlex DOI 查询本轮网络中断）→ unknown。权重在 Google Drive（有链接）。",
+      "evidence": {
+        "repo": "GitHub API 200, stars=6, pushed 2025-07-17；desc = 'Fast, unfiltered, 3D hologram generation with camera-calibrated network learning'",
+        "direction": "README：3D hologram generation（生成方向）",
+        "open_runnable": "README 有 python train.py / Inference 段",
+        "has_weights": "README: 'Download the checkpoint from google drive (https://drive.google.com/file/d/1aUQKiLORXeXhXTeLOd5ET0srHOKbdXz3/view)'",
+        "cites_sfo": "待查：OpenAlex works/doi:10.1364/OL.544816 本轮 UNREACHABLE"
+      }
+    },
+    {
+      "name": "HoloNet",
+      "repo": "https://github.com/THUHoloLab/HoloNet",
+      "category": "excluded",
+      "repo_status": "404",
+      "stars": null,
+      "pushed_at": null,
+      "paper": null,
+      "cites_sfo": false,
+      "direction_ok": "unknown",
+      "open_runnable": false,
+      "has_weights": false,
+      "conv1_cites_sfo": false,
+      "conv2_direction": false,
+      "conv3_open_runnable": false,
+      "passed_all_three": false,
+      "auditable_has_weights": false,
+      "note": "GitHub 404——该仓库不存在。首跑 inventory 中此条为假阳性，本卡更正。",
+      "evidence": {
+        "repo": "GitHub API 404 Not Found（2026-12-16 实测，确定性结论）"
+      }
+    },
+    {
+      "name": "Holo-encoder",
+      "repo": "https://github.com/THUHoloLab/Holo-encoder",
+      "category": "follower",
+      "repo_status": "200",
+      "stars": 73,
+      "pushed_at": "2026-11-01",
+      "paper": {
+        "openalex_id": "W3163452505",
+        "year": 2021,
+        "doi": null,
+        "title": "High-speed computer-generated holography using an autoencoder-based deep neural network"
+      },
+      "cites_sfo": false,
+      "direction_ok": true,
+      "open_runnable": true,
+      "has_weights": "unknown",
+      "conv1_cites_sfo": false,
+      "conv2_direction": true,
+      "conv3_open_runnable": true,
+      "passed_all_three": false,
+      "auditable_has_weights": false,
+      "note": "论文 2021 早于 SFO → cites_sfo=false（时间悖论）。方向 CGH 生成。",
+      "evidence": {
+        "cites_sfo": "OpenAlex W3163452505 referenced_works（22 条）不含 W4413351577 + 2021 < 2025-08 时间悖论",
+        "repo": "GitHub API 200, stars=73, pushed 2026-11-01",
+        "direction": "desc = 'High-speed CGH using autoencoder-based deep neural network'"
+      }
+    },
+    {
+      "name": "Self-Holo",
+      "repo": "https://github.com/SXHyeah/Self-Holo",
+      "category": "unverified",
+      "repo_status": "200",
+      "stars": 24,
+      "pushed_at": "2023-03-07",
+      "paper": null,
+      "cites_sfo": "unknown",
+      "direction_ok": true,
+      "open_runnable": true,
+      "has_weights": "unknown",
+      "conv1_cites_sfo": false,
+      "conv2_direction": true,
+      "conv3_open_runnable": true,
+      "passed_all_three": false,
+      "auditable_has_weights": false,
+      "note": "2023 年仓库，desc 为 layer-based CGH 的无监督衍射网络（生成方向）。论文未定位，cites_sfo=unknown（但 2023 < 2025-08 时间上不可能引用）。",
+      "evidence": {
+        "repo": "GitHub API 200, stars=24, pushed 2023-03-07",
+        "direction": "desc = 'Diffraction model-informed neural network for unsupervised layer-based CGH'",
+        "cites_sfo": "论文未定位；pushed 2023-03 早于 SFO 发表 2025-08，时间上不可能引用"
+      }
+    },
+    {
+      "name": "holoencoder-python-version",
+      "repo": "https://github.com/flyingwolfz/holoencoder-python-version",
+      "category": "follower",
+      "repo_status": "200",
+      "stars": 21,
+      "pushed_at": "2022-06-22",
+      "paper": {
+        "openalex_id": "W3163452505",
+        "year": 2021,
+        "doi": null,
+        "title": "unofficial python port of Holo-encoder (2021)"
+      },
+      "cites_sfo": false,
+      "direction_ok": true,
+      "open_runnable": true,
+      "has_weights": "unknown",
+      "conv1_cites_sfo": false,
+      "conv2_direction": true,
+      "conv3_open_runnable": true,
+      "passed_all_three": false,
+      "auditable_has_weights": false,
+      "note": "非官方 Python 移植（README 自述 unofficial），沿用 Holo-encoder 2021 论文 → cites_sfo=false（时间悖论）。",
+      "evidence": {
+        "repo": "GitHub API 200, stars=21, pushed 2022-06-22",
+        "direction": "desc = 'unofficial python version of holoencoder (High-speed CGH ...)'",
+        "cites_sfo": "对应论文 2021 < 2025-08 时间悖论，且为 unofficial port"
+      }
+    },
+    {
+      "name": "NeuralHolography",
+      "repo": "https://github.com/dewanganvarsha/NeuralHolography",
+      "category": "unverified",
+      "repo_status": "200",
+      "stars": 1,
+      "pushed_at": "2024-01-01",
+      "paper": null,
+      "cites_sfo": "unknown",
+      "direction_ok": "unknown",
+      "open_runnable": true,
+      "has_weights": "unknown",
+      "conv1_cites_sfo": false,
+      "conv2_direction": false,
+      "conv3_open_runnable": true,
+      "passed_all_three": false,
+      "auditable_has_weights": false,
+      "note": "个人小仓库（stars=1，desc 'Computer Generated Hologram using Deep Neural Network'）。质量/完整性未知，无授权/权重信息。",
+      "evidence": {
+        "repo": "GitHub API 200, stars=1, pushed 2024-01-01",
+        "direction": "desc 声称 CGH 生成，但无 README 细节核查"
+      }
+    },
+    {
+      "name": "Authentication_with_CNN_-_Gerchberg-Saxton",
+      "repo": "https://github.com/New-flower-weN/Authentication_with_CNN_-_Gerchberg-Saxton",
+      "category": "excluded",
+      "repo_status": "200",
+      "stars": 1,
+      "pushed_at": "2026-07-01",
+      "paper": null,
+      "cites_sfo": "unknown",
+      "direction_ok": false,
+      "open_runnable": true,
+      "has_weights": "unknown",
+      "conv1_cites_sfo": false,
+      "conv2_direction": false,
+      "conv3_open_runnable": true,
+      "passed_all_three": false,
+      "auditable_has_weights": false,
+      "note": "方向不符：这是光学全息 + CNN 的**认证系统**，不是 CGH 相位生成 → 违反约定 2。",
+      "evidence": {
+        "repo": "GitHub API 200, stars=1, pushed 2026-07-01",
+        "direction": "desc = 'an authentication system that combines optical holography with deep learning' → 非 CGH 生成"
+      }
+    }
+  ]
+}

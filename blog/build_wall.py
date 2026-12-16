@@ -235,6 +235,66 @@ def prov(num, src, note=''):
     return '<span class="prov" data-tip="%s">%s</span>' % (html.escape(src + ((' — ' + n) if n else '')), num)
 
 # ============================================================
+# 跨脉络审计数据层（docs/104/107、109、110；判决 JSON 随 data/ 提供）
+# ============================================================
+audit = load('verdict_baseline_audit.json')
+AUD = audit['baselines']
+diag109 = load('diag109_summary.json')
+inv = load('baseline_inventory.json')
+REPO = {c['name']: c['repo'] for c in inv['candidates']}
+d110a = load('diag110_adam_s1.json')
+d110g = load('diag110_grating_s1.json')
+adam_rows = {r['z']: r['em_mean'] for r in d110a['rows']}
+f167 = next(r for r in d110g['rows'] if r['f_in_cyc_mm'] == 167.0)['f_written_cyc_mm']
+z_star_4k = d110g['q_star_m_p2'] / 0.00045        # q* = m·p² (mm²) / λ450 (mm)
+z_star_8k = z_star_4k / 2                        # p 减半、同孔径 ⇒ q* 减半
+ceiling = {n: diag109['models'][n]['f_emit_p99_mean']
+           for n in ('sgwn', 'ccnncgh', 'wgcnet', 'holonet')}
+
+def gh(name, label=None):
+    """开源仓库引流链接（URL 由 data/baseline_inventory.json 程序化提供）。"""
+    return '<a href="%s" target="_blank" rel="noopener">%s</a>' % (REPO[name], label or name)
+
+AUDIT_ROWS = [
+    ('SGWN-Encoder', 'sgwn',        '前馈编码器 / 反传场输入（2026）', '无（5 mm 单点）', '干净撞墙'),
+    ('CCNN-CGH',     'ccnncgh',     '复值 CNN（2023）',                '无（单点）',      '干净撞墙'),
+    ('WGCNet',       'wgcnet',      '小波全局上下文 U-Net',             '无（单点）',      '干净撞墙'),
+    ('HoloNet',      'holonet',     'U-Net 初/末相位（2018）',          '无（单点）',      '也撞：离散谐振窗口'),
+    ('Holo-encoder', 'holoencoder', 'U-Net encoder-decoder（2021）',    '无（单点）',      '未跑起来，不计入'),
+]
+
+def audit_table():
+    p = ['<table>', '<tr><th>开源实现（仓库）</th><th>脉络</th><th>条件化</th>'
+         '<th class="num">墙内侧最高 dB</th><th class="num">墙内侧中位 dB</th>'
+         '<th class="num">崖点 z (mm)</th><th>判读</th></tr>']
+    for name, key, arch, cond, verdict in AUDIT_ROWS:
+        m = AUD[key]
+        zstr = '—' if m['onset_z'] is None else prov('%.0f' % m['onset_z'],
+              'data/verdict_baseline_audit.json', key + ' onset_z')
+        cls = ' class="hl"' if key == 'holonet' else ''
+        p.append('<tr%s><td>%s</td><td>%s</td><td>%s</td><td class="num">%s</td>'
+                 '<td class="num">%s</td><td class="num">%s</td><td>%s</td></tr>' % (
+                     cls, gh(name), arch, cond,
+                     prov('%.2f' % m['subwall_max'], 'data/verdict_baseline_audit.json', key + ' subwall_max'),
+                     prov('%.2f' % m['subwall_median'], 'data/verdict_baseline_audit.json', key + ' subwall_median'),
+                     zstr, verdict))
+    p.append('</table>')
+    return ''.join(p)
+
+REPO_INDEX = [
+    ('CGH-SFO-solver', '参数化 CGH 的谱系源头（SFO 官方实现，2025）'),
+    ('SGWN-Encoder',   '06 节主对照：官方权重，诚实口径下撞同一面墙'),
+    ('CCNN-CGH',       '复值 CNN 官方实现，跨脉络审计对象'),
+    ('WGCNet',         '小波全局上下文 U-Net，跨脉络审计对象'),
+    ('HoloNet',        '早期 U-Net 全息，离散谐振窗口的来源'),
+    ('Holo-encoder',   '同期 encoder 实现（本轮未跑起来，如实标注）'),
+    ('3D-HoloNet',     '同任务开源俱乐部，供后续复现对照'),
+]
+
+def repo_index():
+    return ''.join('<li>%s —— %s</li>' % (gh(n), note) for n, note in REPO_INDEX)
+
+# ============================================================
 # SVG 图表层
 # ============================================================
 
@@ -435,6 +495,22 @@ def fig_speed():
     return ''.join(p)
 
 # ---- 图 6：SGWN 口径差 ----
+# ---- 图 8：跨脉络四家审计曲线（数据 = verdict_baseline_audit.json 的 curve） ----
+def fig_crosslineage():
+    colors = [('sgwn', C_SG, 'SGWN'), ('ccnncgh', C_FA, 'CCNN-CGH'),
+              ('wgcnet', C_OK, 'WGCNet'), ('holonet', '#7c3aed', 'HoloNet')]
+    series = []
+    for key, col, _ in colors:
+        m = AUD[key]
+        pts = [(z, e) for z, e in zip(m['curve']['z'], m['curve']['em']) if z <= 160]
+        series.append(dict(pts=pts, color=col))
+    svg = _line_chart(680, 250, 44, 34, (80, 160), (10, 38), series,
+                      [80, 100, 120, 140, 160], [10, 20, 30],
+                      '传播距离 z (mm)，λ = 450 nm', 'em PSNR (dB)',
+                      hline=(25.0, C_MUT, '25 dB 可用线'),
+                      vlines=[(110.6, C_WALL, '5 4')])
+    return svg + legend([(c, lab, '') for _, c, lab in colors])
+
 def fig_caliber():
     w, h = 460, 140
     rows = [('冻结掩模口径（论文式读法）', sg_frozen, C_MUT), ('诚实口径（掩模随 z 移动）', sg_honest, C_WALL)]
@@ -829,6 +905,7 @@ BODY = """
 <div class="cap"><b>图 4 · 载波频谱四方对比（z=100 mm，λ=450 nm，近场）。</b>横轴空间频率（奈奎斯特单位），纵轴输出复数场的能量占比。两个撞墙网络（红/灰）把九成八以上的能量压在贴近网格极限的高频载波上；两个近场存活者（青/蓝）以低频为主。</div>
 </div>
 <p>决定性的一票来自低通控制：把输入图像的高频逐级切掉（最狠一档只留 1/8 奈奎斯特），四个档位下墙的位置<b>逐位不动</b>——载波需求纯由几何决定，与图像内容无关。所以第四版结论：<b>墙 = 几何决定的载波频率需求撞上像素网格的奈奎斯特极限；撞不撞墙的分水岭不是容量大小，是网络会不会随距离切换编码策略</b>。这一版同时解释了前面五种打法为什么都治不动——预算、框架、输入编码都碰不到「策略由训练分布决定」这一层。那么「强迫网络学会低频」行不行？随后的干预实验给出了干脆的答案：用损失惩罚压载波，剂量越狠、近场越差（深区跌到 %(f87c_deep_lo)s–%(f87c_deep_hi)s dB，比不干预还低）——<b>惩罚只禁止旧策略，从不教新策略</b>。低频编码确实能救近场（深区专训网络和逐图 Adam 都证明了），但它只能由数据或逐图优化提供。这是系列篇二《交付篇》设计交付方案的出发点：低频策略只能由专门组件提供——这不是工程妥协，是机制必然。</p>
+<p><b>一个必要的限定：这堵墙不是物理禁止，是前馈网络学到的表示上限。</b>把相位图逐图迭代优化（不再是一次前向），在 z=70 mm、所需载频 0.79 cyc/px（超奈奎斯特 58%%）处仍拿到 %(adam70)s dB，与墙外 z=120 mm 的 %(adam120)s dB 几乎持平；而真去「直接写」167 cyc/mm 的条纹，4K 像素实际只写出 %(f167)s cyc/mm——被采样定理折叠。所以奈奎斯特限制的是「直接写条纹」，不限制「用折叠／多级衍射编码出一张图」。墙的位置也不是训练或调参能挪的：q* = D·p（孔径 × 像素间距），本平台解析墙位 z* = %(zstar4k)s mm；把像素间距减半而孔径不变，q* 减半、z* 推到 %(zstar8k)s mm——<b>移墙要换器件，不是换网络</b>。这两条把「墙」钉死在几何与表示的交点上：几何给位置，网络给上限。</p>
 </section>
 
 <section id="s5">
@@ -847,8 +924,8 @@ BODY = """
 
 <section id="s6">
 <h2><span class="no">06</span>别人的网络也撞墙</h2>
-<div class="takeaway"><b>一句话</b>：SGWN 的「无墙」是测量口径的产物；换同一把诚实的尺子，它撞在同一个位置——墙不认网络，认几何。</div>
-<p>如果墙是我们网络的私事，它不值得写博客。所以我们去量了别人的——包括近期一篇高热度工作 SGWN 放出的官方权重。</p>
+<div class="takeaway"><b>一句话</b>：把同一把诚实的尺子交给所有拿得到的开源权重——跨四个脉络、跨八年的实现都在同一位置倒下；SGWN 的「无墙」是测量口径的产物，而四家统一的载频天花板说明墙不认网络，认几何。</div>
+<p>如果墙是我们网络的私事，它不值得写博客。所以我们去量别人的：先是近期一篇高热度工作 SGWN 放出的官方权重，随后把同一把尺子交给四个不同脉络的开源实现。</p>
 <p>先交代它的管线——和我们的几乎处处不同：我们直接喂图像、显式告诉网络距离和波长；SGWN 喂的是「图像反传回芯片平面的光场」，网络自始至终不知道 z——它只在 <span class="prov" data-tip="SGWN 论文与官方仓库的训练配置">5 mm</span> 一个距离点上训练，用的还是与图像、距离、波长都无关的随机场。仅有的共性是任务和光路：都是前馈网络一次前向出纯相位全息图，都在同一条角谱传播光路上重建。所以它的悬崖不是「同款网络犯同款病」——是<b>另一个范式在同一个位置倒下</b>，这比同款撞墙有分量得多。往远方向则是另一幅景象：把评测拉到 z=500 mm（对方宣称的范围上限），SGWN 读 28.2 dB <b>确实稳</b>——它的「5–500 mm」宣称远段为真、近段（5 mm 到墙）为假，实际覆盖是 [111, 500] mm。</p>
 <div class="figbox">
 %(fig_dataflow)s
@@ -861,6 +938,18 @@ BODY = """
 <div class="cap"><b>图 7 · 同一权重，两种尺子。</b>冻结掩模口径读 %(frozen)s dB，诚实口径读 %(honest)s dB——相差 %(gap)s dB。冻结口径等于让网络在深区“戴着训练时的眼镜看世界”，读的是记忆不是外推。</div>
 </div>
 <p>我们不怀疑 SGWN 数字的真实性（冻结口径下确实能读出来）；我们只是认为，衡量泛化应该用诚实口径。而这个口径下，大家撞的是同一面墙——这反而是墙定律普适性的最强外部证据。</p>
+
+<h3>把尺子交给所有开源实现</h3>
+<p>只测一家，还能说「恰好同款病」。于是我们把能拿到官方权重的四个不同脉络的网络，放进同一条评测管线：同一条角谱光路、同一批 60 张图、同一个 em 口径、450 nm 逐点扫 z。它们分别是 2026 的前馈编码器、2023 的复值 CNN、小波全局上下文 U-Net、以及 2018 的 U-Net 全息——架构、年代、训练数据、有没有条件器都不一样，唯一的共性是「前馈网络一次前向出纯相位全息图」。它们都是<b>单点模型</b>：z、λ 只进内部传播算符、不进网络层；我们强行扫 z，看它们会不会也在同一处倒下。</p>
+<div class="figbox">
+%(fig_crosslineage)s
+<div class="cap"><b>图 8 · 四个不同脉络的开源权重，在同一位置掉下去。</b>横轴传播距离 z（450 nm），纵轴 em 口径读数；竖虚线是解析墙位 z≈110.6 mm，横虚线是 25 dB 可用线。SGWN / CCNN-CGH / WGCNet 三条曲线在竖线内侧全部跌到 12 dB 上下、过线后一起爬回；HoloNet 在墙内侧多出一串离散的峰，但峰与峰之间照样死。曲线逐点由 <code>verdict_baseline_audit.json</code> 的 curve 字段绘制，无插值。</div>
+</div>
+%(audit_table)s
+<p><b>机制上也是同一堵墙。</b>把四家输出相位做频谱分析，量它们「实际写出的最高条纹密度」（p99 载频，单位 cyc/px）：%(ceil_str)s —— 四家全部贴在奈奎斯特极限 0.5 的下方，彼此相差不到 0.03。也就是说，复活峰并没有给 HoloNet 更高的条纹预算，它和另外三家受同一个天花板约束。这补上了第 04 节身份辩论缺的那块定量证据：<b>墙的位置 q* = m·p² 是几何的，网络把载频一路推到 0.5 附近才是训练的</b>——两者恰好在 q* 相交，于是所有前馈网络一起停在这里。</p>
+<p><b>看起来是例外的 HoloNet，其实也撞。</b>它的墙内侧最高 %(hn_peak)s dB、中位数却只有 %(hn_med)s dB，带内也只有 %(hn_alive)s/%(hn_pts)s 个点活着；峰之间的 z=90、100、105、112–114、117 全死。判据若只看「墙内侧有没有 ≥25 dB 的点」，它会显示「没撞」——那是判据口径的产物，不是物理事实。固定相位控制实验把机制钉死：把 HoloNet 在 z=115 的输出相位冻结、拿到 z=80 重建，只有 %(hn_frozen80)s dB；让网络自己在 z=80 跑却有 %(hn_live80)s dB。<b>那些峰来自网络对特定 z 的内部响应谐振，不是固定全息图在传播中自成像</b>；冻结相位后峰全消失，曲线变成干净的阶跃。这一条同时解释了之前悬着的深区梳齿与 SGWN 刀口——它们都是「打印机的个性」，不是「纸」的物理。</p>
+<p><b>Holo-encoder 不算反例：</b>它整条曲线全死（最高 %(hn_enc_peak)s dB、带内 0/%(hn_enc_pts)s 个点活），审计里标的是「未跑起来」，不是「不撞墙」——如实排除，免得多出一个假例外。</p>
+<div class="callout"><b>这一节的结论：</b>所有可审计的开源前馈 CGH 网络，单权重直读都无法在 q* 内侧连续解出任意 z 的相位；跨脉络、跨条件化、跨年代的四家载频天花板同贴奈奎斯特，HoloNet 的离散复活是网络响应谐振而非穿墙。<b>墙不认网络，认几何。</b>真正能穿过去的只有逐图优化（第 04 节）或换器件几何——都不是开源网络本身的能力。</div>
 
 <h3>药方喂不进他们的框架</h3>
 <p>顺着这个结果往下问：既然大家都撞墙，我们给自己网络找到的深区思路（把训练分布收窄到深区——系列篇二的深区专训网络），能不能直接喂给 SGWN、把它救出墙？我们把这套微调原样移植进 SGWN 的训练框架——它的随机数据、它的结构传播、它的物理损失、它的优化器，唯一改动是训练 z 窗从 5 mm 挪到 80–120 mm 深窗，微调 20 个 epoch。</p>
@@ -919,7 +1008,11 @@ BODY = """
 </section>
 
 <footer>
-<p><b>声明与致谢</b>：本文所有实验在仿真口径下完成；对第三方权重的评测仅用于科学对照，SGWN 的数字以其论文原文为准。完整证据（判决 JSON、复算脚本、实验日志）见开源仓库 <a href="https://github.com/Arcohyp/cgh-wall-law" target="_blank">Arcohyp/cgh-wall-law</a>——本文每个数字悬停可见其数据来源，clone 后即可对照复验。本文所评网络系列的训练代码见 <a href="https://github.com/Arcohyp/conditional-asm-cgh" target="_blank">Arcohyp/conditional-asm-cgh</a>（Optics Express 2026，<a href="https://doi.org/10.1364/OE.610780" target="_blank">DOI: 10.1364/OE.610780</a>）。</p>
+<p><b>声明与致谢</b>：本文所有实验在仿真口径下完成；对第三方权重的评测仅用于科学对照，各实现的版权与许可归各自作者，SGWN 的数字以其论文原文为准。完整证据（判决 JSON、复算脚本、实验日志）见开源仓库 <a href="https://github.com/Arcohyp/cgh-wall-law" target="_blank">Arcohyp/cgh-wall-law</a>——本文每个数字悬停可见其数据来源，clone 后即可对照复验；06 节的跨脉络审计、四家载频天花板，以及 04 节的逐图优化与采样折叠检验，判决 JSON 一并随 <code>data/</code> 提供。本文所评网络系列的训练代码见 <a href="https://github.com/Arcohyp/conditional-asm-cgh" target="_blank">Arcohyp/conditional-asm-cgh</a>（Optics Express 2026，<a href="https://doi.org/10.1364/OE.610780" target="_blank">DOI: 10.1364/OE.610780</a>）。</p>
+<p><b>本文对照与引用的开源实现</b>（按谱系与审计角色列出，链接即仓库入口）：</p>
+<ul>
+%(repo_index)s
+</ul>
 <p class="meta">© 2026 %(author)s · 生成于 build_wall.py · data JSON %(n_json)d 个</p>
 </footer>
 </div>
@@ -928,6 +1021,25 @@ BODY = """
     n_cards=69, n_json=len([f for f in os.listdir(D) if f.endswith('.json')]),
     fig_dataflow_ours=fig_dataflow_ours(), fig_dataflow=fig_dataflow(), fig_cliffs=fig_cliffs(), fig_law=fig_law(), fig_niche=fig_niche(), fig_spectra=fig_spectra(),
     fig_qs_heatmap=fig_qs_heatmap(),
+    # 04 节定量注记（docs/110）与 06 节跨脉络审计（docs/104/107、109）
+    fig_crosslineage=fig_crosslineage(), audit_table=audit_table(), repo_index=repo_index(),
+    adam70=prov('%.2f' % adam_rows[70.0], 'data/diag110_adam_s1.json', 'z=70 逐图 Adam em_mean'),
+    adam120=prov('%.2f' % adam_rows[120.0], 'data/diag110_adam_s1.json', 'z=120 逐图 Adam em_mean'),
+    f167=prov('%.1f' % f167, 'data/diag110_grating_s1.json', 'f_in=167 → f_written (cyc/mm)'),
+    zstar4k=prov('%.1f' % z_star_4k, 'data/diag110_grating_s1.json — q_star_m_p2 / λ450', 'mm'),
+    zstar8k=prov('%.1f' % z_star_8k, 'q* 减半（p 减半、孔径不变）', 'mm'),
+    ceil_str='SGWN %s / CCNN-CGH %s / WGCNet %s / HoloNet %s' % tuple(
+        prov('%.4f' % ceiling[k], 'data/diag109_summary.json', 'models.%s.f_emit_p99_mean' % k)
+        for k in ('sgwn', 'ccnncgh', 'wgcnet', 'holonet')),
+    hn_peak=prov('%.2f' % AUD['holonet']['subwall_max'], 'data/verdict_baseline_audit.json', 'holonet subwall_max'),
+    hn_med=prov('%.2f' % AUD['holonet']['subwall_median'], 'data/verdict_baseline_audit.json', 'holonet subwall_median'),
+    hn_alive=AUD['holonet']['band_alive_pts'], hn_pts=AUD['holonet']['band_pts'],
+    hn_frozen80=prov('%.2f' % next(r['psnr_em_mean'] for r in load('diag109_fixedphase_holonet_450.json')['per_z'] if r['z'] == 80.0),
+                     'data/diag109_fixedphase_holonet_450.json', 'z=80 冻结相位重建'),
+    hn_live80=prov('%.2f' % next(e for z, e in zip(AUD['holonet']['curve']['z'], AUD['holonet']['curve']['em']) if z == 80.0),
+                   'data/verdict_baseline_audit.json', 'holonet curve z=80'),
+    hn_enc_peak=prov('%.2f' % AUD['holoencoder']['peak_em'], 'data/verdict_baseline_audit.json', 'holoencoder peak_em'),
+    hn_enc_pts=AUD['holoencoder']['band_pts'],
     q11_npts=q11_npts, q11_lo=q11_lo, q11_hi=q11_hi,
     wlo11=prov('%.1fk' % (wlo11 / 1000), 'make_fig_qs.py knee 检测', '合并曲线 −0.5 dB 阈'),
     whi11=prov('%.1fk' % (whi11 / 1000), 'make_fig_qs.py knee 检测', '合并曲线 −3.0 dB 阈'),

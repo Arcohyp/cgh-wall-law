@@ -1,0 +1,106 @@
+{
+  "tag": "diag109_fixedphase_holonet_450",
+  "mode": "fixedphase",
+  "baseline": "holonet",
+  "wl_nm": 450.0,
+  "source_z": 115.0,
+  "z_list": [
+    80.0,
+    90.0,
+    100.0,
+    108.0,
+    110.0,
+    111.0,
+    115.0,
+    120.0,
+    124.0,
+    128.0,
+    140.0,
+    160.0
+  ],
+  "num_samples": 10,
+  "n": 2160,
+  "m": 3840,
+  "pitch": 0.0036,
+  "meta": {
+    "arch": "U-Net initial/final phase\uff08\u5b98\u65b9 holonet \u7c7b\uff09",
+    "ckpt": "/mnt/sdb/chengxirun/hologram_task/wgcnet_baselines/weights/HoloNet.pth",
+    "recipe": "\u4ec5 amp -> InitialPhaseUnet -> \u5185\u90e8 ASM(precomped H) -> FinalPhaseOnlyUnet(amp,phase) -> Hardtanh",
+    "subtract_grating": false,
+    "native_train": "\u5b98\u65b9 HoloNet.pth"
+  },
+  "per_z": [
+    {
+      "z": 80.0,
+      "q": 36000.0,
+      "psnr_em_mean": 19.980959914017248,
+      "psnr_em_std": 1.8334631321828296
+    },
+    {
+      "z": 90.0,
+      "q": 40500.0,
+      "psnr_em_mean": 20.302212789845083,
+      "psnr_em_std": 1.837369210948204
+    },
+    {
+      "z": 100.0,
+      "q": 45000.0,
+      "psnr_em_mean": 21.21525000098843,
+      "psnr_em_std": 1.9595018135029034
+    },
+    {
+      "z": 108.0,
+      "q": 48600.0,
+      "psnr_em_mean": 22.589071058593028,
+      "psnr_em_std": 2.182389566533713
+    },
+    {
+      "z": 110.0,
+      "q": 49500.0,
+      "psnr_em_mean": 23.214398180851614,
+      "psnr_em_std": 2.1939562548235965
+    },
+    {
+      "z": 111.0,
+      "q": 49950.0,
+      "psnr_em_mean": 23.662040002034566,
+      "psnr_em_std": 2.199074878705066
+    },
+    {
+      "z": 115.0,
+      "q": 51750.0,
+      "psnr_em_mean": 31.75520668751547,
+      "psnr_em_std": 1.662510091498165
+    },
+    {
+      "z": 120.0,
+      "q": 54000.0,
+      "psnr_em_mean": 23.843458034330464,
+      "psnr_em_std": 2.1723673151261393
+    },
+    {
+      "z": 124.0,
+      "q": 55800.0,
+      "psnr_em_mean": 22.645234360176737,
+      "psnr_em_std": 2.1973207328176416
+    },
+    {
+      "z": 128.0,
+      "q": 57600.0,
+      "psnr_em_mean": 22.10804797023906,
+      "psnr_em_std": 2.1251438691418656
+    },
+    {
+      "z": 140.0,
+      "q": 63000.0,
+      "psnr_em_mean": 21.0391967123521,
+      "psnr_em_std": 1.9871294722750186
+    },
+    {
+      "z": 160.0,
+      "q": 72000.0,
+      "psnr_em_mean": 20.037320983720047,
+      "psnr_em_std": 1.8452712126454072
+    }
+  ]
+}
