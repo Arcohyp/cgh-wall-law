@@ -10,18 +10,18 @@
 
 <table align="center"><tr>
 <td align="center" width="33%">
-  <a href="blog/wall/index.html"><img src="blog/assets/card_wall.svg" width="300" alt="四家开源网络，撞同一面墙"></a><br>
-  <b><a href="blog/wall/index.html">篇一 · 墙在哪</a></b><br>
+  <a href="https://arcohyp.github.io/cgh-wall-law/wall/"><img src="blog/assets/card_wall.svg" width="300" alt="四家开源网络，撞同一面墙"></a><br>
+  <b><a href="https://arcohyp.github.io/cgh-wall-law/wall/">篇一 · 墙在哪</a></b><br>
   <sub>别人的网络也撞同一面墙：墙不认网络，认几何</sub>
 </td>
 <td align="center" width="33%">
-  <a href="blog/delivery/index.html"><img src="blog/assets/card_delivery.svg" width="300" alt="换种编码，补回原本崩掉的那段距离"></a><br>
-  <b><a href="blog/delivery/index.html">篇二 · 怎么绕过去</a></b><br>
+  <a href="https://arcohyp.github.io/cgh-wall-law/delivery/"><img src="blog/assets/card_delivery.svg" width="300" alt="换种编码，补回原本崩掉的那段距离"></a><br>
+  <b><a href="https://arcohyp.github.io/cgh-wall-law/delivery/">篇二 · 怎么绕过去</a></b><br>
   <sub>换一种编码，把原本崩掉的那段距离稳住</sub>
 </td>
 <td align="center" width="33%">
-  <a href="blog/nearfield/index.html"><img src="blog/assets/card_nearfield.svg" width="300" alt="离得再近，四道极限线"></a><br>
-  <b><a href="blog/nearfield/index.html">篇三 · 还能多近</a></b><br>
+  <a href="https://arcohyp.github.io/cgh-wall-law/nearfield/"><img src="blog/assets/card_nearfield.svg" width="300" alt="离得再近，四道极限线"></a><br>
+  <b><a href="https://arcohyp.github.io/cgh-wall-law/nearfield/">篇三 · 还能多近</a></b><br>
   <sub>离得再近会怎样？四条极限线画在图上</sub>
 </td>
 </tr></table>
