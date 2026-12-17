@@ -161,6 +161,7 @@ README = f"""# cgh-wall-law
 
 <p align="center">
   <a href="https://arcohyp.github.io/cgh-wall-law/"><img src="blog/assets/badge_read_online.svg" width="268" alt="在线阅读三篇博客 · GitHub Pages"></a>
+  <a href="https://doi.org/10.5281/zenodo.25312809"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25312809.svg" alt="DOI: 10.5281/zenodo.25312809"></a>
 </p>
 
 <table align="center"><tr>
@@ -250,6 +251,10 @@ commit 按实验号组织——**git history = 公开实验日志**。判决 JSO
 
 - 代码（.py/.sh）：**MIT**（[LICENSE](LICENSE)）
 - 博客文字 / 图表 / 文档：**CC BY 4.0**（[LICENSE-CC](LICENSE-CC)）
+
+## 引用
+
+归档快照（Zenodo）：Arcohyp. (2026). *cgh-wall-law* (v0.2.0). https://doi.org/10.5281/zenodo.25312809
 """
 
 out = D('README.md')
