@@ -1,17 +1,35 @@
 # cgh-wall-law
 
-**CGH 深度网络撞上的墙，是一条可预测的定律，而不是玄学。**
+**全息图一拿近，画质会在某一处突然崩掉；崩在哪，可以提前算出来。**
 
-定量全息深度网络在足够深、足够宽谱的传播条件下会突然崩溃。崩溃点不是玄学——它落在
-q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1.1331，
-31 设备/构型腿 leave-one-out 验证，29/31 过阈，残差 < 1 mm）。
+三篇中文博客讲完：墙在哪、怎么绕过去、离得再近会怎样。更反直觉的是，不管有没有把距离和波长告诉网络（条件化），四家做法不同的开源网络都在同一个位置倒下。每个数字都能点开看到数据出处，clone 下来就能复算。
 
 <p align="center">
-  <img src="blog/assets/wall_one_fig.svg" width="660" alt="一图看全系列：log z 轴上 f90 单权重全带 30+、通才在载波墙坠崖、近场四道极限">
+  <a href="https://arcohyp.github.io/cgh-wall-law/"><img src="blog/assets/badge_read_online.svg" width="268" alt="在线阅读三篇博客 · GitHub Pages"></a>
 </p>
-<p align="center"><sub><b>一图看全系列</b>（λ=450 nm，log z 轴，em-PSNR）：绿线 = f90 单权重横贯 z=60–300（z≈70 擦过 25 dB 可用线，z≥84 全带 30+）——<b>篇二</b>的交付主角；
-灰线 = 全带通才在 z≈111 坠崖（载波墙 q*≈49.8k，<b>篇一</b>）；左侧虚线 = f90 冻结权重在近场（z=5–70 只有 9–15 dB）——
-前馈的近场极限在 q≈30k（前馈低频策略墙，z≈68），逐图优化地板在 q≈2.8k–5.3k（绿色阴影，<b>篇三</b>）。图由 <code>make_readme_fig.py</code> 从判决 JSON 程序化生成。</sub></p>
+
+<table align="center"><tr>
+<td align="center" width="33%">
+  <a href="blog/wall/index.html"><img src="blog/assets/card_wall.svg" width="300" alt="四家开源网络，撞同一面墙"></a><br>
+  <b><a href="blog/wall/index.html">篇一 · 墙在哪</a></b><br>
+  <sub>别人的网络也撞同一面墙：墙不认网络，认几何</sub>
+</td>
+<td align="center" width="33%">
+  <a href="blog/delivery/index.html"><img src="blog/assets/card_delivery.svg" width="300" alt="换种编码，补回原本崩掉的那段距离"></a><br>
+  <b><a href="blog/delivery/index.html">篇二 · 怎么绕过去</a></b><br>
+  <sub>换一种编码，把原本崩掉的那段距离稳住</sub>
+</td>
+<td align="center" width="33%">
+  <a href="blog/nearfield/index.html"><img src="blog/assets/card_nearfield.svg" width="300" alt="离得再近，四道极限线"></a><br>
+  <b><a href="blog/nearfield/index.html">篇三 · 还能多近</a></b><br>
+  <sub>离得再近会怎样？四条极限线画在图上</sub>
+</td>
+</tr></table>
+
+<p align="center">
+  <img src="blog/assets/wall_one_fig.svg" width="660" alt="一图看全系列：换编码后的网络稳住常用距离、原网络在墙前坠下、更近处的极限">
+</p>
+<p align="center"><sub><b>一图看全系列</b>（同一波长，横轴是距离）：绿线 = 换编码后的单权重网络（篇二主角）；灰线 = 原网络在墙前坠下（篇一）；左侧虚线 = 更近处的失效与逐张调参的极限（篇三）。图由 <code>make_readme_fig.py</code> 从判决 JSON 程序化生成，三张卡片缩略图由 <code>make_readme_cards.py</code> 生成。</sub></p>
 
 ## 90 秒看完
 
@@ -29,13 +47,11 @@ q = λ·z 的一个可预测窄带上：q_wall ≈ 56250–57420 nm·mm（κ = 1
 | 同一结果换评价标准（如何复现+哪个是真） | 同一组 200 步逐图解：锁死能量读 7.2 dB、允许归一化读 30.9 dB（差 23.7）；逐图优化 z=80→50 平滑 29.7→26.5 无墙——允许曝光归一化才是泛化真值 | `blog/data/verdict_caliber.json` + `backprop_field/data/m1l_caliber_wall.json` |
 | 速度不掉 | 20 步 Adam ≈ 167 ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
 
-> 完整故事线（系列中文博客：篇一《墙篇》+ 篇二《交付篇》+ 篇三《近场篇》，178 个悬停溯源点，每个数字悬停可见数据出处）：
-> **[在线阅读 · GitHub Pages](https://arcohyp.github.io/cgh-wall-law/)**（系列目录页，点开即看）
-> 篇一《墙篇》[blog/wall/](blog/wall/index.html) · 篇二《交付篇》[blog/delivery/](blog/delivery/index.html) · 篇三《近场篇》[blog/nearfield/](blog/nearfield/index.html)
+> 三篇博客共 178 个悬停溯源点，每个数字悬停可见数据出处；仓库内也可直接打开 [篇一](blog/wall/index.html) / [篇二](blog/delivery/index.html) / [篇三](blog/nearfield/index.html)。
 
 ## 结论速查
 
-全部结论的真源：[wall_law/docs/06_key_conclusions.md](wall_law/docs/06_key_conclusions.md)——56 条 C 条目、
+全部结论的真源：[wall_law/docs/06_key_conclusions.md](wall_law/docs/06_key_conclusions.md)——69 条 C 条目、
 7 条故事线归并（墙的定位 / 排除账 / 机制与绕过 / wrapper 兴衰 / bank 与算力交付 / 器件几何三部曲 / 负结果收尾）。
 每条 = 陈述 + 锚点读数（可复算）+ 所以呢。几条最硬的：
 
@@ -58,16 +74,16 @@ python wall_law/analyze/qwall_loo_validation.py
 python wall_law/analyze/bandwidth_robust_verdict.py
 # 3. 11 波长扫描合并
 python wall_law/analyze/lambdascan_merge_verdict.py
-# 4. README/博客数字重注入（家规 4）
-python make_readme_fig.py && python build_readme.py && python blog/build_wall.py && python blog/build_delivery.py && python blog/build_nearfield.py && python blog/build_index.py
+# 4. README/博客数字与图重注入（家规 4）
+python make_readme_fig.py && python make_readme_cards.py && python build_readme.py && python blog/build_wall.py && python blog/build_delivery.py && python blog/build_nearfield.py && python blog/build_index.py
 ```
 
 ## 仓库结构
 
 ```
-blog/            系列中文博客（目录 + 篇一 wall + 篇二 delivery + 篇三 nearfield，GitHub Pages 门面）+ 98 个判决 JSON + 重建脚本
+blog/            系列中文博客（目录 + 篇一 wall + 篇二 delivery + 篇三 nearfield，GitHub Pages 门面）+ assets（6 张程序化 SVG）+ 98 个判决 JSON + 重建脚本
 wall_law/        墙定律线：data（142 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论 + 07 代号表 + 09 结论金字塔 + 10 卡池 + 13 交付）
-backprop_field/  反传场线：code（26 训练评测脚本，含 run_f79/f80/f81 预登记卡 + f82/f83/f84 审计卡）+ data（69 JSON）+ experiments
+backprop_field/  反传场线：code（27 训练评测脚本，含 run_f79/f80/f81 预登记卡 + f82/f83/f84 审计卡）+ data（74 JSON）+ experiments
 ```
 
 ## 预登记纪律
