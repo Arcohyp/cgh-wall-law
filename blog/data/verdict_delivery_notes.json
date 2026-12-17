@@ -1,0 +1,67 @@
+{
+ "card": "篇二 03 节「三条被否掉的近路」精简注入版（gen_delivery_notes.py 从全量判决提取）",
+ "fa_smooth_v1": {
+  "source": "实验服务器 /mnt/sdb/chengxirun/repo_export/cgh-wall-law/blog/data/verdict_fa_smooth.json（docs/98/99，λ=0.01 z 平滑，3 seed）",
+  "seeds": 3,
+  "hits": 1,
+  "hit_seed": 47,
+  "s47": {
+   "recovery_min_db": 29.44,
+   "max_adjacent_drop_db": 0.49,
+   "platform_delta_vs_fa_original_db": 2.16
+  }
+ },
+ "fa_smooth_v2": {
+  "source": "实验服务器 /mnt/sdb/chengxirun/repo_export/cgh-wall-law/blog/data/verdict_fa_smooth_v2.json（docs/100/101，恢复段口径选模，4 seed）",
+  "seeds": 4,
+  "hits": 1,
+  "hit_seed": 53,
+  "note": "v1 1/3 与 v2 1/4 统计不可区分——「选模口径错位是主因」假说未获支持，s47 型解为低概率盆地"
+ },
+ "sgwn_route": {
+  "source": "实验服务器 /mnt/sdb/chengxirun/repo_export/cgh-wall-law/blog/data/verdict_sgwn_route.json（docs/96/97，三波长带内路由验证）",
+  "per_wavelength": {
+   "450": {
+    "g1_stable_delta_db": 2.12,
+    "z_star_sgwn": 111.5,
+    "whole_route_gain_db": 1.19,
+    "platform_segment": [
+     124.5,
+     150.0
+    ],
+    "platform_delta_db": 0.95
+   },
+   "520": {
+    "g1_stable_delta_db": 1.1,
+    "z_star_sgwn": 99.5,
+    "whole_route_gain_db": 0.65,
+    "platform_segment": [
+     107.5,
+     150.0
+    ],
+    "platform_delta_db": 0.33
+   },
+   "638": {
+    "g1_stable_delta_db": 0.5,
+    "z_star_sgwn": 79.5,
+    "whole_route_gain_db": 0.2,
+    "platform_segment": [
+     87.0,
+     150.0
+    ],
+    "platform_delta_db": -0.02
+   }
+  },
+  "note": "SGWN 稳定段更高且更早，但整段路由增益几乎全部落在基线震荡缺口段；平台段基本平手"
+ },
+ "capacity_scan": {
+  "source": "实验服务器 /mnt/sdb/chengxirun/repo_export/cgh-wall-law/blog/data/verdict_capscan.json（docs/94/95，n1 加宽轴）",
+  "params_lo": 2908,
+  "params_hi": 19408,
+  "ratio": 6.7,
+  "deep_mean_lo_db": 19.46,
+  "deep_mean_hi_db": 19.52,
+  "delta_db": 0.06,
+  "note": "同 seed 加宽 6.7 倍深区只动 0.06 dB——撞墙是架构形态问题，不是参数量问题"
+ }
+}

@@ -41,6 +41,14 @@ q_f90_max = _vq['Q1_8bit_loss']['f90']['max']
 q_f90_mean = _vq['Q1_8bit_loss']['f90']['mean']
 q_fa_max = _vq['Q1_8bit_loss']['fa']['max']
 
+# 三条被否掉的近路（docs/95-101，12-13~15）：路由分工的决策注记（精简注入版，
+# gen_delivery_notes.py 从全量判决提取，全量留实验服务器）
+_dn = load('verdict_delivery_notes.json')
+dn_v1 = _dn['fa_smooth_v1']
+dn_v2 = _dn['fa_smooth_v2']
+dn_sg = _dn['sgwn_route']['per_wavelength']
+dn_cap = _dn['capacity_scan']
+
 v90 = load('verdict_f90.json')
 f90_far = load('isoq_f96_f90_far500_finez_450.json')
 sgwn_honest = load('isoq_f97_sgwn_honest_finez_450.json')
@@ -287,6 +295,11 @@ BODY = """
 <tr><td>638 nm</td><td>z≈78</td><td><b>%(rt3_638)s</b></td><td>f90 管 ≤%(rt3_638)s，基线管 &gt;%(rt3_638)s</td></tr>
 </table>
 <p>规律：基线网络的「悬崖后爬升段」宽度随波长缩短（450: 13.5 → 520: 10.5 → 638: 9 mm）——波长越短墙越远、恢复段也越长。f90 在三个波长全程稳定（30+ dB），因此三波长都是「f90 管近到 z*、基线管 z* 以远」。<b>一个可复用的工程近似</b>：三个路由边界与各自墙位几乎严格成比例，<b>z* ≈ 1.12 × 墙位</b>（1.1154 / 1.1198 / 1.1216，三点换算距离差 ≤0.5 mm）——若后续换波长或调参，可先按「墙位 × 1.12」预估路由边界再实测校准。</p>
+<h3>为什么这样分工：三条被否掉的近路</h3>
+<p>「f90 管缺口、基线管远处」不是第一印象的分工，而是三条更省事的近路都被预登记实验否掉之后剩下的答案。</p>
+<p><b>近路一：把基线的恢复段修好。</b>既然基线只是悬崖后有一段震荡，那就用对付梳齿的同一副药（z 平滑正则，λ=0.01）修它——两版预登记、两轮共七个 seed：第一版三 seed 里只有 s47 一个把恢复段修成近单调斜坡（最低 %(fa_v1_min)s dB、相邻落差 ≤%(fa_v1_drop)s dB），平台甚至比原版还高 %(fa_v1_plat)s dB；第二版把选模口径换成恢复段质量再试四 seed，依然只有 %(fa_v2_hits)s 命中（s%(fa_v2_seed)s）。1/3 与 1/4 在统计上不可区分——「选模口径错位是主因」的假说未获支持，s47 型解是一个约四分之一概率的低概率盆地。<b>交付不能依赖运气</b>，恢复段放弃修复。</p>
+<p><b>近路二：用第三方 SGWN 填缺口。</b>它的稳定段在三波长都更高（+%(sg_g1_450)s / +%(sg_g1_520)s / +%(sg_g1_638)s dB）、稳定点更早，初看是现成补丁。但把整段路由拆开看：总均值只提升 +%(sg_gain_450)s / +%(sg_gain_520)s / +%(sg_gain_638)s dB——增益几乎全部落在基线震荡的缺口段（而那段已经分给 f90 了）；在基线真正负责的稳定平台段，两者基本平手（最差 %(sg_plat_638)s dB）。买来的优势正好在我们不需要的地方，不进路由。</p>
+<p><b>近路三：加宽网络买容量。</b>同配方同 seed 把参数从 %(cap_lo)s 加到 %(cap_hi)s（%(cap_ratio)s 倍），深区均值 %(cap_deep_lo)s → %(cap_deep_hi)s dB，差 %(cap_delta)s dB——撞墙不是参数量问题，是架构形态问题，扩容线关闭。三条近路都断，分工因此稳定：<b>缺口段交给确定性的 f90，远处交给质量最高的基线</b>。</p>
 <p><b>真实硬件友好：f90 量化鲁棒。</b>真实 SLM 的相位是离散的（典型 8-bit = 256 级），不是连续值。把 f90 的输出量化到 8-bit 后，质量损失只有 <b>%(q_f90_mean)s dB（最大 %(q_f90_max)s dB）</b>——几乎无损；而基线网络的载波编码量化到 8-bit 损失达 %(q_fa_max)s dB（敏感）。原因是编码形态：f90 的低频编码相位平滑（大尺度条纹），量化友好；载波编码是高频干涉条纹，量化破坏高频细节。<b>这意味着 f90 的低频策略不只绕墙，还在真实 8-bit 硬件上天然鲁棒</b>——深区组件可直接上真实 SLM，带内载波组件需更高位深或量化感知训练。</p>
 <div class="figbox">
 %(fig_delivery_flow)s
@@ -330,6 +343,7 @@ BODY = """
 <tr><td><code>verdict_f90_ms.json</code></td><td>f90 多 seed 复验（4 个 seed 中 3 个复发梳齿，s42 为幸运样本——复现可靠性段的来源）</td></tr>
 <tr><td><code>verdict_a3.json</code></td><td>z 平滑正则修复（A3：λ=0.01 配方 3/3 健康 seed 三波长无齿、质量不退化；机制验证 G3 缺口如实登记）</td></tr>
 <tr><td><code>verdict_timemux.json</code></td><td>时分复用（逐图优化残差为随机散斑，16 帧时间平均 +9–11.5 dB，收益与距离无关）</td></tr>
+<tr><td><code>verdict_delivery_notes.json</code></td><td>路由分工的决策注记（三条被否近路：F-a 恢复段两轮 7 seed 修复、SGWN 三波长路由增益解剖、参数加宽扫描；docs/95–101 精简注入版，全量数据在实验服务器）</td></tr>
 </table>
 </section>
 """
@@ -379,13 +393,31 @@ def main():
         'rt_gain_min': prov('%.2f' % rt_gain_min, 'data/verdict_route.json — C3 min_gain_db', '新边界区间最小增益'),
         'rt3_520': prov('%.1f' % rt3_520, 'data/verdict_route_3lam.json — 520 z_star', '520nm 路由边界'),
         'rt3_638': prov('%.1f' % rt3_638, 'data/verdict_route_3lam.json — 638 z_star', '638nm 路由边界'),
+        'fa_v1_min': prov('%.2f' % dn_v1['s47']['recovery_min_db'], 'data/verdict_delivery_notes.json — fa_smooth_v1.s47.recovery_min_db', 's47 恢复段最低'),
+        'fa_v1_drop': prov('%.2f' % dn_v1['s47']['max_adjacent_drop_db'], 'data/verdict_delivery_notes.json — fa_smooth_v1.s47.max_adjacent_drop_db', 's47 恢复段相邻落差'),
+        'fa_v1_plat': prov('%+.2f' % dn_v1['s47']['platform_delta_vs_fa_original_db'], 'data/verdict_delivery_notes.json — fa_smooth_v1.s47.platform_delta_vs_fa_original_db', 's47 平台超原版'),
+        'fa_v2_hits': prov('%d/%d' % (dn_v2['hits'], dn_v2['seeds']), 'data/verdict_delivery_notes.json — fa_smooth_v2.hits/seeds', 'v2 命中率'),
+        'fa_v2_seed': prov(str(dn_v2['hit_seed']), 'data/verdict_delivery_notes.json — fa_smooth_v2.hit_seed', 'v2 命中 seed'),
+        'sg_g1_450': prov('%.2f' % dn_sg['450']['g1_stable_delta_db'], 'data/verdict_delivery_notes.json — sgwn_route.450.g1_stable_delta_db', 'SGWN 450 稳定段优势'),
+        'sg_g1_520': prov('%.2f' % dn_sg['520']['g1_stable_delta_db'], 'data/verdict_delivery_notes.json — sgwn_route.520.g1_stable_delta_db', 'SGWN 520 稳定段优势'),
+        'sg_g1_638': prov('%.2f' % dn_sg['638']['g1_stable_delta_db'], 'data/verdict_delivery_notes.json — sgwn_route.638.g1_stable_delta_db', 'SGWN 638 稳定段优势'),
+        'sg_gain_450': prov('%.2f' % dn_sg['450']['whole_route_gain_db'], 'data/verdict_delivery_notes.json — sgwn_route.450.whole_route_gain_db', 'SGWN 450 整段路由增益'),
+        'sg_gain_520': prov('%.2f' % dn_sg['520']['whole_route_gain_db'], 'data/verdict_delivery_notes.json — sgwn_route.520.whole_route_gain_db', 'SGWN 520 整段路由增益'),
+        'sg_gain_638': prov('%.2f' % dn_sg['638']['whole_route_gain_db'], 'data/verdict_delivery_notes.json — sgwn_route.638.whole_route_gain_db', 'SGWN 638 整段路由增益'),
+        'sg_plat_638': prov('%+.2f' % dn_sg['638']['platform_delta_db'], 'data/verdict_delivery_notes.json — sgwn_route.638.platform_delta_db', 'SGWN 638 平台段差'),
+        'cap_lo': prov(format(dn_cap['params_lo'], ','), 'data/verdict_delivery_notes.json — capacity_scan.params_lo', '加宽前参数量'),
+        'cap_hi': prov(format(dn_cap['params_hi'], ','), 'data/verdict_delivery_notes.json — capacity_scan.params_hi', '加宽后参数量'),
+        'cap_ratio': prov('%.1f' % dn_cap['ratio'], 'data/verdict_delivery_notes.json — capacity_scan.ratio', '加宽倍数'),
+        'cap_deep_lo': prov('%.2f' % dn_cap['deep_mean_lo_db'], 'data/verdict_delivery_notes.json — capacity_scan.deep_mean_lo_db', '加宽前深区均值'),
+        'cap_deep_hi': prov('%.2f' % dn_cap['deep_mean_hi_db'], 'data/verdict_delivery_notes.json — capacity_scan.deep_mean_hi_db', '加宽后深区均值'),
+        'cap_delta': prov('%+.2f' % dn_cap['delta_db'], 'data/verdict_delivery_notes.json — capacity_scan.delta_db', '加宽增益'),
         'fig_fullband': fig_fullband(), 'fig_speed': fig_speed(),
         'fig_delivery_flow': fig_delivery_flow(),
     }
     body = body % kv
-    n_json = 11
+    n_json = 12
     meta = ('%s · 作者 Arcohyp · <b>交付说明</b> · 全部数字可从 %d 个判决 JSON 复算（悬停可见出处）'
-            % ('2026-12-12', n_json))
+            % ('2026-12-17', n_json))
     out = os.path.join(HERE, 'delivery')
     os.makedirs(out, exist_ok=True)
     render_page(
