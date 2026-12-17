@@ -159,6 +159,8 @@ README = f"""# cgh-wall-law
 
 三篇中文博客讲完：墙在哪、怎么绕过去、离得再近会怎样。更反直觉的是，不管有没有把距离和波长告诉网络（条件化），四家做法不同的开源网络都在同一个位置倒下。每个数字都能点开看到数据出处，clone 下来就能复算。
 
+> **English abstract.** Feed-forward neural networks for computer-generated holography (CGH) collapse at a predictable boundary: the reconstruction-quality "wall" sits at q\\* = L·p (aperture × pixel pitch), where the carrier frequency the target demands crosses the Nyquist limit of the SLM sampling grid. Conditioned on distance/wavelength or not, four independent open-source implementations spanning eight years of architectures hit the same spot — the wall is geometry, not training. This repository archives the complete preregistered evidence chain (the wall's position law and carrier-ceiling mechanism, a delivery recipe that routes around it with low-frequency encoding, and the near-field limits) as three Chinese blog posts with per-number data provenance and one-command reproduction. Archived snapshot: [Zenodo DOI 10.5281/zenodo.25312809](https://doi.org/10.5281/zenodo.25312809).
+
 <p align="center">
   <a href="https://arcohyp.github.io/cgh-wall-law/"><img src="blog/assets/badge_read_online.svg" width="268" alt="在线阅读三篇博客 · GitHub Pages"></a>
   <a href="https://doi.org/10.5281/zenodo.25312809"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25312809.svg" alt="DOI: 10.5281/zenodo.25312809"></a>
