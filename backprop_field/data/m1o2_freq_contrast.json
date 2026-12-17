@@ -1,0 +1,272 @@
+{
+  "card": "T1a low-freq near-field gradient = intensity-contrast generation",
+  "prereg": "docs/26_lowfreq_grad_prereg.md",
+  "grid": {
+    "n": 2160,
+    "m": 3840,
+    "pitch_mm": 0.0036
+  },
+  "wl_nm": 450.0,
+  "K": 200,
+  "lr": 0.05,
+  "img_ids": [
+    801,
+    803
+  ],
+  "usable_db": 25.0,
+  "fmax_frac": [
+    0.2,
+    0.4,
+    0.6
+  ],
+  "zs": [
+    15.0,
+    25.0,
+    40.0,
+    60.0,
+    80.0,
+    110.0,
+    150.0,
+    200.0,
+    250.0
+  ],
+  "note": "phase parameterized by masked low-freq Fourier coeffs; fmax_frac=null = unconstrained control",
+  "by_fmax": {
+    "0.20": {
+      "rows": [
+        {
+          "z": 15.0,
+          "em": 13.75,
+          "contrast": 0.26,
+          "hi_frac": 0.0154
+        },
+        {
+          "z": 25.0,
+          "em": 14.08,
+          "contrast": 0.2855,
+          "hi_frac": 0.0168
+        },
+        {
+          "z": 40.0,
+          "em": 14.46,
+          "contrast": 0.3127,
+          "hi_frac": 0.0207
+        },
+        {
+          "z": 60.0,
+          "em": 14.72,
+          "contrast": 0.351,
+          "hi_frac": 0.0341
+        },
+        {
+          "z": 80.0,
+          "em": 15.27,
+          "contrast": 0.365,
+          "hi_frac": 0.0314
+        },
+        {
+          "z": 110.0,
+          "em": 15.87,
+          "contrast": 0.3882,
+          "hi_frac": 0.0382
+        },
+        {
+          "z": 150.0,
+          "em": 16.85,
+          "contrast": 0.406,
+          "hi_frac": 0.048
+        },
+        {
+          "z": 200.0,
+          "em": 18.13,
+          "contrast": 0.4213,
+          "hi_frac": 0.0616
+        },
+        {
+          "z": 250.0,
+          "em": 19.48,
+          "contrast": 0.4333,
+          "hi_frac": 0.0685
+        }
+      ],
+      "z_min": null
+    },
+    "0.40": {
+      "rows": [
+        {
+          "z": 15.0,
+          "em": 13.88,
+          "contrast": 0.2881,
+          "hi_frac": 0.0764
+        },
+        {
+          "z": 25.0,
+          "em": 14.41,
+          "contrast": 0.3238,
+          "hi_frac": 0.0979
+        },
+        {
+          "z": 40.0,
+          "em": 15.13,
+          "contrast": 0.3592,
+          "hi_frac": 0.1215
+        },
+        {
+          "z": 60.0,
+          "em": 15.92,
+          "contrast": 0.387,
+          "hi_frac": 0.1382
+        },
+        {
+          "z": 80.0,
+          "em": 16.87,
+          "contrast": 0.4039,
+          "hi_frac": 0.1468
+        },
+        {
+          "z": 110.0,
+          "em": 18.21,
+          "contrast": 0.4198,
+          "hi_frac": 0.1608
+        },
+        {
+          "z": 150.0,
+          "em": 20.45,
+          "contrast": 0.4381,
+          "hi_frac": 0.1824
+        },
+        {
+          "z": 200.0,
+          "em": 24.06,
+          "contrast": 0.4542,
+          "hi_frac": 0.2261
+        },
+        {
+          "z": 250.0,
+          "em": 26.74,
+          "contrast": 0.4617,
+          "hi_frac": 0.1961
+        }
+      ],
+      "z_min": 250.0
+    },
+    "0.60": {
+      "rows": [
+        {
+          "z": 15.0,
+          "em": 14.29,
+          "contrast": 0.3092,
+          "hi_frac": 0.1655
+        },
+        {
+          "z": 25.0,
+          "em": 15.08,
+          "contrast": 0.3464,
+          "hi_frac": 0.1993
+        },
+        {
+          "z": 40.0,
+          "em": 16.18,
+          "contrast": 0.3794,
+          "hi_frac": 0.2324
+        },
+        {
+          "z": 60.0,
+          "em": 17.29,
+          "contrast": 0.4018,
+          "hi_frac": 0.2458
+        },
+        {
+          "z": 80.0,
+          "em": 18.73,
+          "contrast": 0.4169,
+          "hi_frac": 0.2541
+        },
+        {
+          "z": 110.0,
+          "em": 21.13,
+          "contrast": 0.4371,
+          "hi_frac": 0.2639
+        },
+        {
+          "z": 150.0,
+          "em": 24.44,
+          "contrast": 0.4531,
+          "hi_frac": 0.2723
+        },
+        {
+          "z": 200.0,
+          "em": 27.63,
+          "contrast": 0.4624,
+          "hi_frac": 0.2762
+        },
+        {
+          "z": 250.0,
+          "em": 29.05,
+          "contrast": 0.4651,
+          "hi_frac": 0.2353
+        }
+      ],
+      "z_min": 200.0
+    },
+    "unconstrained": {
+      "rows": [
+        {
+          "z": 15.0,
+          "em": 18.47,
+          "contrast": 0.3714,
+          "hi_frac": 0.4844
+        },
+        {
+          "z": 25.0,
+          "em": 21.57,
+          "contrast": 0.4025,
+          "hi_frac": 0.503
+        },
+        {
+          "z": 40.0,
+          "em": 25.24,
+          "contrast": 0.4261,
+          "hi_frac": 0.4868
+        },
+        {
+          "z": 60.0,
+          "em": 27.91,
+          "contrast": 0.4392,
+          "hi_frac": 0.4491
+        },
+        {
+          "z": 80.0,
+          "em": 29.68,
+          "contrast": 0.4545,
+          "hi_frac": 0.4177
+        },
+        {
+          "z": 110.0,
+          "em": 28.95,
+          "contrast": 0.4627,
+          "hi_frac": 0.3662
+        },
+        {
+          "z": 150.0,
+          "em": 28.39,
+          "contrast": 0.4639,
+          "hi_frac": 0.3216
+        },
+        {
+          "z": 200.0,
+          "em": 28.43,
+          "contrast": 0.4642,
+          "hi_frac": 0.2837
+        },
+        {
+          "z": 250.0,
+          "em": 28.39,
+          "contrast": 0.4642,
+          "hi_frac": 0.242
+        }
+      ],
+      "z_min": 40.0
+    }
+  }
+}

@@ -1,0 +1,486 @@
+{
+ "card": "docs/92 three-wavelength complete routing table",
+ "thresholds": {
+  "C1_default_db": 30.0,
+  "C1_run_points": 10,
+  "C1_floor_db": 25.5,
+  "C2_min_db": 25.0,
+  "C2_rel_to_fa": 0.8,
+  "grid_step_mm": 0.5
+ },
+ "per_wavelength": [
+  {
+   "wl_nm": 450,
+   "wall": 111.0,
+   "grid": [
+    112.0,
+    150.0,
+    0.5
+   ],
+   "c0": {
+    "archive_file": "isoq_fa_finez_450.json",
+    "archive_onset_z": 113.0,
+    "ours_onset_z": 111.5,
+    "rows": [
+     {
+      "z": 108.0,
+      "ours": 12.08,
+      "archive": null,
+      "diff": null
+     },
+     {
+      "z": 108.5,
+      "ours": 11.98,
+      "archive": null,
+      "diff": null
+     },
+     {
+      "z": 109.0,
+      "ours": 12.36,
+      "archive": null,
+      "diff": null
+     },
+     {
+      "z": 109.5,
+      "ours": 11.83,
+      "archive": null,
+      "diff": null
+     },
+     {
+      "z": 110.0,
+      "ours": 11.88,
+      "archive": null,
+      "diff": null
+     },
+     {
+      "z": 110.5,
+      "ours": 20.44,
+      "archive": null,
+      "diff": null
+     },
+     {
+      "z": 111.0,
+      "ours": 23.15,
+      "archive": 23.154211651371682,
+      "diff": 0.0
+     },
+     {
+      "z": 111.5,
+      "ours": 25.78,
+      "archive": null,
+      "diff": null
+     },
+     {
+      "z": 112.0,
+      "ours": 22.59,
+      "archive": 22.594344899086746,
+      "diff": -0.0
+     },
+     {
+      "z": 112.5,
+      "ours": 25.52,
+      "archive": null,
+      "diff": null
+     },
+     {
+      "z": 113.0,
+      "ours": 27.21,
+      "archive": 27.208307213062234,
+      "diff": -0.0
+     }
+    ],
+    "max_abs_diff_db": 0.0,
+    "tol_db": 1.0,
+    "pass": true
+   },
+   "C1": {
+    "threshold_db": 30.0,
+    "threshold_restated": false,
+    "z_star": 124.5,
+    "best_run_points": 52,
+    "best_run_min_db": 30.98,
+    "all_runs_at_30db": [
+     {
+      "from": 117.5,
+      "to": 117.5,
+      "n": 1,
+      "min_db": 30.22
+     },
+     {
+      "from": 120.0,
+      "to": 120.0,
+      "n": 1,
+      "min_db": 30.6
+     },
+     {
+      "from": 121.5,
+      "to": 122.0,
+      "n": 2,
+      "min_db": 30.14
+     },
+     {
+      "from": 124.5,
+      "to": 150.0,
+      "n": 52,
+      "min_db": 30.98
+     }
+    ],
+    "pass": true
+   },
+   "C2": {
+    "range": [
+     70.0,
+     124.5
+    ],
+    "n_points": 110,
+    "f90_min_db": 25.85,
+    "f90_mean_db": 30.0,
+    "worst_rel_point": {
+     "z": 124.5,
+     "rel": 0.943,
+     "f90": 30.92,
+     "fa": 32.79
+    },
+    "first_fa_above_f90_from_z_star": 124.5,
+    "pass": true
+   },
+   "C3": {
+    "segment": [
+     111.0,
+     124.5
+    ],
+    "n_points": 26,
+    "old_fa_mean_db": 28.16,
+    "old_fa_min_db": 22.59,
+    "new_f90_mean_db": 30.87,
+    "new_f90_min_db": 30.63,
+    "mean_gain_db": 2.7,
+    "min_gain_db": 8.03
+   }
+  },
+  {
+   "wl_nm": 520,
+   "wall": 96.0,
+   "grid": [
+    95.0,
+    150.0,
+    0.5
+   ],
+   "c0": {
+    "wl_nm": 520,
+    "archive_file": "isoq_fa_finez_520.json",
+    "archive_onset_z": 97.0,
+    "ours_onset_z": 97.0,
+    "rows": [
+     {
+      "z": 94.0,
+      "ours": 12.61,
+      "archive": 12.605960570277743,
+      "diff": -0.0
+     },
+     {
+      "z": 94.5,
+      "ours": 12.53,
+      "archive": null,
+      "diff": null
+     },
+     {
+      "z": 95.0,
+      "ours": 12.17,
+      "archive": 12.171194962402268,
+      "diff": -0.0
+     },
+     {
+      "z": 95.5,
+      "ours": 22.13,
+      "archive": null,
+      "diff": null
+     },
+     {
+      "z": 96.0,
+      "ours": 24.56,
+      "archive": 24.561529174772378,
+      "diff": -0.0
+     },
+     {
+      "z": 96.5,
+      "ours": 22.24,
+      "archive": null,
+      "diff": null
+     },
+     {
+      "z": 97.0,
+      "ours": 26.56,
+      "archive": 26.560715351984438,
+      "diff": 0.0
+     },
+     {
+      "z": 97.5,
+      "ours": 26.8,
+      "archive": null,
+      "diff": null
+     },
+     {
+      "z": 98.0,
+      "ours": 25.27,
+      "archive": 25.266778050489616,
+      "diff": -0.0
+     },
+     {
+      "z": 98.5,
+      "ours": 28.42,
+      "archive": null,
+      "diff": null
+     },
+     {
+      "z": 99.0,
+      "ours": 28.5,
+      "archive": 28.501128931090882,
+      "diff": -0.0
+     }
+    ],
+    "max_abs_diff_db": 0.0,
+    "tol_db": 1.0,
+    "pass": true
+   },
+   "C1": {
+    "threshold_db": 30.0,
+    "threshold_restated": false,
+    "z_star": 107.5,
+    "best_run_points": 86,
+    "best_run_min_db": 31.65,
+    "all_runs_at_30db": [
+     {
+      "from": 104.0,
+      "to": 104.0,
+      "n": 1,
+      "min_db": 30.74
+     },
+     {
+      "from": 106.5,
+      "to": 106.5,
+      "n": 1,
+      "min_db": 30.14
+     },
+     {
+      "from": 107.5,
+      "to": 150.0,
+      "n": 86,
+      "min_db": 31.65
+     }
+    ],
+    "pass": true
+   },
+   "C2": {
+    "range": [
+     70.0,
+     107.5
+    ],
+    "n_points": 76,
+    "f90_min_db": 29.51,
+    "f90_mean_db": 30.52,
+    "worst_rel_point": {
+     "z": 107.5,
+     "rel": 0.961,
+     "f90": 31.01,
+     "fa": 32.26
+    },
+    "first_fa_above_f90_from_z_star": 107.5,
+    "pass": true
+   },
+   "C3": {
+    "segment": [
+     96.0,
+     107.5
+    ],
+    "n_points": 23,
+    "old_fa_mean_db": 27.96,
+    "old_fa_min_db": 22.24,
+    "new_f90_mean_db": 30.92,
+    "new_f90_min_db": 30.58,
+    "mean_gain_db": 2.96,
+    "min_gain_db": 8.33
+   }
+  },
+  {
+   "wl_nm": 638,
+   "wall": 78.0,
+   "grid": [
+    77.0,
+    150.0,
+    0.5
+   ],
+   "c0": {
+    "wl_nm": 638,
+    "archive_file": "isoq_fa_finez_638.json",
+    "archive_onset_z": 78.0,
+    "ours_onset_z": 78.0,
+    "rows": [
+     {
+      "z": 76.0,
+      "ours": 12.21,
+      "archive": 12.205323203030863,
+      "diff": -0.0
+     },
+     {
+      "z": 76.5,
+      "ours": 11.79,
+      "archive": null,
+      "diff": null
+     },
+     {
+      "z": 77.0,
+      "ours": 11.94,
+      "archive": 11.941344670286563,
+      "diff": 0.0
+     },
+     {
+      "z": 77.5,
+      "ours": 11.92,
+      "archive": null,
+      "diff": null
+     },
+     {
+      "z": 78.0,
+      "ours": 25.17,
+      "archive": 25.17390531507739,
+      "diff": 0.0
+     },
+     {
+      "z": 78.5,
+      "ours": 25.5,
+      "archive": null,
+      "diff": null
+     },
+     {
+      "z": 79.0,
+      "ours": 26.1,
+      "archive": 26.095162989159675,
+      "diff": 0.0
+     },
+     {
+      "z": 79.5,
+      "ours": 27.52,
+      "archive": null,
+      "diff": null
+     },
+     {
+      "z": 80.0,
+      "ours": 26.45,
+      "archive": 26.451231654971817,
+      "diff": -0.0
+     },
+     {
+      "z": 80.5,
+      "ours": 26.17,
+      "archive": null,
+      "diff": null
+     },
+     {
+      "z": 81.0,
+      "ours": 26.53,
+      "archive": 26.5275142343162,
+      "diff": -0.0
+     }
+    ],
+    "max_abs_diff_db": 0.0,
+    "tol_db": 1.0,
+    "pass": true
+   },
+   "C1": {
+    "threshold_db": 30.0,
+    "threshold_restated": false,
+    "z_star": 87.0,
+    "best_run_points": 127,
+    "best_run_min_db": 30.48,
+    "all_runs_at_30db": [
+     {
+      "from": 83.5,
+      "to": 84.5,
+      "n": 3,
+      "min_db": 30.31
+     },
+     {
+      "from": 87.0,
+      "to": 150.0,
+      "n": 127,
+      "min_db": 30.48
+     }
+    ],
+    "pass": true
+   },
+   "C2": {
+    "range": [
+     70.0,
+     87.0
+    ],
+    "n_points": 35,
+    "f90_min_db": 30.16,
+    "f90_mean_db": 30.72,
+    "worst_rel_point": {
+     "z": 84.5,
+     "rel": 1.005,
+     "f90": 30.97,
+     "fa": 30.81
+    },
+    "first_fa_above_f90_from_z_star": 88.0,
+    "pass": true
+   },
+   "C3": {
+    "segment": [
+     78.0,
+     87.0
+    ],
+    "n_points": 18,
+    "old_fa_mean_db": 27.96,
+    "old_fa_min_db": 25.5,
+    "new_f90_mean_db": 30.92,
+    "new_f90_min_db": 30.69,
+    "mean_gain_db": 2.96,
+    "min_gain_db": 5.19
+   }
+  }
+ ],
+ "routing_table": [
+  {
+   "wl_nm": 450,
+   "wall_z": 111.0,
+   "z_star": 124.5,
+   "routing": "f90 z<=124.5, F-a z>124.5",
+   "C1_pass": true,
+   "C1_threshold_db": 30.0,
+   "C1_restated": false,
+   "C2_pass": true,
+   "f90_min_in_range_db": 25.85,
+   "mean_gain_db": 2.7,
+   "min_gain_db": 8.03
+  },
+  {
+   "wl_nm": 520,
+   "wall_z": 96.0,
+   "z_star": 107.5,
+   "routing": "f90 z<=107.5, F-a z>107.5",
+   "C1_pass": true,
+   "C1_threshold_db": 30.0,
+   "C1_restated": false,
+   "C2_pass": true,
+   "f90_min_in_range_db": 29.51,
+   "mean_gain_db": 2.96,
+   "min_gain_db": 8.33
+  },
+  {
+   "wl_nm": 638,
+   "wall_z": 78.0,
+   "z_star": 87.0,
+   "routing": "f90 z<=87, F-a z>87",
+   "C1_pass": true,
+   "C1_threshold_db": 30.0,
+   "C1_restated": false,
+   "C2_pass": true,
+   "f90_min_in_range_db": 30.16,
+   "mean_gain_db": 2.96,
+   "min_gain_db": 5.19
+  }
+ ],
+ "judgment": "ROUTE_TABLE_COMPLETE: all three wavelengths have a stable F-a recovery point and f90 takes over cleanly up to it -- RGB routing is determined per-wavelength by stability, not by the wall position."
+}
