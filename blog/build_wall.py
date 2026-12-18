@@ -248,6 +248,16 @@ adam_rows = {r['z']: r['em_mean'] for r in d110a['rows']}
 f167 = next(r for r in d110g['rows'] if r['f_in_cyc_mm'] == 167.0)['f_written_cyc_mm']
 z_star_4k = d110g['q_star_m_p2'] / 0.00045        # q* = m·p² (mm²) / λ450 (mm)
 z_star_8k = z_star_4k / 2                        # p 减半、同孔径 ⇒ q* 减半
+
+# 换几何 II（docs/113/114，12-18）：像素减半重训，网络跟墙走
+GEO = load('verdict_geo_follow.json')
+geo_a_onset = GEO['arm_a']['onset_per_seed_mm'][0]   # 两 seed 同为 55.3
+geo_step42 = GEO['arm_a']['cliff_step_db_per_seed']['s42']
+geo_step123 = GEO['arm_a']['cliff_step_db_per_seed']['s123']
+geo_p99 = sum(GEO['arm_a']['p99_inband'] + GEO['arm_b']['p99_inband']) / 4
+geo_b_spread = GEO['arm_b']['onset_spread_mm']
+fa450 = load('isoq_fa_finez_450.json')
+fa450_curve = sorted((m['z'], m['psnr_em_mean']) for m in fa450['members'])
 ceiling = {n: diag109['models'][n]['f_emit_p99_mean']
            for n in ('sgwn', 'ccnncgh', 'wgcnet', 'holonet')}
 
@@ -510,6 +520,19 @@ def fig_crosslineage():
                       hline=(25.0, C_MUT, '25 dB 可用线'),
                       vlines=[(110.6, C_WALL, '5 4')])
     return svg + legend([(c, lab, '') for _, c, lab in colors])
+
+def fig_geo_follow():
+    """图 9：换几何重训——像素减半，墙准时减半（A 臂两 seed + 基线崖对照）。"""
+    series = [dict(pts=[(z, e) for z, e in fa450_curve if z <= 160], color='#9ca3af')]
+    for seed, col in (('s42', C_WALL), ('s123', C_OK)):
+        series.append(dict(pts=GEO['curves_a'][seed], color=col))
+    svg = _line_chart(680, 250, 44, 34, (30, 160), (8, 36), series,
+                      [40, 55.3, 80, 110.6, 140, 160], [10, 15, 20, 25, 30],
+                      '传播距离 z (mm)，λ = 450 nm', 'em PSNR (dB)',
+                      hline=(25.0, C_MUT, '25 dB 可用线'),
+                      vlines=[(110.6, '#9ca3af', '5 4'), (55.3, C_OK, '5 4')])
+    return svg + legend([('#9ca3af', '基线网络（原几何）', ''), (C_WALL, '像素减半 · 种子一', ''),
+                         (C_OK, '像素减半 · 种子二', '')])
 
 def fig_caliber():
     w, h = 460, 140
@@ -905,7 +928,7 @@ BODY = """
 <div class="cap"><b>图 4 · 载波频谱四方对比（z=100 mm，λ=450 nm，近场）。</b>横轴空间频率（奈奎斯特单位），纵轴输出复数场的能量占比。两个撞墙网络（红/灰）把九成八以上的能量压在贴近网格极限的高频载波上；两个近场存活者（青/蓝）以低频为主。</div>
 </div>
 <p>决定性的一票来自低通控制：把输入图像的高频逐级切掉（最狠一档只留 1/8 奈奎斯特），四个档位下墙的位置<b>逐位不动</b>——载波需求纯由几何决定，与图像内容无关。所以第四版结论：<b>墙 = 几何决定的载波频率需求撞上像素网格的奈奎斯特极限；撞不撞墙的分水岭不是容量大小，是网络会不会随距离切换编码策略</b>。这一版同时解释了前面五种打法为什么都治不动——预算、框架、输入编码都碰不到「策略由训练分布决定」这一层。那么「强迫网络学会低频」行不行？随后的干预实验给出了干脆的答案：用损失惩罚压载波，剂量越狠、近场越差（深区跌到 %(f87c_deep_lo)s–%(f87c_deep_hi)s dB，比不干预还低）——<b>惩罚只禁止旧策略，从不教新策略</b>。低频编码确实能救近场（深区专训网络和逐图 Adam 都证明了），但它只能由数据或逐图优化提供。这是系列篇二《交付篇》设计交付方案的出发点：低频策略只能由专门组件提供——这不是工程妥协，是机制必然。</p>
-<p><b>一个必要的限定：这堵墙不是物理禁止，是前馈网络学到的表示上限。</b>把相位图逐图迭代优化（不再是一次前向），在 z=70 mm、所需载频 0.79 cyc/px（超奈奎斯特 58%%）处仍拿到 %(adam70)s dB，与墙外 z=120 mm 的 %(adam120)s dB 几乎持平；而真去「直接写」167 cyc/mm 的条纹，4K 像素实际只写出 %(f167)s cyc/mm——被采样定理折叠。所以奈奎斯特限制的是「直接写条纹」，不限制「用折叠／多级衍射编码出一张图」。墙的位置也不是训练或调参能挪的：q* = D·p（孔径 × 像素间距），本平台解析墙位 z* = %(zstar4k)s mm；把像素间距减半而孔径不变，q* 减半、z* 推到 %(zstar8k)s mm——<b>移墙要换器件，不是换网络</b>。这两条把「墙」钉死在几何与表示的交点上：几何给位置，网络给上限。</p>
+<p><b>一个必要的限定：这堵墙不是物理禁止，是前馈网络学到的表示上限。</b>把相位图逐图迭代优化（不再是一次前向），在 z=70 mm、所需载频 0.79 cyc/px（超奈奎斯特 58%%）处仍拿到 %(adam70)s dB，与墙外 z=120 mm 的 %(adam120)s dB 几乎持平；而真去「直接写」167 cyc/mm 的条纹，4K 像素实际只写出 %(f167)s cyc/mm——被采样定理折叠。所以奈奎斯特限制的是「直接写条纹」，不限制「用折叠／多级衍射编码出一张图」。墙的位置也不是训练或调参能挪的：q* = D·p（孔径 × 像素间距），本平台解析墙位 z* = %(zstar4k)s mm；把像素间距减半而孔径不变，q* 减半、z* 推到 %(zstar8k)s mm——<b>移墙要换器件，不是换网络</b>。这两条把「墙」钉死在几何与表示的交点上：几何给位置，网络给上限。<b>而这个预言已被实测兑现</b>：真把像素减半重训后，两个独立随机种子的悬崖都恰好落在预言的 %(geo_a_onset)s mm——零离散、崖口单步跃升 +%(geo_step42)s / +%(geo_step123)s dB，输出载频预算也重新贴到新网格的奈奎斯特下沿（图 9，见 06 节）。</p>
 </section>
 
 <section id="s5">
@@ -949,7 +972,15 @@ BODY = """
 <p><b>机制上也是同一堵墙。</b>把四家输出相位做频谱分析，量它们「实际写出的最高条纹密度」（p99 载频，单位 cyc/px）：%(ceil_str)s —— 四家全部贴在奈奎斯特极限 0.5 的下方，彼此相差不到 0.03。也就是说，复活峰并没有给 HoloNet 更高的条纹预算，它和另外三家受同一个天花板约束。这补上了第 04 节身份辩论缺的那块定量证据：<b>墙的位置 q* = m·p² 是几何的，网络把载频一路推到 0.5 附近才是训练的</b>——两者恰好在 q* 相交，于是所有前馈网络一起停在这里。</p>
 <p><b>看起来是例外的 HoloNet，其实也撞。</b>它的墙内侧最高 %(hn_peak)s dB、中位数却只有 %(hn_med)s dB，带内也只有 %(hn_alive)s/%(hn_pts)s 个点活着；峰之间的 z=90、100、105、112–114、117 全死。判据若只看「墙内侧有没有 ≥25 dB 的点」，它会显示「没撞」——那是判据口径的产物，不是物理事实。固定相位控制实验把机制钉死：把 HoloNet 在 z=115 的输出相位冻结、拿到 z=80 重建，只有 %(hn_frozen80)s dB；让网络自己在 z=80 跑却有 %(hn_live80)s dB。<b>那些峰来自网络对特定 z 的内部响应谐振，不是固定全息图在传播中自成像</b>；冻结相位后峰全消失，曲线变成干净的阶跃。这一条同时解释了之前悬着的深区梳齿与 SGWN 刀口——它们都是「打印机的个性」，不是「纸」的物理。</p>
 <p><b>Holo-encoder 不算反例：</b>它整条曲线全死（最高 %(hn_enc_peak)s dB、带内 0/%(hn_enc_pts)s 个点活），审计里标的是「未跑起来」，不是「不撞墙」——如实排除，免得多出一个假例外。</p>
-<div class="callout"><b>这一节的结论：</b>所有可审计的开源前馈 CGH 网络，单权重直读都无法在 q* 内侧连续解出任意 z 的相位；跨脉络、跨条件化、跨年代的四家载频天花板同贴奈奎斯特，HoloNet 的离散复活是网络响应谐振而非穿墙。<b>墙不认网络，认几何。</b>真正能穿过去的只有逐图优化（第 04 节）或换器件几何——都不是开源网络本身的能力。</div>
+<div class="callout"><b>这一节的结论：</b>所有可审计的开源前馈 CGH 网络，单权重直读都无法在 q* 内侧连续解出任意 z 的相位；跨脉络、跨条件化、跨年代的四家载频天花板同贴奈奎斯特，HoloNet 的离散复活是网络响应谐振而非穿墙。<b>墙不认网络，认几何。</b>真正能穿过去的只有逐图优化（第 04 节）或换器件几何——都不是开源网络本身的能力；而「换几何」也已从推论变成实测（见下）。</div>
+
+<h3>最后一个问号：几何说了算数吗</h3>
+<p>到此为止，「移墙要换器件」还只是几何恒等式的推论——网络买不买账，没人知道。于是我们真换了一组几何：像素间距减半、孔径不变（q* 随之从 49,766 减半到 24,883，预言墙位 55.3 mm），同一配方、换两个随机种子重训。结果干净得像尺子量出来的：<b>两个种子的悬崖都恰好落在 %(geo_a_onset)s mm，零离散</b>（图 9）——像素减半，墙准时减半；载频预算也重新贴到新网格的奈奎斯特下沿（p99≈%(geo_p99)s），说明「贴满网格」是跨几何的训练普适行为。几何给位置，网络认位置。</p>
+<div class="figbox">
+%(fig_geo_follow)s
+<div class="cap"><b>图 9 · 换了像素，墙准时挪位。</b>灰线：基线网络在原几何下的悬崖（墙位 110.6 mm，灰虚线）；红/绿线：像素减半后两个独立种子重训的扫描曲线，悬崖齐刷刷落在预言的 55.3 mm（绿虚线）。曲线逐点绘制，无插值。</div>
+</div>
+<p>诚实边界同样来自实验：反方向（孔径加倍、墙应移到 221 mm）的悬崖没有准时出现，而是软化成了与种子相关的缓坡（两 seed 撞墙点相差 %(geo_b_spread)s mm，判「未决」）。也就是说——<b>墙的位置由几何定标，悬崖的硬度由学习定形</b>；「墙位可设计」目前在像素变细方向是实测，反方向还要更细的卡。更细的像素（p/4）与实拍尚未测。</p>
 
 <h3>药方喂不进他们的框架</h3>
 <p>顺着这个结果往下问：既然大家都撞墙，我们给自己网络找到的深区思路（把训练分布收窄到深区——系列篇二的深区专训网络），能不能直接喂给 SGWN、把它救出墙？我们把这套微调原样移植进 SGWN 的训练框架——它的随机数据、它的结构传播、它的物理损失、它的优化器，唯一改动是训练 z 窗从 5 mm 挪到 80–120 mm 深窗，微调 20 个 epoch。</p>
@@ -978,6 +1009,7 @@ BODY = """
 <li><b>κ 是不是真的系列常数。</b>目前 55 个实测参考点的留一验证是仿真内的证据；换一个平台上实拍标定 κ，如果读数落在系列容差带之外，墙位预测就只是本平台的经验律。</li>
 <li><b>墙外覆盖。</b>部署方案把深区挽回了可用线，但全是带内/墙内侧的账；墙更远处（本工作带外）没有交付读数。</li>
 <li><b>深区专训网络的梳齿。</b>0.5 mm 细扫证实深区窄域网的失效是一列 4.5 mm 间距的单点齿（450 nm），齿内低频占比暴涨 3 倍；1 mm 网格下曾被读成「9 mm 周期沟」（二倍频混叠）。齿的机制锁定在条件器投影层或下游（嵌入拍频已被探针排除），目前由精修层兜底；如果后续实拍里齿变宽、变密，部署方案的成本假设就要重算。</li>
+<li><b>换几何只验证了「像素变细」方向。</b>像素减半时墙准时移近（图 9）；孔径加倍的反方向悬崖软化为缓坡且 seed 相关（判「未决」），p/4 与真实器件（填充因子/串扰/非线性）均未测——硬件设计规范的外推目前只覆盖已验证的那一侧。</li>
 </ul>
 </section>
 
@@ -996,6 +1028,7 @@ BODY = """
 <tr><td>深区混合交付三层读数</td><td class="num">%(deep_f81)s / %(adam_range)s</td><td><code>verdict_f81.json</code><br><code>isoq_f81deepband_finez_450.json</code></td><td>z=90/100/110 @450，深区专训网络 + 200 步 Adam 逐图优化</td></tr>
 <tr><td>深区锯齿判真（跨口径审计）</td><td class="num">%(f83_zs)s mm · %(f83_min_drop).1f–%(f83_max_drop).1f dB</td><td><code>verdict_f83.json</code><br><code>sgwn_em_finez_450.json</code><br><code>f81_native_finez_450.json</code></td><td>4 沟等间隔 9 mm，双向换尺 41+41 点</td></tr>
 <tr><td>药方跨框架复验（第五向闭合）</td><td class="num">onset %(f84_onset)s 不动 · 遗忘 %(f84_drop)s dB</td><td><code>verdict_f84.json</code><br><code>sgwn_finetuned_eval_ft_epoch20.json</code><br><code>sgwn_finetune_train_log.json</code></td><td>SGWN 框架内深区窗微调 20ep，z 窗 80–120</td></tr>
+<tr><td>换几何·网络跟墙走（图 9）</td><td class="num">onset %(geo_a_onset)s mm ×2 seed 零离散 · p99≈%(geo_p99)s</td><td><code>verdict_geo_follow.json</code></td><td>p/2 网格重训 2 seed，10 图 em 口径（docs/113/114）</td></tr>
 <tr><td>单点网络覆盖半径（z=95 单点训练，±5mm 网格）</td><td class="num">%(spec_center)s / %(spec_off)s / %(spec_edge)s</td><td><code>f81_pt95_crossval.json</code></td><td>dz=0 / ±4 / ±5，60 图口径</td></tr>
 <tr><td>带内代价分解对照</td><td class="num">%(fresh)s / %(clip)s</td><td><code>isoq_fa_fresh_lib.json</code><br><code>isoq_fa_clip_lib.json</code></td><td>同 BAND 口径</td></tr>
 <tr><td>深区生态位五点</td><td class="num">5.0/12.5/19.3/29.1/31.3</td><td><code>p0i_eval_direct.json</code><br><code>isoq_fa_qext_lib.json</code></td><td>z≈95–110，450 nm</td></tr>
@@ -1028,6 +1061,13 @@ BODY = """
     f167=prov('%.1f' % f167, 'data/diag110_grating_s1.json', 'f_in=167 → f_written (cyc/mm)'),
     zstar4k=prov('%.1f' % z_star_4k, 'data/diag110_grating_s1.json — q_star_m_p2 / λ450', 'mm'),
     zstar8k=prov('%.1f' % z_star_8k, 'q* 减半（p 减半、孔径不变）', 'mm'),
+    # 换几何 II 实测（docs/113/114，12-18）
+    fig_geo_follow=fig_geo_follow(),
+    geo_a_onset=prov('%.1f' % geo_a_onset, 'data/verdict_geo_follow.json — arm_a.onset_per_seed_mm', 'A 臂 onset（两 seed 同值）'),
+    geo_step42=prov('%.1f' % geo_step42, 'data/verdict_geo_follow.json — arm_a.cliff_step_db_per_seed.s42', '崖口单步跃升（种子一）'),
+    geo_step123=prov('%.1f' % geo_step123, 'data/verdict_geo_follow.json — arm_a.cliff_step_db_per_seed.s123', '崖口单步跃升（种子二）'),
+    geo_p99=prov('%.3f' % geo_p99, 'data/verdict_geo_follow.json — arm_a/arm_b.p99_inband', '换几何后载频预算 p99'),
+    geo_b_spread=prov('%.1f' % geo_b_spread, 'data/verdict_geo_follow.json — arm_b.onset_spread_mm', 'B 臂 onset 离散'),
     ceil_str='SGWN %s / CCNN-CGH %s / WGCNet %s / HoloNet %s' % tuple(
         prov('%.4f' % ceiling[k], 'data/diag109_summary.json', 'models.%s.f_emit_p99_mean' % k)
         for k in ('sgwn', 'ccnncgh', 'wgcnet', 'holonet')),
