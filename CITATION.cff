@@ -4,14 +4,14 @@ title: "cgh-wall-law: The quality wall of feed-forward neural CGH is a predictab
 authors:
   - name: "Arcohyp"
 type: software
-version: 0.2.0
-date-released: "2026-12-17"
+version: 0.3.1
+date-released: "2026-12-19"
 url: "https://arcohyp.github.io/cgh-wall-law/"
 repository-code: "https://github.com/Arcohyp/cgh-wall-law"
 license: "MIT"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.25312809"
+    value: "10.5281/zenodo.25312808"
 keywords:
   - computer-generated holography
   - CGH
