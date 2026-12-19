@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as follows."
+title: "cgh-wall-law: The quality wall of feed-forward neural CGH is a predictable law (q* = L·p)"
+authors:
+  - name: "Arcohyp"
+type: software
+version: 0.2.0
+date-released: "2026-12-17"
+url: "https://arcohyp.github.io/cgh-wall-law/"
+repository-code: "https://github.com/Arcohyp/cgh-wall-law"
+license: "MIT"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25312809"
+keywords:
+  - computer-generated holography
+  - CGH
+  - neural holography
+  - Fourier optics
+  - angular spectrum method
+  - phase-only SLM
+notes: "Code under MIT; blog posts and figures under CC BY 4.0."
