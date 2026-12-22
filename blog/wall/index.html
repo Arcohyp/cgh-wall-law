@@ -85,7 +85,7 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-si
   <div class="kicker">系列博客 · 篇一 · 计算全息的定量解剖</div>
   <h1>全息网络的近处失效：一堵几何决定的墙</h1>
   <p class="sub">图案拿近就糊——糊在哪、为什么、这堵墙是什么。本篇给出它的位置公式与机制定论（系列共三篇：篇二讲如何绕开它交付，篇三讲墙之内的近场还能推多近）</p>
-  <p class="meta">2026 年 12 月 10 日 · 作者 Arcohyp · <b>69 张实验卡</b> · 全部数字可从 100 个 JSON 复算（悬停可见出处）</p>
+  <p class="meta">2026 年 12 月 10 日 · 作者 Arcohyp · <b>69 张实验卡</b> · 全部数字可从 101 个 JSON 复算（悬停可见出处）</p>
 </header>
 <div class="callout"><b>先看这个（三十秒版）。</b>我们训练的网络给一块纯相位芯片算相位图，画质随传播距离一步坠崖。这面「墙」的<b>位置可以用一行公式算出来</b>——只取决于芯片的网格与像素尺寸；SGWN（对方团队发布的模型）的权重放进同一把尺子下，<b>撞在同一个位置</b>。位置不动。本篇给出墙的位置公式与机制定论；如何绕开它做深区交付（2 个权重 + 20 步微调的部署方案），见<a href="../delivery/index.html">系列篇二</a>；墙之内（更近处）的四道极限与谱预算模型，见<a href="../nearfield/index.html">系列篇三</a>。全部读数为仿真口径，实拍验证尚未完成。</div>
 
@@ -281,7 +281,7 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-si
 <ul>
 <li><b>更细的几何</b>：p/8（第三个倍频程）与其它 L 倍数未测；</li>
 <li><b>编码族空间</b>：f90 的低频编码墙（q≈30k）与逐图优化地板（q≈2.8k–5.3k）之间，理论上还躺着一个数量级的编码空间——那是「墙之后」的新问题，不在本文范围；</li>
-<li><b>反传场输入编码</b>：还剩一个开放对照（随机对照场）在并行推进，结论未出；</li>
+<li><b>随机场训练范式的复刻对照（R3）已判负</b>：照抄 SGWN 式 dataset-free 随机场自监督、从零训练我们的架构，带内只有 <span class="prov" data-tip="data/verdict_r3.json — in_band_pooled_r3 — R3 带内合并">11.2</span>（冻结对照 <span class="prov" data-tip="data/verdict_r3.json — anchors.ctrl_pooled — R3 冻结对照带内">29.9</span>）——它的训练数据优势不可移植，我们的配方组合是必要的；输入反传场的归因对照（物理内容 vs 统计性质）在 docs/118 开放中；</li>
 <li><b>真实器件与实拍</b>：见总边界。</li>
 </ul>
 
@@ -311,6 +311,7 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-si
 <tr><td>药方跨框架复验（第五向闭合）</td><td class="num">onset <span class="prov" data-tip="data/verdict_f84.json — A_em_onset_z（基线 111）">111</span> 不动 · 遗忘 <span class="prov" data-tip="data/verdict_f84.json — C_drop_db 带内跌幅">0.38</span> dB</td><td><code>verdict_f84.json</code><br><code>sgwn_finetuned_eval_ft_epoch20.json</code><br><code>sgwn_finetune_train_log.json</code></td><td>SGWN 框架内深区窗微调 20ep，z 窗 80–120</td></tr>
 <tr><td>换几何·像素方向三点闭合（图 9）</td><td class="num">onset <span class="prov" data-tip="data/verdict_geo_follow.json — arm_a.onset_per_seed_mm — A 臂 onset（两 seed 同值）">55.3</span> / <span class="prov" data-tip="data/verdict_geo_follow.json — arm_p4.onset_per_seed_mm — p/4 onset（两 seed 同值）">27.1</span> mm 各 ×2 seed 零离散 · 过渡 ≤<span class="prov" data-tip="data/verdict_geo_follow.json — arm_p4.transition_mm_per_seed — p/4 过渡带宽度">0.5</span> mm</td><td><code>verdict_geo_follow.json</code></td><td>p/2、p/4 网格重训各 2 seed，10 图 em 口径（docs/113–115）</td></tr>
 <tr><td>孔径加倍判死（B_STUCK_OR_DRIFT）</td><td class="num">onset 均值 <span class="prov" data-tip="data/verdict_geo_follow.json — b_settle.onset_mean_mm — B 判死 onset 均值">179.6</span> · 离散 <span class="prov" data-tip="data/verdict_geo_follow.json — b_settle.onset_spread_mm — B 判死 onset 离散">92.7</span> · 单步最大 <span class="prov" data-tip="data/verdict_geo_follow.json — b_settle.max_step_db_overall — B 判死崖口单步最大">3.08</span> dB</td><td><code>verdict_geo_follow.json</code>（b_settle 段）</td><td>L×2 网格 4 seed（docs/116/117）</td></tr>
+<tr><td>随机场训练范式复刻对照（R3，已判负）</td><td class="num">带内 <span class="prov" data-tip="data/verdict_r3.json — in_band_pooled_r3 — R3 带内合并">11.2</span> vs 对照 <span class="prov" data-tip="data/verdict_r3.json — anchors.ctrl_pooled — R3 冻结对照带内">29.9</span></td><td><code>verdict_r3.json</code></td><td>从零训练，SGWN 配方逐字（11-29）</td></tr>
 <tr><td>单点网络覆盖半径（z=95 单点训练，±5mm 网格）</td><td class="num"><span class="prov" data-tip="backprop_field/data/f81_pt95_crossval.json — dz=0（z=95 本点）">30.4</span> / <span class="prov" data-tip="backprop_field/data/f81_pt95_crossval.json — dz=±4">15.0/14.9</span> / <span class="prov" data-tip="backprop_field/data/f81_pt95_crossval.json — dz=±5">16.5/13.8</span></td><td><code>f81_pt95_crossval.json</code></td><td>dz=0 / ±4 / ±5，60 图口径</td></tr>
 <tr><td>带内代价分解对照</td><td class="num"><span class="prov" data-tip="data/isoq_fa_fresh_lib.json">31.07</span> / <span class="prov" data-tip="data/isoq_fa_clip_lib.json">33.78</span></td><td><code>isoq_fa_fresh_lib.json</code><br><code>isoq_fa_clip_lib.json</code></td><td>同 BAND 口径</td></tr>
 <tr><td>深区生态位五点</td><td class="num">5.0/12.5/19.3/29.1/31.3</td><td><code>p0i_eval_direct.json</code><br><code>isoq_fa_qext_lib.json</code></td><td>z≈95–110，450 nm</td></tr>
@@ -328,7 +329,7 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-si
 <ul>
 <li><a href="https://github.com/NeoLiu02/CGH-SFO-solver" target="_blank" rel="noopener">CGH-SFO-solver</a> —— 参数化 CGH 的谱系源头（SFO 官方实现，2025）</li><li><a href="https://github.com/YananZhang1030/SGWN-Encoder" target="_blank" rel="noopener">SGWN-Encoder</a> —— 06 节主对照：官方权重，诚实口径下撞同一面墙</li><li><a href="https://github.com/flyingwolfz/CCNN-CGH" target="_blank" rel="noopener">CCNN-CGH</a> —— 复值 CNN 官方实现，跨脉络审计对象</li><li><a href="https://github.com/THUHoloLab/WGCNet" target="_blank" rel="noopener">WGCNet</a> —— 小波全局上下文 U-Net，跨脉络审计对象</li><li><a href="https://github.com/THUHoloLab/HoloNet" target="_blank" rel="noopener">HoloNet</a> —— 早期 U-Net 全息，离散谐振窗口的来源</li><li><a href="https://github.com/THUHoloLab/Holo-encoder" target="_blank" rel="noopener">Holo-encoder</a> —— 同期 encoder 实现（本轮未跑起来，如实标注）</li><li><a href="https://github.com/zhou-wb/3D-HoloNet" target="_blank" rel="noopener">3D-HoloNet</a> —— 同任务开源俱乐部，供后续复现对照</li>
 </ul>
-<p class="meta">© 2026 Arcohyp · 生成于 build_wall.py · data JSON 100 个</p>
+<p class="meta">© 2026 Arcohyp · 生成于 build_wall.py · data JSON 101 个</p>
 </footer>
 </div>
 

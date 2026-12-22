@@ -268,6 +268,10 @@ geo_bs_spread = GEO['b_settle']['onset_spread_mm']
 geo_bs_dev = GEO['b_settle']['abs_dev_mm']
 geo_bs_maxstep = GEO['b_settle']['max_step_db_overall']
 geo_bs_soft_pts = max(GEO['b_settle']['soft_pts_per_seed'].values())
+# R3 随机场训练范式复刻对照（11-29，已判 FAIL）
+R3 = load('verdict_r3.json')
+r3_inband = R3['in_band_pooled_r3']
+r3_ctrl = R3['anchors']['ctrl_pooled']
 fa450 = load('isoq_fa_finez_450.json')
 fa450_curve = sorted((m['z'], m['psnr_em_mean']) for m in fa450['members'])
 ceiling = {n: diag109['models'][n]['f_emit_p99_mean']
@@ -1032,7 +1036,7 @@ BODY = """
 <ul>
 <li><b>更细的几何</b>：p/8（第三个倍频程）与其它 L 倍数未测；</li>
 <li><b>编码族空间</b>：f90 的低频编码墙（q≈30k）与逐图优化地板（q≈2.8k–5.3k）之间，理论上还躺着一个数量级的编码空间——那是「墙之后」的新问题，不在本文范围；</li>
-<li><b>反传场输入编码</b>：还剩一个开放对照（随机对照场）在并行推进，结论未出；</li>
+<li><b>随机场训练范式的复刻对照（R3）已判负</b>：照抄 SGWN 式 dataset-free 随机场自监督、从零训练我们的架构，带内只有 %(r3_inband)s（冻结对照 %(r3_ctrl)s）——它的训练数据优势不可移植，我们的配方组合是必要的；输入反传场的归因对照（物理内容 vs 统计性质）在 docs/118 开放中；</li>
 <li><b>真实器件与实拍</b>：见总边界。</li>
 </ul>
 
@@ -1062,6 +1066,7 @@ BODY = """
 <tr><td>药方跨框架复验（第五向闭合）</td><td class="num">onset %(f84_onset)s 不动 · 遗忘 %(f84_drop)s dB</td><td><code>verdict_f84.json</code><br><code>sgwn_finetuned_eval_ft_epoch20.json</code><br><code>sgwn_finetune_train_log.json</code></td><td>SGWN 框架内深区窗微调 20ep，z 窗 80–120</td></tr>
 <tr><td>换几何·像素方向三点闭合（图 9）</td><td class="num">onset %(geo_a_onset)s / %(geo_p4_onset)s mm 各 ×2 seed 零离散 · 过渡 ≤%(geo_p4_trans)s mm</td><td><code>verdict_geo_follow.json</code></td><td>p/2、p/4 网格重训各 2 seed，10 图 em 口径（docs/113–115）</td></tr>
 <tr><td>孔径加倍判死（B_STUCK_OR_DRIFT）</td><td class="num">onset 均值 %(geo_bs_mean)s · 离散 %(geo_bs_spread)s · 单步最大 %(geo_bs_maxstep)s dB</td><td><code>verdict_geo_follow.json</code>（b_settle 段）</td><td>L×2 网格 4 seed（docs/116/117）</td></tr>
+<tr><td>随机场训练范式复刻对照（R3，已判负）</td><td class="num">带内 %(r3_inband)s vs 对照 %(r3_ctrl)s</td><td><code>verdict_r3.json</code></td><td>从零训练，SGWN 配方逐字（11-29）</td></tr>
 <tr><td>单点网络覆盖半径（z=95 单点训练，±5mm 网格）</td><td class="num">%(spec_center)s / %(spec_off)s / %(spec_edge)s</td><td><code>f81_pt95_crossval.json</code></td><td>dz=0 / ±4 / ±5，60 图口径</td></tr>
 <tr><td>带内代价分解对照</td><td class="num">%(fresh)s / %(clip)s</td><td><code>isoq_fa_fresh_lib.json</code><br><code>isoq_fa_clip_lib.json</code></td><td>同 BAND 口径</td></tr>
 <tr><td>深区生态位五点</td><td class="num">5.0/12.5/19.3/29.1/31.3</td><td><code>p0i_eval_direct.json</code><br><code>isoq_fa_qext_lib.json</code></td><td>z≈95–110，450 nm</td></tr>
@@ -1111,6 +1116,9 @@ BODY = """
     geo_bs_spread=prov('%.1f' % geo_bs_spread, 'data/verdict_geo_follow.json — b_settle.onset_spread_mm', 'B 判死 onset 离散'),
     geo_bs_maxstep=prov('%.2f' % geo_bs_maxstep, 'data/verdict_geo_follow.json — b_settle.max_step_db_overall', 'B 判死崖口单步最大'),
     geo_bs_soft_pts=prov('%d' % geo_bs_soft_pts, 'data/verdict_geo_follow.json — b_settle.soft_pts_per_seed', '墙下软化连续点数（最大）'),
+    # R3 随机场范式复刻对照（11-29）
+    r3_inband=prov('%.1f' % r3_inband, 'data/verdict_r3.json — in_band_pooled_r3', 'R3 带内合并'),
+    r3_ctrl=prov('%.1f' % r3_ctrl, 'data/verdict_r3.json — anchors.ctrl_pooled', 'R3 冻结对照带内'),
     ceil_str='SGWN %s / CCNN-CGH %s / WGCNet %s / HoloNet %s' % tuple(
         prov('%.4f' % ceiling[k], 'data/diag109_summary.json', 'models.%s.f_emit_p99_mean' % k)
         for k in ('sgwn', 'ccnncgh', 'wgcnet', 'holonet')),
