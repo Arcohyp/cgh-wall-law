@@ -50,7 +50,7 @@
 | 同一结果换评价标准（如何复现+哪个是真） | 同一组 200 步逐图解：锁死能量读 7.2 dB、允许归一化读 30.9 dB（差 23.7）；逐图优化 z=80→50 平滑 29.7→26.5 无墙——允许曝光归一化才是泛化真值 | `blog/data/verdict_caliber.json` + `backprop_field/data/m1l_caliber_wall.json` |
 | 速度不掉 | 20 步 Adam ≈ 167 ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
 
-> 三篇博客共 222 个悬停溯源点，每个数字悬停可见数据出处；仓库内也可直接打开 [篇一](blog/wall/index.html) / [篇二](blog/delivery/index.html) / [篇三](blog/nearfield/index.html)。
+> 三篇博客共 218 个悬停溯源点，每个数字悬停可见数据出处；仓库内也可直接打开 [篇一](blog/wall/index.html) / [篇二](blog/delivery/index.html) / [篇三](blog/nearfield/index.html)。
 
 ## 结论速查
 
@@ -84,7 +84,7 @@ python make_readme_fig.py && python make_readme_cards.py && python build_readme.
 ## 仓库结构
 
 ```
-blog/            系列中文博客（目录 + 篇一 wall + 篇二 delivery + 篇三 nearfield，GitHub Pages 门面）+ assets（6 张程序化 SVG）+ 101 个判决 JSON + 重建脚本
+blog/            系列中文博客（目录 + 篇一 wall + 篇二 delivery + 篇三 nearfield，GitHub Pages 门面）+ assets（6 张程序化 SVG）+ 100 个判决 JSON + 重建脚本
 wall_law/        墙定律线：data（142 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论 + 07 代号表 + 09 结论金字塔 + 10 卡池 + 13 交付）
 backprop_field/  反传场线：code（27 训练评测脚本，含 run_f79/f80/f81 预登记卡 + f82/f83/f84 审计卡）+ data（75 JSON）+ experiments
 ```
@@ -103,7 +103,7 @@ commit 按实验号组织——**git history = 公开实验日志**。判决 JSO
 
 这个仓库没有论文——但归档快照有 DOI，**引用它和引用数据集/软件一样正式**（Zenodo 与 DataCite 注册，引用管理工具都能识别）。觉得有用，这样引：
 
-**文本引用**：Arcohyp. (2026). *cgh-wall-law: The quality wall of feed-forward neural CGH is a predictable law (q\* = L·p)* (v0.3.1). Zenodo. https://doi.org/10.5281/zenodo.25312808（concept DOI，恒指最新版）
+**文本引用**：Arcohyp. (2026). *cgh-wall-law: The quality wall of feed-forward neural CGH is a predictable law (q\* = L·p)* (v0.3.2). Zenodo. https://doi.org/10.5281/zenodo.25312808（concept DOI，恒指最新版）
 
 **BibTeX**（仓库根目录的 [CITATION.cff](CITATION.cff) 会让 GitHub 侧栏直接出现 "Cite this repository" 按钮）：
 
@@ -113,7 +113,7 @@ commit 按实验号组织——**git history = 公开实验日志**。判决 JSO
   title     = {cgh-wall-law: The quality wall of feed-forward neural CGH is a predictable law (q* = L·p)},
   year      = {2026},
   publisher = {Zenodo},
-  version   = {v0.3.1},
+  version   = {v0.3.2},
   doi       = {10.5281/zenodo.25312808},
   url       = {https://doi.org/10.5281/zenodo.25312808}
 }

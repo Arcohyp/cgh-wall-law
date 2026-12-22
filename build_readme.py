@@ -258,7 +258,7 @@ commit 按实验号组织——**git history = 公开实验日志**。判决 JSO
 
 这个仓库没有论文——但归档快照有 DOI，**引用它和引用数据集/软件一样正式**（Zenodo 与 DataCite 注册，引用管理工具都能识别）。觉得有用，这样引：
 
-**文本引用**：Arcohyp. (2026). *cgh-wall-law: The quality wall of feed-forward neural CGH is a predictable law (q\\* = L·p)* (v0.3.1). Zenodo. https://doi.org/10.5281/zenodo.25312808（concept DOI，恒指最新版）
+**文本引用**：Arcohyp. (2026). *cgh-wall-law: The quality wall of feed-forward neural CGH is a predictable law (q\\* = L·p)* (v0.3.2). Zenodo. https://doi.org/10.5281/zenodo.25312808（concept DOI，恒指最新版）
 
 **BibTeX**（仓库根目录的 [CITATION.cff](CITATION.cff) 会让 GitHub 侧栏直接出现 "Cite this repository" 按钮）：
 
@@ -268,7 +268,7 @@ commit 按实验号组织——**git history = 公开实验日志**。判决 JSO
   title     = {{cgh-wall-law: The quality wall of feed-forward neural CGH is a predictable law (q* = L·p)}},
   year      = {{2026}},
   publisher = {{Zenodo}},
-  version   = {{v0.3.1}},
+  version   = {{v0.3.2}},
   doi       = {{10.5281/zenodo.25312808}},
   url       = {{https://doi.org/10.5281/zenodo.25312808}}
 }}

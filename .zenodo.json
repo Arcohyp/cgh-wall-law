@@ -1,7 +1,7 @@
 {
   "title": "cgh-wall-law: The quality wall of feed-forward neural CGH is a predictable law (q* = L·p)",
   "upload_type": "software",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Feed-forward neural networks for computer-generated holography (CGH) collapse at a predictable propagation boundary: the wall sits at q* = L·p (aperture times pixel pitch), where the carrier frequency required by the target crosses the Nyquist limit of the SLM sampling grid. This repository archives the complete, preregistered evidence chain (100+ experiments with per-number data provenance), a three-part Chinese technical blog (the wall / the delivery recipe / the near-field limits), a cross-lineage audit showing four independent open-source implementations hit the same wall, and the geometry scaling law for moving it. Code MIT; blog and docs CC BY 4.0. Blog: https://arcohyp.github.io/cgh-wall-law/",
   "creators": [
     {
@@ -20,5 +20,5 @@
     "phase-only SLM",
     "deep learning"
   ],
-  "notes": "v0.3.1 republishes the latest content so the concept DOI (10.5281/zenodo.25312808) resolves to the newest version after v0.1.0 was archived out of order. Code under MIT; blog text and figures under CC BY 4.0."
+  "notes": "v0.3.2 archives the geometry-closure finale: Fig.9 three-geometry cliffs (110.6/55.3/27.1 mm, p/4 zero-spread), aperture-direction verdict B_STUCK_OR_DRIFT (tune pixels, not aperture), and the rewritten applicability-boundary section. Code under MIT; blog text and figures under CC BY 4.0."
 }
