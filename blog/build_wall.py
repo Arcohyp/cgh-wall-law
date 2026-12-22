@@ -249,13 +249,25 @@ f167 = next(r for r in d110g['rows'] if r['f_in_cyc_mm'] == 167.0)['f_written_cy
 z_star_4k = d110g['q_star_m_p2'] / 0.00045        # q* = m·p² (mm²) / λ450 (mm)
 z_star_8k = z_star_4k / 2                        # p 减半、同孔径 ⇒ q* 减半
 
-# 换几何 II（docs/113/114，12-18）：像素减半重训，网络跟墙走
+# 换几何 II/III（docs/113-117）：像素减半重训，网络跟墙走；孔径加倍判死
 GEO = load('verdict_geo_follow.json')
 geo_a_onset = GEO['arm_a']['onset_per_seed_mm'][0]   # 两 seed 同为 55.3
 geo_step42 = GEO['arm_a']['cliff_step_db_per_seed']['s42']
 geo_step123 = GEO['arm_a']['cliff_step_db_per_seed']['s123']
-geo_p99 = sum(GEO['arm_a']['p99_inband'] + GEO['arm_b']['p99_inband']) / 4
+geo_p99 = sum(GEO['arm_a']['p99_inband'] + GEO['arm_b']['p99_inband'] + GEO['arm_p4']['p99_inband']) / 6
 geo_b_spread = GEO['arm_b']['onset_spread_mm']
+# docs/115 p/4（12-22）
+geo_p4_onset = GEO['arm_p4']['onset_per_seed_mm'][0]   # 两 seed 同为 27.1
+geo_p4_pred = GEO['arm_p4']['pred_z_wall_mm']
+geo_p4_step42 = GEO['arm_p4']['cliff_step_db_per_seed']['s42']
+geo_p4_step123 = GEO['arm_p4']['cliff_step_db_per_seed']['s123']
+geo_p4_trans = max(GEO['arm_p4']['transition_mm_per_seed'])
+# docs/116 B 判死（12-22）
+geo_bs_mean = GEO['b_settle']['onset_mean_mm']
+geo_bs_spread = GEO['b_settle']['onset_spread_mm']
+geo_bs_dev = GEO['b_settle']['abs_dev_mm']
+geo_bs_maxstep = GEO['b_settle']['max_step_db_overall']
+geo_bs_soft_pts = max(GEO['b_settle']['soft_pts_per_seed'].values())
 fa450 = load('isoq_fa_finez_450.json')
 fa450_curve = sorted((m['z'], m['psnr_em_mean']) for m in fa450['members'])
 ceiling = {n: diag109['models'][n]['f_emit_p99_mean']
@@ -522,17 +534,20 @@ def fig_crosslineage():
     return svg + legend([(c, lab, '') for _, c, lab in colors])
 
 def fig_geo_follow():
-    """图 9：换几何重训——像素减半，墙准时减半（A 臂两 seed + 基线崖对照）。"""
+    """图 9：换几何重训——像素每减半，墙准时减半（基线 + A 臂 + p/4，三几何点）。"""
     series = [dict(pts=[(z, e) for z, e in fa450_curve if z <= 160], color='#9ca3af')]
     for seed, col in (('s42', C_WALL), ('s123', C_OK)):
         series.append(dict(pts=GEO['curves_a'][seed], color=col))
-    svg = _line_chart(680, 250, 44, 34, (30, 160), (8, 36), series,
-                      [40, 55.3, 80, 110.6, 140, 160], [10, 15, 20, 25, 30],
+    for seed, col in (('s42', '#2563eb'), ('s123', '#7c3aed')):
+        series.append(dict(pts=GEO['curves_p4'][seed], color=col))
+    svg = _line_chart(680, 250, 44, 34, (20, 160), (8, 36), series,
+                      [27.6, 55.3, 80, 110.6, 140, 160], [10, 15, 20, 25, 30],
                       '传播距离 z (mm)，λ = 450 nm', 'em PSNR (dB)',
                       hline=(25.0, C_MUT, '25 dB 可用线'),
-                      vlines=[(110.6, '#9ca3af', '5 4'), (55.3, C_OK, '5 4')])
-    return svg + legend([('#9ca3af', '基线网络（原几何）', ''), (C_WALL, '像素减半 · 种子一', ''),
-                         (C_OK, '像素减半 · 种子二', '')])
+                      vlines=[(110.6, '#9ca3af', '5 4'), (55.3, C_OK, '5 4'), (27.6, '#2563eb', '5 4')])
+    return svg + legend([('#9ca3af', '基线网络（原几何）', ''), (C_WALL, 'p/2 · 种子一', ''),
+                         (C_OK, 'p/2 · 种子二', ''), ('#2563eb', 'p/4 · 种子一', ''),
+                         ('#7c3aed', 'p/4 · 种子二', '')])
 
 def fig_caliber():
     w, h = 460, 140
@@ -986,13 +1001,13 @@ BODY = """
 
 <section id="s7">
 <h2><span class="no">07</span>换几何：几何说了算数吗</h2>
-<div class="takeaway"><b>一句话</b>：真把像素减半重训，两个独立随机种子的悬崖都恰好落在几何预言的位置，零离散——墙的位置由几何定标；反方向（孔径加倍）悬崖软化成缓坡——悬崖的硬度由学习定形。</div>
-<p>06 节证明了墙不认网络；04 节留下的预言「移墙要换器件」，到此还只是几何恒等式的推论——网络买不买账，没人知道。于是我们真换了一组几何：像素间距减半、孔径不变（q* 随之从 49,766 减半到 24,883，预言墙位 55.3 mm），同一配方、换两个随机种子重训。结果干净得像尺子量出来的：<b>两个种子的悬崖都恰好落在 %(geo_a_onset)s mm，零离散</b>（图 9）——像素减半，墙准时减半；载频预算也重新贴到新网格的奈奎斯特下沿（p99≈%(geo_p99)s），说明「贴满网格」是跨几何的训练普适行为。几何给位置，网络认位置。</p>
+<div class="takeaway"><b>一句话</b>：真把像素减半、再减半（p/4）重训，悬崖两个倍频程都恰好落在几何预言的位置（55.3、27.1 mm，零离散）——缩放律三点闭合；但把孔径加倍推墙，四个种子散落、没有一家出现悬崖——位置由几何定标（像素方向），存在与硬度由学习定形。</div>
+<p>06 节证明了墙不认网络；04 节留下的预言「移墙要换器件」，到此还只是几何恒等式的推论——网络买不买账，没人知道。于是我们真换了一组几何：像素间距减半、孔径不变（q* 随之从 49,766 减半到 24,883，预言墙位 55.3 mm），同一配方、换两个随机种子重训。结果干净得像尺子量出来的：<b>两个种子的悬崖都恰好落在 %(geo_a_onset)s mm，零离散</b>（图 9）——像素减半，墙准时减半。再把像素减到四分之一（0.9 µm，预言墙位 %(geo_p4_pred)s mm），悬崖第三次准时出现：两个种子都落在 %(geo_p4_onset)s mm、过渡带只有 %(geo_p4_trans)s mm、崖口单步 +%(geo_p4_step42)s / +%(geo_p4_step123)s dB——110.6 → 55.3 → 27.1，<b>三个几何点零离散，像素方向的缩放律闭合</b>。载频预算也每一次都重新贴到新网格的奈奎斯特下沿（p99≈%(geo_p99)s），说明「贴满网格」是跨几何的训练普适行为。几何给位置，网络认位置。</p>
 <div class="figbox">
 %(fig_geo_follow)s
-<div class="cap"><b>图 9 · 换了像素，墙准时挪位。</b>灰线：基线网络在原几何下的悬崖（墙位 110.6 mm，灰虚线）；红/绿线：像素减半后两个独立种子重训的扫描曲线，悬崖齐刷刷落在预言的 55.3 mm（绿虚线）。曲线逐点绘制，无插值。</div>
+<div class="cap"><b>图 9 · 换了像素，墙准时挪位。</b>灰线：基线网络在原几何下的悬崖（墙位 110.6 mm，灰虚线）；红/绿线：像素减半后两个独立种子重训，悬崖齐刷刷落在预言的 55.3 mm（绿虚线）；蓝/紫线：像素再减半（0.9 µm）两个种子，悬崖再次齐刷刷落在预言的 27.6 mm（蓝虚线）。曲线逐点绘制，无插值。</div>
 </div>
-<p>诚实边界同样来自实验：反方向（孔径加倍、墙应移到 221 mm）的悬崖没有准时出现，而是软化成了与种子相关的缓坡（两 seed 撞墙点相差 %(geo_b_spread)s mm，判「未决」）。也就是说——<b>墙的位置由几何定标，悬崖的硬度由学习定形</b>；「墙位可设计」目前在像素变细方向是实测，反方向还要更细的卡。更细的像素（p/4）与实拍尚未测。</p>
+<p>反方向的答案这次也有了，而且更干脆：孔径加倍、预言墙移到 221 mm，四个随机种子却没有一个在那里撞墙——onset 均值 %(geo_bs_mean)s mm、离散 %(geo_bs_spread)s mm（预登记阈值 11.1 mm），一家全程没够到 25 dB，没有任何一家出现悬崖（崖口单步最大只有 %(geo_bs_maxstep)s dB，比真悬崖低一个量级，判 B_STUCK_OR_DRIFT）。几何给得出尺度，给不出「必然在此处塌陷」。有意思的是，个别种子在预言墙内侧借折叠编码偷生（最多 %(geo_bs_soft_pts)s 个连续点 ≥25 dB）——大孔径买来的就是这样一条不可靠的软化带，而不是一面被移走的墙。<b>「墙位可设计」因此有了精确的形状：调像素，别调孔径</b>；墙的位置由几何定标（像素方向，三点实测闭合），墙的存在与硬度由网络学到的编码决定。更细的像素（p/8）与实拍尚未测。</p>
 
 </section>
 
@@ -1013,7 +1028,7 @@ BODY = """
 <li><b>κ 是不是真的系列常数。</b>目前 55 个实测参考点的留一验证是仿真内的证据；换一个平台上实拍标定 κ，如果读数落在系列容差带之外，墙位预测就只是本平台的经验律。</li>
 <li><b>墙外覆盖。</b>部署方案把深区挽回了可用线，但全是带内/墙内侧的账；墙更远处（本工作带外）没有交付读数。</li>
 <li><b>深区专训网络的梳齿。</b>0.5 mm 细扫证实深区窄域网的失效是一列 4.5 mm 间距的单点齿（450 nm），齿内低频占比暴涨 3 倍；1 mm 网格下曾被读成「9 mm 周期沟」（二倍频混叠）。齿的机制锁定在条件器投影层或下游（嵌入拍频已被探针排除），目前由精修层兜底；如果后续实拍里齿变宽、变密，部署方案的成本假设就要重算。</li>
-<li><b>换几何只验证了「像素变细」方向。</b>像素减半时墙准时移近（图 9）；孔径加倍的反方向悬崖软化为缓坡且 seed 相关（判「未决」），p/4 与真实器件（填充因子/串扰/非线性）均未测——硬件设计规范的外推目前只覆盖已验证的那一侧。</li>
+<li><b>换几何在像素方向已三点闭合，孔径方向推不动墙。</b>像素减半/再减半时墙准时移近（110.6 / 55.3 / %(geo_p4_onset)s，图 9）；孔径加倍方向四 seed onset 均值 %(geo_bs_mean)s mm、无悬崖——「墙位可设计」只在调像素意义上成立；p/8、其它 L 倍数与真实器件（填充因子/串扰/非线性）均未测——硬件设计规范的外推目前只覆盖已验证的那一侧、那一档。</li>
 </ul>
 </section>
 
@@ -1032,7 +1047,8 @@ BODY = """
 <tr><td>深区混合交付三层读数</td><td class="num">%(deep_f81)s / %(adam_range)s</td><td><code>verdict_f81.json</code><br><code>isoq_f81deepband_finez_450.json</code></td><td>z=90/100/110 @450，深区专训网络 + 200 步 Adam 逐图优化</td></tr>
 <tr><td>深区锯齿判真（跨口径审计）</td><td class="num">%(f83_zs)s mm · %(f83_min_drop).1f–%(f83_max_drop).1f dB</td><td><code>verdict_f83.json</code><br><code>sgwn_em_finez_450.json</code><br><code>f81_native_finez_450.json</code></td><td>4 沟等间隔 9 mm，双向换尺 41+41 点</td></tr>
 <tr><td>药方跨框架复验（第五向闭合）</td><td class="num">onset %(f84_onset)s 不动 · 遗忘 %(f84_drop)s dB</td><td><code>verdict_f84.json</code><br><code>sgwn_finetuned_eval_ft_epoch20.json</code><br><code>sgwn_finetune_train_log.json</code></td><td>SGWN 框架内深区窗微调 20ep，z 窗 80–120</td></tr>
-<tr><td>换几何·网络跟墙走（图 9）</td><td class="num">onset %(geo_a_onset)s mm ×2 seed 零离散 · p99≈%(geo_p99)s</td><td><code>verdict_geo_follow.json</code></td><td>p/2 网格重训 2 seed，10 图 em 口径（docs/113/114）</td></tr>
+<tr><td>换几何·像素方向三点闭合（图 9）</td><td class="num">onset %(geo_a_onset)s / %(geo_p4_onset)s mm 各 ×2 seed 零离散 · 过渡 ≤%(geo_p4_trans)s mm</td><td><code>verdict_geo_follow.json</code></td><td>p/2、p/4 网格重训各 2 seed，10 图 em 口径（docs/113–115）</td></tr>
+<tr><td>孔径加倍判死（B_STUCK_OR_DRIFT）</td><td class="num">onset 均值 %(geo_bs_mean)s · 离散 %(geo_bs_spread)s · 单步最大 %(geo_bs_maxstep)s dB</td><td><code>verdict_geo_follow.json</code>（b_settle 段）</td><td>L×2 网格 4 seed（docs/116/117）</td></tr>
 <tr><td>单点网络覆盖半径（z=95 单点训练，±5mm 网格）</td><td class="num">%(spec_center)s / %(spec_off)s / %(spec_edge)s</td><td><code>f81_pt95_crossval.json</code></td><td>dz=0 / ±4 / ±5，60 图口径</td></tr>
 <tr><td>带内代价分解对照</td><td class="num">%(fresh)s / %(clip)s</td><td><code>isoq_fa_fresh_lib.json</code><br><code>isoq_fa_clip_lib.json</code></td><td>同 BAND 口径</td></tr>
 <tr><td>深区生态位五点</td><td class="num">5.0/12.5/19.3/29.1/31.3</td><td><code>p0i_eval_direct.json</code><br><code>isoq_fa_qext_lib.json</code></td><td>z≈95–110，450 nm</td></tr>
@@ -1072,6 +1088,16 @@ BODY = """
     geo_step123=prov('%.1f' % geo_step123, 'data/verdict_geo_follow.json — arm_a.cliff_step_db_per_seed.s123', '崖口单步跃升（种子二）'),
     geo_p99=prov('%.3f' % geo_p99, 'data/verdict_geo_follow.json — arm_a/arm_b.p99_inband', '换几何后载频预算 p99'),
     geo_b_spread=prov('%.1f' % geo_b_spread, 'data/verdict_geo_follow.json — arm_b.onset_spread_mm', 'B 臂 onset 离散'),
+    # 换几何 III（docs/115/116，12-22）：p/4 第二点 + B 判死
+    geo_p4_onset=prov('%.1f' % geo_p4_onset, 'data/verdict_geo_follow.json — arm_p4.onset_per_seed_mm', 'p/4 onset（两 seed 同值）'),
+    geo_p4_pred=prov('%.2f' % geo_p4_pred, 'data/verdict_geo_follow.json — arm_p4.pred_z_wall_mm', 'p/4 预言墙位'),
+    geo_p4_step42=prov('%.1f' % geo_p4_step42, 'data/verdict_geo_follow.json — arm_p4.cliff_step_db_per_seed.s42', 'p/4 崖口单步（种子一）'),
+    geo_p4_step123=prov('%.1f' % geo_p4_step123, 'data/verdict_geo_follow.json — arm_p4.cliff_step_db_per_seed.s123', 'p/4 崖口单步（种子二）'),
+    geo_p4_trans=prov('%.1f' % geo_p4_trans, 'data/verdict_geo_follow.json — arm_p4.transition_mm_per_seed', 'p/4 过渡带宽度'),
+    geo_bs_mean=prov('%.1f' % geo_bs_mean, 'data/verdict_geo_follow.json — b_settle.onset_mean_mm', 'B 判死 onset 均值'),
+    geo_bs_spread=prov('%.1f' % geo_bs_spread, 'data/verdict_geo_follow.json — b_settle.onset_spread_mm', 'B 判死 onset 离散'),
+    geo_bs_maxstep=prov('%.2f' % geo_bs_maxstep, 'data/verdict_geo_follow.json — b_settle.max_step_db_overall', 'B 判死崖口单步最大'),
+    geo_bs_soft_pts=prov('%d' % geo_bs_soft_pts, 'data/verdict_geo_follow.json — b_settle.soft_pts_per_seed', '墙下软化连续点数（最大）'),
     ceil_str='SGWN %s / CCNN-CGH %s / WGCNet %s / HoloNet %s' % tuple(
         prov('%.4f' % ceiling[k], 'data/diag109_summary.json', 'models.%s.f_emit_p99_mean' % k)
         for k in ('sgwn', 'ccnncgh', 'wgcnet', 'holonet')),

@@ -50,7 +50,7 @@
 | 同一结果换评价标准（如何复现+哪个是真） | 同一组 200 步逐图解：锁死能量读 7.2 dB、允许归一化读 30.9 dB（差 23.7）；逐图优化 z=80→50 平滑 29.7→26.5 无墙——允许曝光归一化才是泛化真值 | `blog/data/verdict_caliber.json` + `backprop_field/data/m1l_caliber_wall.json` |
 | 速度不掉 | 20 步 Adam ≈ 167 ms/图 | `wall_law/data/speed_anchor_probe_packed.json` |
 
-> 三篇博客共 204 个悬停溯源点，每个数字悬停可见数据出处；仓库内也可直接打开 [篇一](blog/wall/index.html) / [篇二](blog/delivery/index.html) / [篇三](blog/nearfield/index.html)。
+> 三篇博客共 218 个悬停溯源点，每个数字悬停可见数据出处；仓库内也可直接打开 [篇一](blog/wall/index.html) / [篇二](blog/delivery/index.html) / [篇三](blog/nearfield/index.html)。
 
 ## 结论速查
 
