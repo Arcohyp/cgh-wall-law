@@ -78,13 +78,13 @@ python wall_law/analyze/bandwidth_robust_verdict.py
 # 3. 11 波长扫描合并
 python wall_law/analyze/lambdascan_merge_verdict.py
 # 4. README/博客数字与图重注入（家规 4）
-python make_readme_fig.py && python make_readme_cards.py && python build_readme.py && python blog/build_wall.py && python blog/build_delivery.py && python blog/build_nearfield.py && python blog/build_index.py
+python make_readme_fig.py && python make_readme_cards.py && python make_ladder_fig.py && python build_readme.py && python blog/build_wall.py && python blog/build_delivery.py && python blog/build_nearfield.py && python blog/build_index.py && python blog/build_en.py
 ```
 
 ## 仓库结构
 
 ```
-blog/            系列中文博客（目录 + 篇一 wall + 篇二 delivery + 篇三 nearfield，GitHub Pages 门面）+ assets（6 张程序化 SVG）+ 100 个判决 JSON + 重建脚本
+blog/            系列中文博客（目录 + 篇一 wall + 篇二 delivery + 篇三 nearfield，GitHub Pages 门面）+ assets（8 张程序化 SVG）+ 100 个判决 JSON + 重建脚本
 wall_law/        墙定律线：data（142 判决 JSON）/ analyze（4 复算脚本）/ docs（05 实验日志 + 06 结论 + 07 代号表 + 09 结论金字塔 + 10 卡池 + 13 交付）
 backprop_field/  反传场线：code（27 训练评测脚本，含 run_f79/f80/f81 预登记卡 + f82/f83/f84 审计卡）+ data（75 JSON）+ experiments
 ```

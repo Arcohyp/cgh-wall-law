@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The wall of neural CGH is a predictable law · cgh-wall-law</title>
+<style>
+:root{--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--bg:#fafaf9;--card:#ffffff;--accent:#1d4ed8;--wall:#dc2626;}
+*{box-sizing:border-box;}
+body{margin:0;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.85;font-size:16px;}
+.wrap{max-width:880px;margin:0 auto;padding:0 24px 96px;}
+.hero{padding:64px 0 36px;border-bottom:1px solid var(--line);margin-bottom:44px;}
+.kicker{font-size:13px;letter-spacing:.35em;color:var(--mut);text-transform:uppercase;margin-bottom:14px;}
+h1{font-size:32px;line-height:1.35;margin:0 0 14px;font-weight:800;}
+.sub{font-size:17px;color:var(--mut);margin:0 0 20px;}
+.meta{font-size:13.5px;color:var(--mut);}
+.meta b{color:var(--ink);font-weight:600;}
+h2{font-size:24px;margin:60px 0 8px;font-weight:750;}
+h2 .no{color:var(--mut);font-weight:400;font-variant-numeric:tabular-nums;margin-right:10px;}
+h3{font-size:18px;margin:30px 0 6px;}
+p{margin:14px 0;}
+.lead{font-size:18px;color:#374151;}
+.figbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 18px 14px;margin:26px 0;box-shadow:0 1px 2px rgba(0,0,0,.03);}
+.figbox .cap{font-size:13.5px;color:var(--mut);margin-top:10px;line-height:1.7;border-top:1px dashed var(--line);padding-top:10px;}
+.figbox .cap b{color:var(--ink);}
+.chart{width:100%;height:auto;display:block;background:#fff;}
+.grid{stroke:#eef0f2;stroke-width:1;}
+.tick{font-size:11px;fill:#6b7280;}
+.axislab{font-size:12px;fill:#6b7280;}
+.ann{font-size:11.5px;fill:#6b7280;}
+.barlab{font-size:12.5px;fill:#374151;}
+.barval{font-size:12.5px;fill:#1f2937;font-weight:650;}
+.panels{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;}
+.panel{flex:1 1 300px;max-width:340px;margin:0;}
+.panel figcaption{text-align:center;font-size:13px;color:var(--mut);margin-bottom:6px;font-weight:600;}
+.legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:12px;font-size:13px;color:var(--mut);}
+.legend .lg{display:inline-flex;align-items:center;gap:6px;}
+.legend i{width:20px;height:0;border-top:3px solid;display:inline-block;}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:14px;background:var(--card);}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;}
+th{background:#f3f4f6;font-weight:650;font-size:13.5px;}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;}
+tr.hl td{background:#fff7ed;}
+.prov{border-bottom:1.5px dotted #9ca3af;cursor:help;position:relative;}
+.prov:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:7px 12px;border-radius:8px;font-size:12px;white-space:nowrap;z-index:9;line-height:1.5;}
+.callout{border-left:4px solid var(--accent);background:#eff6ff;border-radius:0 10px 10px 0;padding:14px 20px;margin:22px 0;font-size:15px;}
+.callout.red{border-color:var(--wall);background:#fef2f2;}
+.takeaway{border-left:3px solid var(--accent);background:#f0f7ff;border-radius:0 8px 8px 0;padding:9px 16px;margin:8px 0 20px;font-size:14.5px;}
+.takeaway b{color:var(--accent);font-weight:600;}
+blockquote{border-left:3px solid var(--line);margin:18px 0;padding:4px 20px;color:#4b5563;}
+code,.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.9em;background:#f3f4f6;border-radius:5px;padding:1px 6px;}
+.formula{font-size:19px;text-align:center;margin:26px 0;font-family:Georgia,"Times New Roman",serif;}
+.formula i{font-style:italic;}
+footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-size:13px;color:var(--mut);}
+.toc{position:fixed;left:18px;top:120px;width:190px;font-size:13px;color:var(--mut);display:none;}
+.toc a{color:var(--mut);text-decoration:none;display:block;padding:3px 0;}
+.toc a:hover{color:var(--accent);}
+@media(min-width:1280px){.toc{display:block;}}
+.glossary{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px;}
+.glossary td{border:1px solid var(--line);padding:6px 10px;vertical-align:top;}
+.glossary td:first-child{white-space:nowrap;font-weight:600;color:var(--ink);}
+.glosssummary{cursor:pointer;color:var(--mut);font-size:14px;}
+.glosssummary:hover{color:var(--accent);}
+.badge{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 12px;color:var(--mut);margin-right:8px;}
+.seriesnav{display:flex;gap:14px;flex-wrap:wrap;margin:22px 0;}
+.seriesnav a{flex:1 1 240px;border:1px solid var(--line);border-radius:12px;padding:14px 18px;text-decoration:none;color:var(--ink);background:var(--card);}
+.seriesnav a:hover{border-color:var(--accent);}
+.seriesnav .t{font-weight:700;font-size:15px;}
+.seriesnav .d{font-size:13px;color:var(--mut);margin-top:4px;}
+.seriesnav .cur{border-color:var(--accent);background:#eff6ff;}
+
+.hero .kicker{letter-spacing:.18em;}
+ul.tight li{margin:10px 0;line-height:1.75;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<div class="kicker">COMPUTATIONAL HOLOGRAPHY · NEURAL CGH · ENGLISH SUMMARY</div>
+<h1>The quality wall of feed-forward neural CGH is a predictable law</h1>
+<p class="sub">Every open-source feed-forward hologram network we could audit collapses at the same geometry-determined distance — and the collapse point follows from the optics, not the network.</p>
+<div class="meta">Arcohyp · All readings are simulation-caliber · Archived at
+<a href="https://doi.org/10.5281/zenodo.25312808">doi.org/10.5281/zenodo.25312808</a> (concept DOI, always latest)</div>
+</header>
+
+<h2>The law</h2>
+<p>A feed-forward network that maps a target image directly to a phase-only SLM pattern works at long propagation distances and collapses sharply at short ones. Across four open-source networks spanning eight years of architectures (SGWN, CCNN-CGH, WGCNet, HoloNet — plus our own), the collapse onsets coincide at z = 111 / 115&nbsp;mm (450&nbsp;nm), i.e. one shared value of <b>q&nbsp;=&nbsp;λ·z&nbsp;≈&nbsp;49.8k&nbsp;nm·mm</b>. The position is set by geometry — <b>q\*&nbsp;=&nbsp;L·p</b> (aperture × pixel pitch) — while the network's learned carrier budget sits just below the grid Nyquist limit (p99 ≈ 0.46–0.49 cyc/px in every network). Retraining on halved pixels moved the wall exactly as predicted, to <b>55.3&nbsp;mm</b> and <b>27.1&nbsp;mm</b> on two independent seeds each (zero spread); doubling the aperture produced no wall at all — <b>geometry sets the scale, learning sets the cliff's hardness</b>.</p>
+
+<figure class="figbox" style="margin:18px 0 6px;">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" font-family="system-ui,-apple-system,'Segoe UI',sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>
+<text x="360.0" y="26.0" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="600" opacity="1.00">Four walls: each family has its own demand curve, and its own wall</text>
+<text x="360.0" y="46.0" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1.00">Feed-forward networks grouped by encoding strategy (λ = 450 nm, same 4K/3.6 µm geometry)</text>
+<line x1="160.0" y1="64" x2="160.0" y2="69" stroke="#e5e7eb" stroke-width="1"/>
+<text x="160.0" y="58.0" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1.00">0.0k</text>
+<line x1="234.0" y1="64" x2="234.0" y2="69" stroke="#e5e7eb" stroke-width="1"/>
+<text x="234.0" y="58.0" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1.00">11.2k</text>
+<line x1="308.0" y1="64" x2="308.0" y2="69" stroke="#e5e7eb" stroke-width="1"/>
+<text x="308.0" y="58.0" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1.00">22.5k</text>
+<line x1="382.0" y1="64" x2="382.0" y2="69" stroke="#e5e7eb" stroke-width="1"/>
+<text x="382.0" y="58.0" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1.00">33.8k</text>
+<line x1="456.0" y1="64" x2="456.0" y2="69" stroke="#e5e7eb" stroke-width="1"/>
+<text x="456.0" y="58.0" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1.00">45.0k</text>
+<line x1="530.0" y1="64" x2="530.0" y2="69" stroke="#e5e7eb" stroke-width="1"/>
+<text x="530.0" y="58.0" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1.00">56.2k</text>
+<line x1="604.0" y1="64" x2="604.0" y2="69" stroke="#e5e7eb" stroke-width="1"/>
+<text x="604.0" y="58.0" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1.00">67.5k</text>
+<text x="618.0" y="58.0" font-size="10" fill="#6b7280" text-anchor="start" font-weight="400" opacity="1.00">q=λz</text>
+<text x="148.0" y="119.0" font-size="13" fill="#1f2937" text-anchor="end" font-weight="600" opacity="1.00">Carrier</text>
+<text x="148.0" y="136.0" font-size="9.5" fill="#6b7280" text-anchor="end" font-weight="400" opacity="1.00">five open-source nets (incl. F-a)</text>
+<rect x="160.0" y="100.0" width="444.0" height="46.0" rx="6" fill="#f3f4f6" opacity="1.00"/>
+<text x="323.7" y="127.0" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="0.80">dead zone (collapse)</text>
+<rect x="487.4" y="100.0" width="116.6" height="46.0" rx="6" fill="#dc2626" opacity="0.16"/>
+<line x1="487.4" y1="95.0" x2="487.4" y2="151.0" stroke="#dc2626" stroke-width="2"/>
+<text x="481.4" y="88.0" font-size="10.5" fill="#dc2626" text-anchor="end" font-weight="600" opacity="1.00">carrier wall q* = 49.8k · z = 110.6 · cliff</text>
+<rect x="616" y="112.0" width="62" height="22" rx="11" fill="none" stroke="#dc2626" stroke-width="1"/>
+<text x="647.0" y="127.0" font-size="10" fill="#dc2626" text-anchor="middle" font-weight="600" opacity="1.00">Part 1</text>
+<text x="148.0" y="191.0" font-size="13" fill="#1f2937" text-anchor="end" font-weight="600" opacity="1.00">Operator</text>
+<text x="148.0" y="208.0" font-size="9.5" fill="#6b7280" text-anchor="end" font-weight="400" opacity="1.00">SFO (archive C9/C18)</text>
+<rect x="160.0" y="172.0" width="444.0" height="46.0" rx="6" fill="#f3f4f6" opacity="1.00"/>
+<rect x="411.6" y="172.0" width="85.8" height="46.0" rx="6" fill="#ea580c" opacity="0.18"/>
+<line x1="411.6" y1="167.0" x2="411.6" y2="223.0" stroke="#ea580c" stroke-width="2" stroke-dasharray="4 3"/>
+<line x1="497.4" y1="167.0" x2="497.4" y2="223.0" stroke="#ea580c" stroke-width="2" stroke-dasharray="4 3"/>
+<line x1="497.4" y1="195.0" x2="604.0" y2="195.0" stroke="#ea580c" stroke-width="1.2" stroke-dasharray="2 2" marker-end="url(#arr)"/>
+<text x="454.5" y="160.0" font-size="10.5" fill="#ea580c" text-anchor="middle" font-weight="600" opacity="1.00">window q = 38.25k · z = 85–114 · soft</text>
+<text x="550.7" y="188.0" font-size="9" fill="#ea580c" text-anchor="middle" font-weight="400" opacity="1.00">wrapper →150</text>
+<rect x="616" y="184.0" width="62" height="22" rx="11" fill="none" stroke="#ea580c" stroke-width="1"/>
+<text x="647.0" y="199.0" font-size="10" fill="#ea580c" text-anchor="middle" font-weight="600" opacity="1.00">Archive</text>
+<text x="148.0" y="263.0" font-size="13" fill="#1f2937" text-anchor="end" font-weight="600" opacity="1.00">Low-freq</text>
+<text x="148.0" y="280.0" font-size="9.5" fill="#6b7280" text-anchor="end" font-weight="400" opacity="1.00">f90 · single weight</text>
+<rect x="160.0" y="244.0" width="444.0" height="46.0" rx="6" fill="#f3f4f6" opacity="1.00"/>
+<rect x="361.3" y="244.0" width="242.7" height="46.0" rx="6" fill="#0f766e" opacity="0.16"/>
+<line x1="361.3" y1="239.0" x2="361.3" y2="295.0" stroke="#0f766e" stroke-width="2"/>
+<text x="355.3" y="232.0" font-size="10.5" fill="#0f766e" text-anchor="end" font-weight="600" opacity="1.00">low-freq wall q ≈ 30k · z ≈ 68 · hard edge</text>
+<rect x="616" y="256.0" width="62" height="22" rx="11" fill="none" stroke="#0f766e" stroke-width="1"/>
+<text x="647.0" y="271.0" font-size="10" fill="#0f766e" text-anchor="middle" font-weight="600" opacity="1.00">Part 2</text>
+<text x="148.0" y="335.0" font-size="13" fill="#1f2937" text-anchor="end" font-weight="600" opacity="1.00">Per-image</text>
+<text x="148.0" y="352.0" font-size="9.5" fill="#6b7280" text-anchor="end" font-weight="400" opacity="1.00">+ spectral shaping (Part 3)</text>
+<rect x="160.0" y="316.0" width="444.0" height="46.0" rx="6" fill="#f3f4f6" opacity="1.00"/>
+<rect x="178.4" y="316.0" width="425.6" height="46.0" rx="6" fill="#059669" opacity="0.14"/>
+<rect x="178.4" y="316.0" width="16.3" height="46.0" rx="4" fill="#059669" opacity="0.45" stroke="#059669" stroke-width="1" stroke-dasharray="2 2"/>
+<line x1="194.7" y1="339.0" x2="221.0" y2="339.0" stroke="#059669" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="181.4" y="304.0" font-size="10.5" fill="#059669" text-anchor="start" font-weight="600" opacity="1.00">per-image floor q ≈ 2.8–5.3k · z ≈ 6–12</text>
+<text x="223.9" y="332.0" font-size="9" fill="#059669" text-anchor="middle" font-weight="400" opacity="1.00">shaping → 21</text>
+<rect x="616" y="328.0" width="62" height="22" rx="11" fill="none" stroke="#059669" stroke-width="1"/>
+<text x="647.0" y="343.0" font-size="10" fill="#059669" text-anchor="middle" font-weight="600" opacity="1.00">Part 3</text>
+<line x1="160" y1="396" x2="604" y2="396" stroke="#6b7280" stroke-width="1"/>
+<line x1="160.0" y1="396" x2="160.0" y2="400" stroke="#6b7280" stroke-width="1"/>
+<text x="160.0" y="413.0" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1.00">0</text>
+<line x1="234.0" y1="396" x2="234.0" y2="400" stroke="#6b7280" stroke-width="1"/>
+<text x="234.0" y="413.0" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1.00">25</text>
+<line x1="308.0" y1="396" x2="308.0" y2="400" stroke="#6b7280" stroke-width="1"/>
+<text x="308.0" y="413.0" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1.00">50</text>
+<line x1="382.0" y1="396" x2="382.0" y2="400" stroke="#6b7280" stroke-width="1"/>
+<text x="382.0" y="413.0" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1.00">75</text>
+<line x1="456.0" y1="396" x2="456.0" y2="400" stroke="#6b7280" stroke-width="1"/>
+<text x="456.0" y="413.0" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1.00">100</text>
+<line x1="530.0" y1="396" x2="530.0" y2="400" stroke="#6b7280" stroke-width="1"/>
+<text x="530.0" y="413.0" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1.00">125</text>
+<line x1="604.0" y1="396" x2="604.0" y2="400" stroke="#6b7280" stroke-width="1"/>
+<text x="604.0" y="413.0" font-size="10" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1.00">150</text>
+<text x="618.0" y="413.0" font-size="10" fill="#6b7280" text-anchor="start" font-weight="400" opacity="1.00">z (mm)</text>
+<text x="160.0" y="434.0" font-size="10" fill="#6b7280" text-anchor="start" font-weight="400" opacity="1.00">Light area to the right of each row = where the family works;</text>
+<text x="160.0" y="450.0" font-size="10" fill="#6b7280" text-anchor="start" font-weight="400" opacity="1.00">ticks (solid = hard edge, dashed = soft) mark its near-field limit: wall / window edge / floor.</text>
+</svg>
+</figure>
+<p>The full picture is a ladder, not a single wall: each encoding strategy has its own demand curve and therefore its own near-field limit — the carrier family at q\*&nbsp;≈&nbsp;49.8k (a hard cliff), one operator-learning outlier with a soft window at 38.25k, a low-frequency encoding at ≈30k, and per-image optimization reaching a floor of q&nbsp;≈&nbsp;2.8–5.3k (z&nbsp;≈&nbsp;6–12&nbsp;mm, with content-adaptive spectral shaping at a &lt;6% visual cost).</p>
+
+<h2>The three-part series (in Chinese)</h2>
+<ul class="tight">
+<li><b>Part 1 · The wall (discovery).</b> Where the collapse is, what it is, and why it cannot be trained away: the wall law q&nbsp;=&nbsp;λ·z with leave-one-out validation, the cross-lineage audit, four mechanism revisions converging on the carrier-frequency ceiling, and the geometry closure (pixels move the wall; aperture does not). <a href="../wall/index.html">阅读篇一 →</a></li>
+<li><b>Part 2 · The delivery (engineering).</b> f90, a single-weight feed-forward network that covers z&nbsp;=&nbsp;70–500&nbsp;mm above 25&nbsp;dB by encoding at low carrier demand — including a three-wavelength routing table (boundaries at z\*&nbsp;≈&nbsp;1.12× the wall), 8-bit-quantization robustness (0.095&nbsp;dB loss), and three rejected shortcuts documented honestly. <a href="../delivery/index.html">阅读篇二 →</a></li>
+<li><b>Part 3 · The near field (boundaries).</b> How close is "close": four distinct limits identified — the true carrier wall, the feed-forward low-frequency strategy wall (z&nbsp;≈&nbsp;68&nbsp;mm), a mask-sampling trap, and the per-image convergence floor — plus a zero-free-parameter spectral-budget model that predicts the 25&nbsp;dB boundary from the target spectrum alone. <a href="../nearfield/index.html">阅读篇三 →</a></li>
+</ul>
+
+<h2>Reproducibility</h2>
+<p>Every number in the series is traceable to a data file (hover tooltips in the Chinese pages), and the full judgment archive — preregistered criteria, verdict JSONs, and experiment logs — lives in the repository: <a href="https://github.com/Arcohyp/cgh-wall-law">github.com/Arcohyp/cgh-wall-law</a>. Code under MIT; blog text and figures under CC&nbsp;BY&nbsp;4.0. Cite as: Arcohyp. (2026). <i>cgh-wall-law</i> (v0.3.2). Zenodo. <a href="https://doi.org/10.5281/zenodo.25312808">doi.org/10.5281/zenodo.25312808</a>.</p>
+
+<footer>
+cgh-wall-law · simulation-caliber · <a href="../index.html">回到中文系列目录</a> · <a href="https://github.com/Arcohyp/cgh-wall-law">GitHub</a>
+</footer>
+</div>
+</body>
+</html>

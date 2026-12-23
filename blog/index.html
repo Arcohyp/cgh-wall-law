@@ -89,6 +89,12 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-si
 
 <div class="callout"><b>这个系列讲什么。</b>我们训练神经网络为一块纯相位芯片（SLM）计算全息相位图。它在远处工作良好，但图案一拿近，画质就在某个距离一步坠崖——我们称之为「墙」。这个系列记录三件事：<b>篇一</b>把这堵墙研究清楚（它在哪、是什么、为什么消除不了）；<b>篇二</b>绕开它把深区交付做出来（一个 161,556 参数、直读质量超过逐图精修的深区网络 f90）；<b>篇三</b>回答墙之内还能推多近（近场四道极限的身份辨析，与一个能提前算边界的谱预算模型）。</div>
 
+<h2>系列地图：四级墙</h2>
+<figure class="figbox" style="margin:18px 0 6px;">
+  <img src="assets/ladder_fig.svg" alt="四级墙天梯图：载波族 q*=49.8k 悬崖、算子族 q=38.25k 糊状窗口、低频族 q≈30k 硬边界、逐图地板 q≈2.8–5.3k" style="width:100%;max-width:720px;display:block;margin:0 auto;">
+</figure>
+<p>走完三篇，整个故事可以收进一张图：<b>前馈网络按编码策略分族，每族有自己的需求曲线，于是有自己的墙</b>。最上一级是<b>篇一</b>的主角——载波族五家开源（F-a、SGWN、CCNN-CGH、WGCNet、HoloNet）共享的载波墙（q\*=49.8k，悬崖）；往下是算子族 SFO 的窗口（q=38.25k，糊状，来自公开档案 wall_law 06 · C9/C18，未进正篇）；再往下是<b>篇二</b>的 f90 低频策略墙（q≈30k，硬边界）；最底是<b>篇三</b>的逐图优化地板（q≈2.8–5.3k，谱整形档再推近到 z≈7–21）。「撞墙」不是一堵墙的事，是每一族各自的天花板——这也是「换几何只能移墙、换策略才能下楼」的原因。</p>
+
 <div class="toclist">
 <a class="tocitem" href="wall/index.html">
 <div class="part">篇一 · 墙篇（科学发现）</div>
@@ -121,7 +127,7 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;font-si
 </table>
 
 <footer>
-计算全息系列博客 · 仿真口径 · <a href="https://github.com/Arcohyp/cgh-wall-law">github.com/Arcohyp/cgh-wall-law</a>
+计算全息系列博客 · 仿真口径 · <a href="https://github.com/Arcohyp/cgh-wall-law">github.com/Arcohyp/cgh-wall-law</a> · <a href="en/index.html">English summary →</a>
 </footer>
 </div>
 </body>
